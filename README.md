@@ -5,6 +5,8 @@ Search engines are asked not to list the site (`public/robots.txt` and a tag in 
 
 - `npm run dev` or `npx astro dev --background` starts the local server at http://localhost:4322/
 - `npm run build` checks that the site builds.
+- The live site is https://astro-framework-learning-project.buddy-modules-update-worker.workers.dev/ (Cloudflare Workers, static files only).
+  A push to GitHub does not publish by itself: build first, then upload the `dist` folder with `cf deploy ./dist`.
 
 Where things are:
 
