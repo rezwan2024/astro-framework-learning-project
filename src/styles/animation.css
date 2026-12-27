@@ -1,0 +1,114 @@
+/* Styles for /animation only. The colors come from the glass stones and the slate in the picture. */
+:root {
+  --night: #0a1013;
+  --slate: #141d21;
+  --mist: #d9e2df;
+  --glass: #e8f1ee;
+  --haze: #a9bab8;
+  --ink: #14211f;
+  --lamp: #f2a552;
+  --edge: clamp(1.25rem, 4.5vw, 4.5rem);
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--night);
+  color: var(--glass);
+  font: 400 1.0625rem/1.55 'National Park Variable', 'Trebuchet MS', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { font-weight: 600; line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--lamp); outline-offset: 4px; border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+}
+.stage, .stage img, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* pan-y: a finger can still scroll the page up and down, and sideways it moves the light. */
+.stage { touch-action: pan-y; }
+/* The still and the canvas have the same shape and the same crop, so they line up exactly. */
+.stage img, .stage canvas { object-fit: cover; object-position: 78% 60%; }
+.stage canvas { opacity: 0; transition: opacity 0.6s; }
+[data-ready] .stage canvas { opacity: 1; }
+/* The ground fades out before the next section. */
+.stage::after { content: ''; position: absolute; inset: auto 0 0; height: 22%; background: linear-gradient(transparent, rgb(10 16 19 / 0.82)); pointer-events: none; }
+
+.bar, .words, .lamp { position: relative; margin-inline: var(--edge); }
+.bar, .words { pointer-events: none; }
+.bar a { pointer-events: auto; }
+.bar { display: flex; align-items: center; gap: clamp(1.1rem, 2.5vw, 2.25rem); padding-block: 1.4rem; }
+.bar a { padding-block: 0.4rem; text-decoration: none; }
+.bar a:not(.brand):hover { text-decoration: underline; text-underline-offset: 0.3em; }
+.brand { display: flex; align-items: center; gap: 0.55rem; margin-right: auto; font-size: 1.25rem; font-weight: 650; letter-spacing: -0.01em; }
+.brand svg { width: 1.6rem; fill: currentColor; }
+
+.words { align-self: center; max-width: 36rem; padding-bottom: 4vh; }
+.words h1 { font-size: clamp(2.7rem, 6.1vw, 5.6rem); }
+.words p { max-width: 27rem; margin-top: 1.4rem; font-size: clamp(1.0625rem, 1.3vw, 1.25rem); color: #d3dedb; }
+
+.lamp { display: flex; align-items: center; gap: 1rem; width: min(27rem, 100% - 2 * var(--edge)); margin-bottom: 1.6rem; }
+.lamp[hidden] { display: flex; visibility: hidden; }
+.lamp label { white-space: nowrap; }
+.lamp input { flex: 1; min-width: 0; height: 2.75rem; margin: 0; background: none; appearance: none; cursor: grab; }
+.lamp input:active { cursor: grabbing; }
+.lamp input::-webkit-slider-runnable-track { height: 2px; background: rgb(232 241 238 / 0.45); border-radius: 2px; }
+.lamp input::-moz-range-track { height: 2px; background: rgb(232 241 238 / 0.45); border-radius: 2px; }
+.lamp input::-webkit-slider-thumb { width: 1.4rem; height: 1.4rem; margin-top: calc(1px - 0.7rem); appearance: none; border-radius: 50%; background: radial-gradient(#fff3df 20%, var(--lamp) 70%); box-shadow: 0 0 1.4rem 0.2rem rgb(242 165 82 / 0.55); }
+.lamp input::-moz-range-thumb { width: 1.4rem; height: 1.4rem; border: 0; border-radius: 50%; background: radial-gradient(#fff3df 20%, var(--lamp) 70%); box-shadow: 0 0 1.4rem 0.2rem rgb(242 165 82 / 0.55); }
+.lamp button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid rgb(232 241 238 / 0.4); border-radius: 50%; background: rgb(10 16 19 / 0.4); color: inherit; cursor: pointer; }
+.lamp button:hover { border-color: var(--glass); }
+.lamp button svg { width: 1.4rem; fill: currentColor; }
+.lamp button[aria-pressed='false'] .i-play, .lamp button[aria-pressed='true'] .i-pause { display: none; }
+
+@media (max-aspect-ratio: 1/1) {
+  .stage img, .stage canvas { object-position: 50% 60%; }
+  .words { align-self: start; padding: 0.5rem 0 0; }
+  .words p { margin-top: 0.9rem; }
+  .lamp { width: auto; margin-bottom: 1rem; }
+}
+/* Tablets held upright: the words stay in the free space on the left. */
+@media (max-aspect-ratio: 1/1) and (min-width: 601px) { .words { max-width: 36vw; } }
+/* Phones: the picture starts lower and fades in from the dark, so the words never cover a stone. */
+@media (max-aspect-ratio: 1/1) and (max-width: 600px) {
+  .hero { min-height: max(100svh, 177.78vw + 6.5rem); }
+  .stage { top: 6.5rem; height: auto; mask-image: linear-gradient(transparent, #000 24%); }
+  .stage img, .stage canvas { object-position: 50% 100%; }
+}
+
+/* ---------- Services ---------- */
+.services { display: grid; gap: clamp(2rem, 5vw, 5rem); padding: clamp(4rem, 9vw, 8rem) var(--edge); background: var(--mist); color: var(--ink); }
+.services h2, .layers h2 { font-size: clamp(2.1rem, 4.2vw, 3.75rem); }
+.services ol { padding: 0; list-style: none; }
+.services li { display: grid; gap: 0.35rem 2rem; padding-block: 1.5rem; border-top: 1px solid rgb(20 33 31 / 0.22); }
+.services h3 { font-size: clamp(1.5rem, 2.2vw, 2rem); }
+.services p { max-width: 34rem; }
+.stone-name { color: #4a5d59; }
+@media (min-width: 60rem) {
+  .services { grid-template-columns: 5fr 8fr; }
+  .services li { grid-template-columns: 5rem 13rem 1fr; align-items: baseline; }
+}
+
+/* ---------- The picture's layers ---------- */
+.layers { padding: clamp(4rem, 9vw, 8rem) var(--edge); }
+.layers-intro { display: grid; gap: 1.25rem; max-width: 42rem; }
+.layers-intro p { color: #c6d3d0; }
+.layers-grid { display: grid; gap: clamp(1.75rem, 3vw, 2.75rem); margin-top: clamp(2.25rem, 5vw, 4rem); }
+.layers-grid img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.layers-grid figcaption { max-width: 34rem; margin-top: 0.8rem; color: var(--haze); }
+.layers-grid strong { color: var(--glass); font-weight: 600; }
+@media (min-width: 45rem) { .layers-grid { grid-template-columns: 1fr 1fr; } }
+
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 2rem; padding: 2rem var(--edge) 2.5rem; border-top: 1px solid rgb(232 241 238 / 0.16); color: var(--haze); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .stage canvas { transition: none; }
+}

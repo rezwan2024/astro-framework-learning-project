@@ -1,0 +1,60 @@
+---
+/*
+  /animation: a practice page for custom artwork. It is a made-up web design and
+  development studio, with its own design, so it does not use the Base layout.
+
+  The artwork      tools/cairn/render.html makes the layers in src/assets/animation/
+  The motion       src/scripts/cairn.ts mixes the layers so the light seems to move
+  The image sizes  src/components/animation/CairnHero.astro asks Astro for phone and desktop files
+*/
+import '@fontsource-variable/national-park';
+import '../styles/animation.css';
+import CairnHero from '../components/animation/CairnHero.astro';
+import PictureLayers from '../components/animation/PictureLayers.astro';
+
+// The stack from top to bottom, in the same order as the stones.
+const services = [
+  { stone: 'Rose', name: 'Care', text: 'Updates, backups and small changes after launch, so the site stays as good as the day it opened.' },
+  { stone: 'Blue', name: 'Speed', text: 'Every page is tested on an ordinary phone. Pictures are cut to size and scripts are kept few.' },
+  { stone: 'Amber', name: 'Artwork', text: 'Pictures and motion made for your site alone, planned together so neither slows the other down.' },
+  { stone: 'Clear', name: 'Design', text: 'Page layouts, type and color worked out with your real words, not with filler text.' },
+  { stone: 'Green', name: 'Development', text: 'Clean, static pages built with Astro. This one sits at the bottom because the rest stands on it.' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0a1013" />
+    <meta name="description" content="A practice page for Stillstack, a made-up web design and development studio, with custom artwork and moving light." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='8.5' y='2.5' width='7' height='4.6' rx='2.3' fill='%23c4566a'/%3E%3Crect x='5' y='8.6' width='13' height='5.2' rx='2.6' fill='%23e09a2d'/%3E%3Crect x='1.5' y='15.3' width='21' height='6.4' rx='3.2' fill='%231f9c78'/%3E%3C/svg%3E" />
+    <title>Stillstack, web design and development</title>
+  </head>
+  <body>
+    <CairnHero />
+
+    <main>
+      <section class="services" id="services">
+        <h2>Five stones, one website</h2>
+        <ol>
+          {services.map((s) => (
+            <li>
+              <span class="stone-name">{s.stone}</span>
+              <h3>{s.name}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <PictureLayers />
+    </main>
+
+    <footer class="foot">
+      <p>Stillstack is a made-up studio. This page is a practice project built with Astro.</p>
+      <a href="#top">Back to the stones</a>
+    </footer>
+  </body>
+</html>

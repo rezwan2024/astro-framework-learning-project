@@ -1,0 +1,33 @@
+---
+/*
+  Shows the separate layers of the hero picture. These are ordinary images, so Astro's own
+  <Picture> component does all the work: it makes AVIF and WebP files in several widths,
+  and the browser takes the one that fits the screen.
+*/
+import { Picture } from 'astro:assets';
+import ambient from '../../assets/animation/wide-ambient.webp';
+import left from '../../assets/animation/wide-light-2.webp';
+import middle from '../../assets/animation/wide-light-4.webp';
+import right from '../../assets/animation/wide-light-6.webp';
+
+const layers = [
+  { src: ambient, alt: 'The stones in dim blue evening light.', title: 'The sky', text: 'Only the dim evening sky. This layer never changes.' },
+  { src: left, alt: 'The stones with only the lamp on the left.', title: 'Lamp on the left', text: 'Everything else is black, so this layer adds nothing but the lamp.' },
+  { src: middle, alt: 'The stones with only the lamp behind them.', title: 'Lamp behind', text: 'The green ring on the ground is light that passed through the glass.' },
+  { src: right, alt: 'The stones with only the lamp on the right.', title: 'Lamp on the right', text: 'There are seven lamp layers in all. Four of them are not shown here.' },
+];
+---
+<section class="layers" id="picture">
+  <div class="layers-intro">
+    <h2>One picture, eight layers</h2>
+    <p>The light in the hero is not a video. The same stones were rendered eight times, each time with a different light switched on. The page adds the layers together, and fades from one lamp to the next as the light moves.</p>
+  </div>
+  <div class="layers-grid">
+    {layers.map((l) => (
+      <figure>
+        <Picture src={l.src} alt={l.alt} formats={['avif', 'webp']} layout="constrained" width={960} height={540} quality={65} sizes="(max-width: 720px) 100vw, 50vw" />
+        <figcaption><strong>{l.title}</strong> {l.text}</figcaption>
+      </figure>
+    ))}
+  </div>
+</section>

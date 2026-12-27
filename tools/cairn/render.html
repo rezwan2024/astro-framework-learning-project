@@ -1,0 +1,279 @@
+<!doctype html>
+<!--
+  Makes the artwork for /animation: seven glass stones, stacked as a cairn, on dark wet slate.
+  There is no photo and no model file. The shader below is a small path tracer: it follows
+  light rays through the glass, bends them, colors them, and collects them on the ground.
+
+  It never draws "the picture". It draws one picture per light, and the page adds them together:
+    ambient      the scene with only the dusk sky
+    light-1..7   the scene with only the lamp, at seven places from left to right
+
+  Run it with tools/cairn/render.mjs. To change the artwork, edit STONES, LAMPS or SKY here.
+-->
+<meta charset="utf-8">
+<style>body{margin:0;background:#000}</style>
+<canvas id="gl"></canvas>
+<script>
+// ---------- What you would edit ----------
+// x, z: where it stands. r: half width, half height, half depth. tilt/yaw in degrees.
+// tint: how much red, green, blue the glass swallows per unit of thickness. frost: 0 = polished.
+const STONES = [
+  { x: 0.00, z: 0.00, r: [1.28, .47, 1.02], tilt: -2, yaw: 12,  tint: [1.55, .36, .52], frost: 0 },
+  { x: 0.10, z: 0.02, r: [0.95, .33, 0.80], tilt: 3,  yaw: -25, tint: [.34, .30, .24], frost: .05 },
+  { x:-0.06, z: 0.00, r: [0.70, .43, 0.62], tilt: -6, yaw: 30,  tint: [.10, .62, 2.3], frost: 0 },
+  { x: 0.07, z: 0.00, r: [0.53, .23, 0.46], tilt: 4,  yaw: 8,   tint: [1.25, .42, .22], frost: 0 },
+  { x: 0.01, z: 0.00, r: [0.27, .28, 0.25], tilt: 9,  yaw: 0,   tint: [.25, 2.6, 2.1], frost: 0 },
+  // Two loose pebbles on the ground.
+  { x:-1.14, z: 1.70, r: [0.30, .15, 0.24], tilt: 0,  yaw: 35,  tint: [.15, .9, 3.2], frost: 0, ground: true },
+  { x: 1.22, z: 1.38, r: [0.21, .12, 0.19], tilt: 0,  yaw: -20, tint: [1.9, .5, .5], frost: .04, ground: true },
+];
+// The lamp stands behind the stones and moves from left to right. az: degrees from straight behind.
+const LAMPS = [-66, -44, -22, 0, 22, 44, 66].map((az) => ({ az, el: 33 + 11 * Math.cos(az * Math.PI / 180) }));
+const LAMP_COLOR = [1.0, .66, .38];
+const VIEWS = {
+  wide: { w: 1920, h: 1080, zoom: 1.72, shift: [-.37, -.05] },
+  tall: { w: 1080, h: 1920, zoom: 1.42, shift: [0, .20] },
+};
+// The page uses the same number: layers are saved divided by RANGE so bright spots are not cut off.
+const RANGE = 3;
+
+// ---------- Balance: lower every stone until it touches the one below ----------
+const PEB = 2.5; // Shape: 2 is an egg, 2.5 a river stone. The shader has x^2.5 written out, because that is much faster.
+const rad = (d) => d * Math.PI / 180;
+function sdStone(p, s) {
+  let x = p[0] - s.x, y = p[1] - s.y, z = p[2] - s.z;
+  const cy = Math.cos(rad(s.yaw)), sy = Math.sin(rad(s.yaw)), ct = Math.cos(rad(s.tilt)), st = Math.sin(rad(s.tilt));
+  [x, y] = [ct * x + st * y, -st * x + ct * y];
+  [x, z] = [cy * x + sy * z, -sy * x + cy * z];
+  const [a, b, c] = s.r;
+  const e = [Math.abs(x / a), Math.abs(y / b), Math.abs(z / c)], k0 = Math.max(1e-3, (e[0] ** PEB + e[1] ** PEB + e[2] ** PEB) ** (1 / PEB));
+  const g = Math.hypot(...e.map((v, i) => (v / k0) ** (PEB - 1) / s.r[i]));
+  return (k0 - 1) / Math.max(g, 1e-3) + bump([x, y, z], s);
+}
+const bump = ([x, y, z], s) => s.r[1] * .085 * (Math.sin(x * 2.6 / s.r[0] + s.x * 40) * Math.sin(z * 2.2 / s.r[2] + 1.3) + .6 * Math.sin(y * 2.1 / s.r[1] + x * 1.7 / s.r[0] + 2));
+STONES.forEach((s, i) => {
+  if (s.ground || i === 0) {
+    let lo = 0, hi = 2;
+    for (let k = 0; k < 40; k++) { s.y = (lo + hi) / 2; let m = 1; for (let u = -20; u <= 20; u++) for (let v = -20; v <= 20; v++) m = Math.min(m, sdStone([s.x + u / 20 * s.r[0], 0, s.z + v / 20 * s.r[2]], s)); m > 0 ? hi = s.y : lo = s.y; }
+    s.y = hi + .002; return;
+  }
+  const b = STONES[i - 1];
+  let lo = b.y, hi = b.y + 2;
+  for (let k = 0; k < 30; k++) {
+    s.y = (lo + hi) / 2; let m = 1;
+    for (let u = -24; u <= 24; u++) for (let v = -24; v <= 24; v++) for (let w = 0; w <= 24; w++) {
+      const p = [s.x + u / 24 * s.r[0], b.y + (w / 24) * (b.r[1] + .15), s.z + v / 24 * s.r[2]];
+      m = Math.min(m, Math.max(sdStone(p, s), sdStone(p, b)));
+    }
+    m > 0 ? hi = s.y : lo = s.y;
+  }
+  s.y = hi - .03; // Settles a little into the stone below, so nothing seems to float.
+});
+
+// ---------- The path tracer ----------
+const N = STONES.length;
+const COMMON = `#version 300 es
+precision highp float; precision highp int;
+#define N ${N}
+#define PI 3.14159265
+uniform vec3 uC[N], uR[N], uTint[N]; uniform vec4 uRot[N]; uniform float uFrost[N];
+uniform vec3 uL; uniform vec3 uLamp; uniform float uSky; uniform int uSeed;
+const float DISC = .045;            // half angle of the lamp, in radians
+uint st; int dim=0; bool even=false; vec2 pix;
+// The first choices of every ray are spread evenly over the samples, which removes most grain.
+float rnd(){ if(even && dim<12){ float a=pow(1.05701,-float(dim+1)); uint h=uint(pix.x)*1597334673u ^ uint(pix.y)*3812015801u ^ uint(dim)*2912667907u; h=(h^(h>>15))*2246822519u; h^=h>>13; dim++; return fract(float(h>>8)/16777216.+float(uSeed)*a); } st ^= st<<13; st ^= st>>17; st ^= st<<5; return float(st>>8)/16777216.; }
+void seed(uvec2 p, int s){ st = p.x*1973u + p.y*9277u + uint(s)*26699u + 1u; st = (st^61u)^(st>>16); st*=9u; st^=st>>4; st*=0x27d4eb2du; st^=st>>15; if(st==0u) st=1u; }
+float hash(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
+float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
+float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<5;i++){ s+=a*vn(p); p=mat2(1.6,1.2,-1.2,1.6)*p; a*=.5; } return s; }
+float stone(vec3 p, int i){
+  p -= uC[i];
+  float far = length(p) - max(uR[i].x, uR[i].z) - .12; if (far > .4) return far;
+  vec4 q = uRot[i];
+  p.xy = vec2(q.z*p.x+q.w*p.y, -q.w*p.x+q.z*p.y);
+  p.xz = vec2(q.x*p.x+q.y*p.z, -q.y*p.x+q.x*p.z);
+  vec3 r = uR[i], a = p/r, e = abs(a)+1e-5; float k0 = max(pow(dot(e*e,sqrt(e)),.4),1e-3); vec3 g = e/k0;
+  float d = (k0-1.)/max(length(g*sqrt(g)/r),1e-3);
+  return d + r.y*.085*(sin(a.x*2.6+uC[i].x*40.)*sin(a.z*2.2+1.3)+.6*sin(a.y*2.1+a.x*1.7+2.));
+}
+vec3 nrm(vec3 p,int i){ vec2 e=vec2(.0012,-.0012); return normalize(e.xyy*stone(p+e.xyy,i)+e.yyx*stone(p+e.yyx,i)+e.yxy*stone(p+e.yxy,i)+e.xxx*stone(p+e.xxx,i)); }
+// Outside: walk to the next stone. Returns distance or -1.
+// First it finds which stones the ray can touch at all, by testing a simple egg around each one.
+float march(vec3 o, vec3 d, float tmax, out int id){
+  id=0; bool near[N]; float t=1e9, tm=-1.;
+  for(int i=0;i<N;i++){
+    vec4 q=uRot[i]; vec3 r=uR[i]*1.3, p=o-uC[i], v=d;
+    p.xy=vec2(q.z*p.x+q.w*p.y,-q.w*p.x+q.z*p.y); p.xz=vec2(q.x*p.x+q.y*p.z,-q.y*p.x+q.x*p.z);
+    v.xy=vec2(q.z*v.x+q.w*v.y,-q.w*v.x+q.z*v.y); v.xz=vec2(q.x*v.x+q.y*v.z,-q.y*v.x+q.x*v.z);
+    p/=r; v/=r; float a=dot(v,v), b=dot(p,v), h=b*b-a*(dot(p,p)-1.); near[i]=false;
+    if(h>0.){ h=sqrt(h); float t0=(-b-h)/a, t1=(-b+h)/a; if(t1>0. && t0<tmax){ near[i]=true; t=min(t,t0); tm=max(tm,t1); } }
+  }
+  if(tm<0.) return -1.;
+  t=max(t,.002); tm=min(tm,tmax);
+  for(int i=0;i<110;i++){
+    vec3 p=o+d*t; float e=1e9; for(int j=0;j<N;j++) if(near[j]){ float f=stone(p,j); if(f<e){ e=f; id=j; } }
+    if(e<.0004) return t; t+=e*.88; if(t>tm) return -1.;
+  }
+  return -1.;
+}
+float marchIn(vec3 o, vec3 d, int id){ float t=.004; for(int i=0;i<90;i++){ float e=-stone(o+d*t,id); if(e<.0004) return t; t+=max(e*.85,.0006); if(t>4.) break; } return t; }
+vec3 onb(vec3 n, vec3 v){ vec3 a=abs(n.y)<.99?vec3(0,1,0):vec3(1,0,0); vec3 t=normalize(cross(a,n)); return t*v.x+cross(n,t)*v.y+n*v.z; }
+vec3 rough(vec3 n,float a){ if(a<=0.) return n; float u=rnd(), p=6.2831853*rnd(); float c=sqrt((1.-u)/(1.+(a*a-1.)*u)); float s=sqrt(max(0.,1.-c*c)); return onb(n,vec3(s*cos(p),s*sin(p),c)); }
+float fres(float c,float n){ float g=n*n-1.+c*c; if(g<0.) return 1.; g=sqrt(g); float a=(g-c)/(g+c), b=(c*(g+c)-1.)/(c*(g-c)+1.); return .5*a*a*(1.+b*b); }
+// Goes through one stone surface. Changes o, d, w. inside flips when the ray enters or leaves.
+void glass(inout vec3 o, inout vec3 d, inout vec3 w, inout bool inside, int id, float ior){
+  vec3 n=nrm(o,id); if(inside) n=-n;
+  vec3 m=rough(n,uFrost[id]); if(dot(m,-d)<=0.) m=n;
+  float eta=inside?1./ior:ior; float c=clamp(dot(m,-d),0.,1.); float F=fres(c,eta);
+  if(rnd()<F){ d=reflect(d,m); if(dot(d,n)<0.) d=reflect(d,n); o+=n*.003; }
+  else { d=normalize(refract(d,m,1./eta)); o-=n*.003; inside=!inside; }
+}
+float channelIor(int c){ return c==0?1.496:(c==1?1.508:1.523); }
+vec3 channelW(int c){ return c==0?vec3(3,0,0):(c==1?vec3(0,3,0):vec3(0,0,3)); }
+`;
+const PHOTON = COMMON + `
+layout(location=0) out vec4 oPos; layout(location=1) out vec4 oCol;
+void main(){
+  seed(uvec2(gl_FragCoord.xy), uSeed);
+  oPos=vec4(9,9,0,1); oCol=vec4(0);
+  float R=3.1, a=6.2831853*rnd(), r=R*sqrt(rnd());
+  vec3 o=vec3(0,1.6,0)+onb(uL,vec3(r*cos(a),r*sin(a),8.));
+  float s=DISC*sqrt(rnd()), b=6.2831853*rnd(); vec3 d=-normalize(onb(uL,vec3(s*cos(b),s*sin(b),1.)));
+  int ch=min(2,int(rnd()*3.)); float ior=channelIor(ch); vec3 w=channelW(ch)*uLamp*PI*R*R; bool inside=false, hit=false; int id;
+  for(int k=0;k<14;k++){
+    if(inside){ float t=marchIn(o,d,id); w*=exp(-uTint[id]*t); o+=d*t; glass(o,d,w,inside,id,ior); continue; }
+    int j; float tf=d.y<0.?-o.y/d.y:1e9; float t=march(o,d,tf,j);
+    if(t<0.){ if(tf>1e8||!hit) return; o+=d*tf; oPos=vec4(o.xz/9.,0,1); oCol=vec4(w,1); return; }
+    o+=d*t; id=j; hit=true; glass(o,d,w,inside,id,ior);
+  }
+}`;
+const TRACE = COMMON + `
+uniform vec2 uRes, uShift; uniform float uZoom; uniform sampler2D uCaustic; out vec4 col;
+vec3 sky(vec3 d){
+  float y=max(d.y,0.);
+  vec3 dusk = mix(vec3(.020,.038,.048), vec3(.0035,.0070,.0115), smoothstep(0.,.42,y));
+  dusk += vec3(.55,.75,.85)*.55*smoothstep(.55,.95,d.y)*smoothstep(-.9,.4,-d.z);           // soft sky overhead, seen only in reflections
+  vec3 s = uSky*dusk;
+  float mu=max(dot(d,uL),0.);
+  vec3 h=normalize(vec3(uL.x,.10,uL.z)); float mh=max(dot(d,h),0.);
+  s += uLamp*(.20*pow(mu,60.)+.030*pow(mu,9.)+.020*pow(mh,22.));
+  return s;
+}
+void main(){
+  seed(uvec2(gl_FragCoord.xy), uSeed); pix=gl_FragCoord.xy; even=true;
+  vec2 uv=(gl_FragCoord.xy+vec2(rnd(),rnd())-.5*uRes)/uRes.y; uv+=uShift*vec2(1,.5);
+  vec3 ro=vec3(0,2.45,9.2), ta=vec3(0,1.45,0);
+  vec3 f=normalize(ta-ro), rt=normalize(cross(f,vec3(0,1,0))), up=cross(rt,f);
+  vec3 d=normalize(f*uZoom+uv.x*rt+uv.y*up);
+  float a=6.2831853*rnd(), r=.035*sqrt(rnd()); vec3 fp=ro+d*(9.2/dot(d,f)); vec3 o=ro+(rt*cos(a)+up*sin(a))*r; d=normalize(fp-o);
+  int ch=(uSeed+int(gl_FragCoord.x)+int(gl_FragCoord.y))%3; float ior=channelIor(ch); bool split=false;
+  vec3 w=vec3(1), L=vec3(0); bool inside=false, diff=false, lampDone=false; int id;
+  for(int k=0;k<18;k++){
+    if(inside){ float t=marchIn(o,d,id); w*=exp(-uTint[id]*t); o+=d*t; glass(o,d,w,inside,id,ior); if(max(w.x,max(w.y,w.z))<.002) break; continue; }
+    int j; float tf=d.y<0.?-o.y/d.y:1e9; float t=march(o,d,tf,j);
+    if(t<0.){
+      if(tf>1e8){ L+=w*sky(d); if(!lampDone && dot(d,uL)>cos(DISC)) L+=w*min(uLamp/(PI*DISC*DISC),vec3(24.)); break; }
+      vec3 p=o+d*tf; float dist=length(p.xz);
+      vec3 hd=normalize(vec3(d.x,.0,d.z)); float fog=1.-exp(-pow(dist/15.,2.4));
+      if(rnd()<fog){ L+=w*sky(hd); break; }
+      // Slate: layered noise for color, a little relief, and wet patches that mirror the light.
+      float n1=fbm(p.xz*.8+3.), n2=fbm(p.xz*vec2(5.,9.)+9.); float wet=smoothstep(.25,.75,n1*.6+n2*.4);
+      vec2 e=vec2(.02,0); vec2 q=p.xz*4.; float g0=fbm(q); vec2 gr=vec2(fbm(q+e.xy*4.)-g0,fbm(q+e.yx*4.)-g0)/.02*mix(.055,.010,wet);
+      vec3 n=normalize(vec3(-gr.x,1,-gr.y));
+      vec3 alb=mix(vec3(.040,.050,.056),vec3(.082,.088,.088),n2)*mix(1.,.6,wet);
+      o=p+vec3(0,.002,0);
+      float al=mix(.27,.13,wet), sp=mix(.30,.62,wet);
+      vec3 E=1.7*texture(uCaustic,p.xz/18.+.5).rgb; float pool=exp(-dot(p.xz,p.xz)/15.);   // the lamp makes a pool of light around the stones
+                           // light that came through the glass
+      float s=DISC*sqrt(rnd()), b=6.2831853*rnd(); vec3 ld=normalize(onb(uL,vec3(s*cos(b),s*sin(b),1.)));
+      int jj; if(uLamp.x>0. && march(o,ld,1e9,jj)<0.){               // light that came straight from the lamp
+        float nl=max(dot(n,ld),0.), nv=max(dot(n,-d),.02); vec3 hv=normalize(ld-d); float nh=max(dot(n,hv),0.), a2=al*al, q2=nh*nh*(a2-1.)+1.;
+        E+=pool*uLamp*nl; if(!diff) L+=pool*w*uLamp*sp*fres(max(dot(hv,ld),0.),1.4)*a2/(PI*q2*q2)/(4.*nv+.05);
+      }
+      L+=w*alb/PI*E; if(diff) break;
+      lampDone=true;
+      vec3 m=rough(n,al); if(dot(m,-d)<=0.) m=n;
+      float F=fres(clamp(dot(m,-d),0.,1.),1.4)*sp;
+      if(rnd()<F){ d=reflect(d,m); if(d.y<0.) d.y=-d.y; continue; }
+      diff=true; w*=alb; float u=rnd(), ph=6.2831853*rnd(); d=onb(n,vec3(sqrt(u)*cos(ph),sqrt(u)*sin(ph),sqrt(1.-u))); if(d.y<.001) d.y=.001;
+      continue;
+    }
+    o+=d*t; id=j; if(!diff) lampDone=false; if(!split){ split=true; w*=channelW(ch); } glass(o,d,w,inside,id,ior);
+  }
+  if(any(isnan(L))) L=vec3(0);
+  col=vec4(min(L,vec3(8.)),1);
+}`;
+
+const cv = document.getElementById('gl');
+const gl = cv.getContext('webgl2', { antialias: false });
+gl.getExtension('EXT_color_buffer_float'); gl.getExtension('EXT_float_blend'); gl.getExtension('OES_texture_float_linear');
+const VS = '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}';
+function prog(vs, fs) {
+  const p = gl.createProgram();
+  for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o);
+    if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o));
+    gl.attachShader(p, o);
+  }
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  return p;
+}
+const u = (p, n) => gl.getUniformLocation(p, n);
+const pPhoton = prog(VS, PHOTON), pTrace = prog(VS, TRACE);
+const pSplat = prog(`#version 300 es
+uniform sampler2D uP,uK; out vec4 c; void main(){ ivec2 i=ivec2(gl_VertexID%512,gl_VertexID/512); gl_Position=vec4(texelFetch(uP,i,0).xy,0,1); c=texelFetch(uK,i,0); if(c.a==0.) gl_Position=vec4(9,9,9,1); gl_PointSize=1.; }`,
+  '#version 300 es\nprecision highp float; in vec4 c; out vec4 o; void main(){o=c;}');
+const pBlur = prog(VS, `#version 300 es
+precision highp float; uniform sampler2D uT; uniform float uK; out vec4 o; void main(){ ivec2 p=ivec2(gl_FragCoord.xy); vec4 s=vec4(0); float w=0.; for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){ float g=exp(-float(x*x+y*y)/2.2); s+=g*texelFetch(uT,clamp(p+ivec2(x,y),ivec2(0),ivec2(2047)),0); w+=g; } o=vec4(s.rgb/w*uK,1); }`);
+function tex(w, h) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, w, h); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; }
+function fbo(...t) { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); t.forEach((x, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, x, 0)); gl.drawBuffers(t.map((_, i) => gl.COLOR_ATTACHMENT0 + i)); return f; }
+const tP = tex(512, 512), tK = tex(512, 512), fP = fbo(tP, tK), tC = tex(2048, 2048), fC = fbo(tC), tS = tex(2048, 2048), fS = fbo(tS);
+const bind = (p, n, i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u(p, n), i); };
+function scene(p, lamp) {
+  gl.useProgram(p);
+  STONES.forEach((s, i) => {
+    gl.uniform3f(u(p, `uC[${i}]`), s.x, s.y, s.z); gl.uniform3fv(u(p, `uR[${i}]`), s.r); gl.uniform3fv(u(p, `uTint[${i}]`), s.tint); gl.uniform1f(u(p, `uFrost[${i}]`), s.frost);
+    gl.uniform4f(u(p, `uRot[${i}]`), Math.cos(rad(s.yaw)), Math.sin(rad(s.yaw)), Math.cos(rad(s.tilt)), Math.sin(rad(s.tilt)));
+  });
+  const L = lamp ? [Math.sin(rad(lamp.az)) * Math.cos(rad(lamp.el)), Math.sin(rad(lamp.el)), -Math.cos(rad(lamp.az)) * Math.cos(rad(lamp.el))] : [0, 1, 0];
+  gl.uniform3fv(u(p, 'uL'), L); gl.uniform3fv(u(p, 'uLamp'), lamp ? LAMP_COLOR.map((c) => c * 5.2) : [0, 0, 0]);
+  gl.uniform1f(u(p, 'uSky'), lamp ? 0 : 1);
+}
+const pause = () => new Promise((r) => { const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); (function f() { const k = gl.clientWaitSync(s, 0, 0); k === gl.TIMEOUT_EXPIRED ? setTimeout(f, 2) : r(); })(); });
+
+// name: 'ambient' or 'light-1'...'light-7'. Gives back the layer as linear light values.
+window.renderLayer = async (view, name, samples, photonPasses, scale = 1) => {
+  const V = VIEWS[view], W = Math.round(V.w * scale), H = Math.round(V.h * scale);
+  const lamp = name === 'ambient' ? null : LAMPS[Number(name.split('-')[1]) - 1];
+  gl.disable(gl.BLEND);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fC); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fS); gl.clear(gl.COLOR_BUFFER_BIT);
+  if (lamp) {
+    for (let i = 0; i < photonPasses; i++) {
+      gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, fP); gl.viewport(0, 0, 512, 512); scene(pPhoton, lamp); gl.uniform1i(u(pPhoton, 'uSeed'), i + 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.bindFramebuffer(gl.FRAMEBUFFER, fC); gl.viewport(0, 0, 2048, 2048); gl.useProgram(pSplat); bind(pSplat, 'uP', 0, tP); bind(pSplat, 'uK', 1, tK); gl.drawArrays(gl.POINTS, 0, 512 * 512);
+      if (i % 4 === 3) await pause();
+    }
+    gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, fS); gl.useProgram(pBlur); bind(pBlur, 'uT', 0, tC); gl.uniform1f(u(pBlur, 'uK'), 1 / (512 * 512 * photonPasses * (18 / 2048) ** 2)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  const tA = tex(W, H), fA = fbo(tA);
+  gl.clear(gl.COLOR_BUFFER_BIT); gl.viewport(0, 0, W, H); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.enable(gl.SCISSOR_TEST);
+  scene(pTrace, lamp); bind(pTrace, 'uCaustic', 0, tS);
+  gl.uniform2f(u(pTrace, 'uRes'), W, H); gl.uniform2fv(u(pTrace, 'uShift'), V.shift); gl.uniform1f(u(pTrace, 'uZoom'), V.zoom);
+  const T = 160; // Small strips: the graphics chip gives up on a job that takes too long.
+  for (let i = 0; i < samples; i++) {
+    gl.uniform1i(u(pTrace, 'uSeed'), i + 7);
+    for (let y = 0; y < H; y += T) { gl.scissor(0, y, W, T); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.flush(); }
+    await pause();
+    if (gl.isContextLost()) throw new Error('The graphics chip stopped. Try again, or make T smaller.');
+  }
+  gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND);
+  const px = new Float32Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, px);
+  gl.deleteTexture(tA); gl.deleteFramebuffer(fA);
+  const out = new Float32Array(W * H * 3);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (let c = 0; c < 3; c++) out[(y * W + x) * 3 + c] = px[((H - 1 - y) * W + x) * 4 + c] / samples;
+  let s = ''; const b = new Uint8Array(out.buffer); for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
+  return { w: W, h: H, data: btoa(s) };
+};
+window.INFO = { RANGE, layers: ['ambient', ...LAMPS.map((_, i) => `light-${i + 1}`)], gpu: gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL), stones: STONES.map((s) => s.y) };
+</script>

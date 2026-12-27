@@ -11,6 +11,9 @@ Search engines are asked not to list the site (`public/robots.txt` and a tag in 
 Where things are:
 
 - `src/pages/index.astro` is the home page.
+- `src/pages/animation.astro` is a separate practice page (`/animation`) for a made-up studio, "Stillstack", with its own artwork:
+  - `tools/cairn/` renders the glass stones as separate light layers and saves them in `src/assets/animation/`.
+  - `src/components/animation/CairnHero.astro` makes the phone and desktop files, and `src/scripts/cairn.ts` moves the light.
 - `src/layouts/Base.astro` is the page shell with the header.
 - `src/components/header/` is the header and mega menu (a React island).
 - `src/data/site.ts` holds the text. `public/images/` holds the pictures.

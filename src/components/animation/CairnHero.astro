@@ -1,0 +1,88 @@
+---
+/*
+  The hero. The still picture is a normal <picture>, so it shows at once and also works
+  without JavaScript. The script then loads the light layers and draws them on the canvas,
+  which sits exactly on top of the still.
+*/
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+// Every layer in the folder, found by name: wide-still, wide-ambient, wide-light-1 ... tall-light-7.
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/animation/*.webp', { eager: true });
+const file = (name: string) => files[`../../assets/animation/${name}.webp`].default;
+
+// Two crops of the same scene: tall for phones, wide for desktops. Astro makes three sizes of each.
+const views = {
+  tall: { widths: [540, 810, 1080], sizes: 'max(100vw, 56.25svh)' },
+  wide: { widths: [960, 1440, 1920], sizes: 'max(100vw, 177.78svh)' },
+} as const;
+type View = keyof typeof views;
+const layers = ['ambient', ...[1, 2, 3, 4, 5, 6, 7].map((n) => `light-${n}`)];
+
+const still = (view: View, format: 'avif' | 'webp') =>
+  getImage({ src: file(`${view}-still`), format, widths: [...views[view].widths], sizes: views[view].sizes, quality: format === 'avif' ? 70 : 84 });
+
+const [tallAvif, wideAvif, tallWebp, wideWebp] = await Promise.all([
+  still('tall', 'avif'), still('wide', 'avif'), still('tall', 'webp'), still('wide', 'webp'),
+]);
+
+// The script gets a list of addresses: layerFiles.tall['810'] = [ambient, light 1, light 2, ...].
+const layerFiles: Record<string, Record<string, string[]>> = {};
+for (const view of Object.keys(views) as View[]) {
+  layerFiles[view] = {};
+  for (const width of views[view].widths) {
+    const made = await Promise.all(layers.map((name) => getImage({ src: file(`${view}-${name}`), format: 'avif', width, quality: 72 })));
+    layerFiles[view][width] = made.map((image) => image.src);
+  }
+}
+---
+<header class="hero" id="top" data-cairn data-layers={JSON.stringify(layerFiles)}>
+  <div class="stage">
+    <picture>
+      <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={tallAvif.srcSet.attribute} sizes={views.tall.sizes} />
+      <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset={tallWebp.srcSet.attribute} sizes={views.tall.sizes} />
+      <source type="image/avif" srcset={wideAvif.srcSet.attribute} sizes={views.wide.sizes} />
+      <img
+        src={wideWebp.src}
+        srcset={wideWebp.srcSet.attribute}
+        sizes={views.wide.sizes}
+        width="1920"
+        height="1080"
+        alt="Five colored glass stones balanced on top of each other on dark slate, lit from behind by a warm lamp."
+        fetchpriority="high"
+        decoding="async"
+      />
+    </picture>
+    <canvas aria-hidden="true"></canvas>
+  </div>
+
+  <nav class="bar" aria-label="Page">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="4.6" rx="2.3" /><rect x="5" y="8.6" width="13" height="5.2" rx="2.6" /><rect x="1.5" y="15.3" width="21" height="6.4" rx="3.2" /></svg>
+      Stillstack
+    </a>
+    <a href="#services">Services</a>
+    <a href="#picture">The picture</a>
+  </nav>
+
+  <div class="words">
+    <h1>Heavy on craft. Light to load.</h1>
+    <p>We design and build websites for small companies: clear pages, clean code, and pictures that arrive fast on a phone.</p>
+  </div>
+
+  <div class="lamp" hidden>
+    <label for="lamp">Move the light</label>
+    <input id="lamp" type="range" min="0" max="100" step="1" value="33" />
+    <button type="button" aria-pressed="false">
+      <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="6" width="3.4" height="12" rx="1.2" /><rect x="13.6" y="6" width="3.4" height="12" rx="1.2" /></svg>
+      <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.4v11.2a.8.8 0 0 0 1.2.7l9-5.6a.8.8 0 0 0 0-1.4l-9-5.6a.8.8 0 0 0-1.2.7z" /></svg>
+      <span class="sr">Pause the moving light</span>
+    </button>
+  </div>
+</header>
+
+<script>
+  import { startCairn } from '../../scripts/cairn';
+  const hero = document.querySelector<HTMLElement>('[data-cairn]');
+  if (hero) startCairn(hero);
+</script>
