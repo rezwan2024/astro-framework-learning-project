@@ -1,0 +1,32 @@
+---
+/*
+  The small announcement card that sits in the bottom right corner of every page.
+
+  It slides in shortly after the page loads. Its right side is covered with small orange squares that thin out
+  towards the left and twinkle a little; a hidden canvas draws them (src/scripts/notice.ts).
+  The close button hides the card and remembers that in the browser, so it stays hidden on later visits.
+  On hover the gap before the arrow widens. Styles: src/styles/notice.css.
+*/
+import { Strategy, ArrowRight, X } from '@phosphor-icons/react';
+import { notice } from '../../data/site';
+import '../../styles/notice.css';
+---
+<aside class="notice" data-notice>
+  <canvas class="notice__dots" data-notice-dots aria-hidden="true"></canvas>
+  <canvas class="notice__glow" data-notice-glow aria-hidden="true"></canvas>
+  <a href="#" class="notice__link" aria-label={`New: ${notice.title[0]} ${notice.title[1]}, ${notice.text}`}>
+    <span class="notice__copy">
+      <span class="notice__top">
+        <span class="notice__head"><span class="notice__new">New</span><span class="notice__title">{notice.title[0]}<Strategy weight="duotone" />{notice.title[1]}</span></span>
+        <span class="notice__text">{notice.text}</span>
+      </span>
+      <span class="notice__more"><span>{notice.link}</span><ArrowRight /></span>
+    </span>
+  </a>
+  <button type="button" class="notice__close" data-notice-close aria-label="Dismiss announcement"><X /></button>
+</aside>
+
+<script>
+  import { startNotice } from '../../scripts/notice';
+  document.querySelectorAll<HTMLElement>('[data-notice]').forEach(startNotice);
+</script>

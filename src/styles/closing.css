@@ -1,0 +1,100 @@
+/*
+  Closing section styles. Sizes measured on the reference:
+  705px tall on a 1440px screen, 706px on a 390px phone.
+*/
+.closing {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3.5rem 0;
+  background: var(--color-dark-950);
+  color: var(--color-light-950);
+}
+@media (min-width: 48rem) { .closing { padding: 4rem 0; } }
+@media (min-width: 64rem) { .closing { padding: 5rem 0; } }
+
+.closing__stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4rem 0;
+  overflow: hidden;
+  text-align: center;
+}
+
+/* The large outline shape: 900px wide, pushed 256px down, turning once a minute. */
+.closing__back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.closing__shape {
+  /* On a narrow screen the drawing is squeezed to the screen's width (its box stays 900px tall), as on the reference. */
+  min-width: 0;
+  color: var(--color-brand-600);
+  opacity: 0.4;
+  translate: 0 16rem;
+  animation: closing-turn 60s linear infinite;
+}
+@keyframes closing-turn { to { transform: rotate(360deg); } }
+/* A soft dark ring over the shape, so it fades out towards the edges. */
+.closing__fade {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, transparent 0%, rgb(23 23 25 / 0.7) 50%, var(--color-dark-950) 100%);
+}
+
+.closing__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3rem;
+}
+.closing__status {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.closing__dot { width: 0.5rem; height: 0.5rem; }
+.closing__heading {
+  margin: 0;
+  font-size: var(--text-h1);
+  font-weight: var(--fw-regular);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-heading);
+}
+.closing__text {
+  max-width: 26rem;
+  margin: -1.5rem 0 0;
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--color-light-500);
+}
+.closing__trusted { display: flex; flex-direction: column; align-items: center; gap: 1rem; margin-top: 1rem; }
+.closing__label {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-light-500);
+}
+.closing__logos { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2rem; }
+/* Each logo is shown 20px tall. The marks are drawn for the larger hero grid, so they are scaled down here. */
+.closing__logo { display: flex; align-items: center; height: 1.25rem; opacity: 0.8; }
+.closing__logo .plogo { zoom: 0.78; }
+
+@media (prefers-reduced-motion: reduce) {
+  .closing__shape { animation: none; }
+}

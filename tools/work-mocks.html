@@ -1,0 +1,295 @@
+<!doctype html>
+<!--
+  The artwork inside the three "success stories" cards (part 5).
+  Everything here is my own drawing in HTML and CSS, saved as pictures:
+  run `node tools/build-mocks.mjs` (it writes public/_work.html with the service icons filled in),
+  open that page on the local server and save each block to public/images/work/.
+
+    #phone     a tilted phone showing a made-up product page (card 1). Saved with a see-through background.
+    #ad-front, #ad-left, #ad-back   three square ads for the made-up hiring product Juniper (card 2).
+    #laptop    a tilted laptop showing a made-up engineering company's site (card 3).
+
+  The colour families, layouts and angles follow the kind of pictures the reference shows.
+  The companies and the words are invented. Slack and Teams appear as their real icons in the original colours.
+-->
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Figtree; font-weight: 300 900; src: url('/node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2') format('woff2'); }
+  html, body { margin: 0; background: #777; font-family: Figtree, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  .shot { position: relative; overflow: hidden; margin-bottom: 24px; box-sizing: border-box; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .row { display: flex; align-items: center; }
+  svg.cube { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+
+  /* ---------- 1. The phone. Drawn upright, then leaned with one transform so it looks seen from the right. ---------- */
+  #phone { width: 441px; height: 421px; }
+  #phone .body { position: absolute; left: 0; top: 0; width: 212px; height: 470px; border-radius: 42px; transform-origin: 0 0;
+    transform: matrix(0.927, -0.297, 0.152, 0.962, 95, 209);
+    background: linear-gradient(100deg, #f4f3f8 0%, #d9d7e2 40%, #f7f6fb 100%); }
+  /* the side wall of the phone, seen at the right */
+  #phone .body::before { content: ""; position: absolute; left: 6px; top: 1.5px; width: 100%; height: 100%; border-radius: 42px; z-index: -1;
+    background: linear-gradient(90deg, #a9a6b8 0%, #cfccdb 80%, #f3f2f8 92%, #b9b6c6 100%); }
+  #phone .button { position: absolute; left: 214px; top: 176px; width: 4px; height: 64px; border-radius: 2px; background: linear-gradient(90deg, #b3b0c2, #e9e8f0); }
+  #phone .bezel { position: absolute; inset: 2px; border-radius: 40px; background: #09090b; }
+  #phone .screen { position: absolute; inset: 6px; border-radius: 34px; overflow: hidden;
+    background: linear-gradient(180deg, #fbf7f2 0%, #f8f2ef 40%, #ebe1f6 54%, #cbbbf1 68%, #a892e7 84%, #8e77dd 100%); }
+  #phone .top { position: absolute; left: 0; right: 0; top: 0; height: 42px; background: #fbf7f2; border-radius: 0 0 20px 20px; }
+  #phone .brand { position: absolute; left: 12px; top: 16px; font-size: 19px; font-weight: 900; letter-spacing: -0.06em; color: #1b1638; }
+  #phone .island { position: absolute; left: 68px; top: 10px; width: 62px; height: 21px; border-radius: 11px; background: #050506; }
+  #phone .burger { position: absolute; right: 12px; top: 10px; width: 21px; height: 21px; border-radius: 50%; border: 1px solid #dcd7e2; box-sizing: border-box; }
+  #phone .burger::after { content: ""; position: absolute; left: 5.5px; top: 6.5px; width: 8px; height: 1.1px; background: #6b6680; box-shadow: 0 2.9px 0 #6b6680, 0 5.8px 0 #6b6680; }
+  #phone .tile { position: absolute; top: 62px; display: flex; align-items: center; justify-content: center; width: 31px; height: 31px; border-radius: 9.5px; background: #fff; box-shadow: 0 6px 14px -6px rgba(60, 40, 120, .45), 0 0 0 0.5px rgba(60, 40, 120, .08); }
+  #phone .tile svg { width: 17.5px; height: 17.5px; }
+  #phone h1 { position: absolute; left: 0; right: 0; top: 103px; margin: 0; text-align: center; font-size: 24.5px; line-height: 1.13; font-weight: 600; letter-spacing: -0.035em; color: #1d1544; }
+  #phone p { position: absolute; left: 28px; right: 28px; top: 194px; margin: 0; text-align: center; font-size: 8.6px; line-height: 1.5; color: rgba(62, 46, 128, .6); }
+  #phone .cta { position: absolute; left: 22px; right: 22px; top: 244px; height: 34px; border-radius: 18px; background: rgba(96, 66, 200, .38); color: rgba(255, 255, 255, .7); font-size: 11px; justify-content: center; }
+
+  /* ---------- 2. Three square ads for a hiring product: deep purple and black, joined by a pattern of small squares. ---------- */
+  .ad { width: 640px; height: 640px; color: #fff; }
+  .ad canvas { position: absolute; inset: 0; }
+  .ad .logo { position: absolute; left: 0; right: 0; top: 38px; justify-content: center; gap: 7px; font-size: 29px; font-weight: 800; letter-spacing: -0.03em; }
+  .ad .logo svg { width: 27px; height: 27px; }
+  .ad h1 { position: absolute; left: 0; right: 0; top: 88px; margin: 0; text-align: center; font-size: 45px; line-height: 1.22; font-weight: 600; letter-spacing: -0.025em; }
+  .ad h1 em { font-style: normal; background: linear-gradient(90deg, #f3b6ee, #e58ad9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .ad .go { position: absolute; left: 160px; width: 320px; height: 54px; border-radius: 4px; justify-content: center; font-size: 24px; font-weight: 500; letter-spacing: -0.01em;
+    background: linear-gradient(180deg, #a955e6, #9440d6); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 12px 30px -8px rgba(160, 80, 230, .6); }
+
+  #ad-front { background: #0c0a10; }
+  #ad-front .go { top: 232px; }
+  #ad-front .app { position: absolute; left: 270px; top: 318px; width: 100px; height: 100px; border-radius: 24px; justify-content: center; z-index: 3;
+    background: linear-gradient(160deg, #5a2a94, #34145c); box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 20px 40px -10px rgba(0,0,0,.8); }
+  #ad-front .app svg { width: 58px; height: 58px; stroke-width: 1.9; }
+  /* three sheets of a spreadsheet lying flat, one under the other */
+  #ad-front .sheets { position: absolute; left: 140px; top: 352px; width: 360px; height: 214px; perspective: 620px; }
+  #ad-front .sheet { position: absolute; left: -30px; top: -18px; width: 420px; height: 250px; transform-origin: 50% 100%; transform: scale(.857) rotateX(46deg); border-radius: 4px; background: #fff; overflow: hidden; }
+  #ad-front .sheet.s2 { top: 12px; background: #a9a8ad; }
+  #ad-front .sheet.s3 { top: 40px; background: #5f5e64; }
+  #ad-front .sheet i { position: absolute; height: 3px; border-radius: 2px; background: #c9c8d2; }
+  #ad-front .sheet b { position: absolute; width: 20px; height: 5px; border-radius: 2px; background: #bfe8c6; }
+  #ad-front .side { position: absolute; left: 0; top: 0; bottom: 0; width: 62px; background: #f1f0f5; }
+  #ad-front .bar { position: absolute; left: 62px; right: 0; top: 0; height: 22px; border-bottom: 1px solid #e6e5ec; }
+
+  #ad-left { background: linear-gradient(180deg, #3b1a63 0%, #33155a 50%, #2a104e 100%); }
+  #ad-left .chat { position: absolute; left: 122px; top: 228px; width: 392px; height: 164px; border-radius: 18px; background: #fff; color: #1c1b22; box-shadow: 0 0 0 4px rgba(221, 190, 255, .55), 0 20px 40px -12px rgba(0,0,0,.5); z-index: 2; }
+  #ad-left .chat p { margin: 0; padding: 30px 24px 0; font-size: 15px; line-height: 1.5; }
+  #ad-left .chat u { display: inline-block; width: 1.5px; height: 15px; margin-left: 1px; background: #1c1b22; vertical-align: -2px; }
+  #ad-left .chat .tool { position: absolute; bottom: 22px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid #d8d6de; box-sizing: border-box; justify-content: center; font-size: 18px; color: #333; line-height: 1; }
+  #ad-left .chat .send { left: auto; right: 22px; border: 0; background: #1c1b22; color: #fff; font-size: 12px; }
+  #ad-left .table { position: absolute; left: 152px; top: 384px; width: 332px; height: 170px; background: linear-gradient(180deg, #fff 0%, #fff 55%, rgba(255,255,255,.55) 100%); color: #33323a; font-size: 9px; }
+  #ad-left .table div { display: grid; grid-template-columns: 78px 92px 56px 34px 1fr; align-items: center; height: 33px; padding: 0 14px; border-bottom: 1px solid #ecebf1; }
+  #ad-left .table div:first-child { height: 26px; color: #9a99a3; }
+  #ad-left .table b { font-weight: 700; }
+  #ad-left .table span:last-child { color: #7dbf88; letter-spacing: 6px; }
+  #ad-left .go { top: 546px; z-index: 3; }
+
+  #ad-back { background: linear-gradient(180deg, #0c0a10 0%, #120c1c 30%, #3a1a66 70%, #7a3fc0 100%); }
+  #ad-back h1 { font-weight: 500; }
+  #ad-back .ui { position: absolute; left: 258px; top: 246px; width: 400px; height: 330px; border-radius: 12px 0 0 0; background: linear-gradient(180deg, #fff 0%, #f4f0fa 70%, rgba(220, 200, 250, .6) 100%); }
+  #ad-back .ui::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 112px; background: #f1eff5; border-radius: 12px 0 0 0; }
+  #ad-back .ui i { position: absolute; left: 20px; width: 62px; height: 5px; border-radius: 3px; background: #b9b6c6; }
+  #ad-back .ui b { position: absolute; left: 150px; width: 220px; height: 5px; border-radius: 3px; background: #cfcbdb; }
+  #ad-back .app { position: absolute; left: 136px; top: 326px; width: 110px; height: 110px; border-radius: 26px; background: #fff; color: #17131f; justify-content: center; box-shadow: 0 20px 40px -10px rgba(0,0,0,.6); }
+  #ad-back .app svg { width: 58px; height: 58px; }
+  #ad-back .go { top: 540px; left: 172px; width: 292px; }
+
+  /* ---------- 3. The laptop. The page is drawn flat at full size, then leaned with one transform. ---------- */
+  #laptop { width: 441px; height: 434px; background: #060509; }
+  #laptop .glow { position: absolute; inset: 0; background:
+    radial-gradient(70% 60% at 8% 12%, rgba(64, 26, 140, .62) 0%, rgba(44, 18, 100, .35) 40%, transparent 75%); }
+  /* The dark back of the screen is one drawn shape: narrower at the top than at the bottom, as a screen leaning away looks. */
+  #laptop .back { position: absolute; inset: 0; width: 441px; height: 434px; }
+  /* the page is cut off at the screen's own edges */
+  #laptop .clip { position: absolute; inset: 0; clip-path: polygon(62.5px 394px, 102.5px 127px, 430px 166px, 432px 438.5px); }
+  #laptop .lid { position: absolute; left: 0; top: 0; width: 1180px; height: 1010px; transform-origin: 0 0; transform: matrix(0.2978, 0.0366, -0.026, 0.2862, 100, 120); }
+  #laptop .site { position: absolute; inset: 0; color: #f3f1f7; }
+  #laptop .brand { position: absolute; left: 30px; top: 32px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  #laptop .links { position: absolute; left: 314px; top: 40px; gap: 30px; font-size: 13px; color: #dedbe6; }
+  #laptop .links small { margin-left: 4px; font-size: 10px; opacity: .6; }
+  #laptop .hire { position: absolute; left: 1000px; top: 34px; height: 36px; padding: 0 5px 0 14px; gap: 10px; background: #f3f1f7; color: #14121a; font-size: 13.5px; font-weight: 500; border-radius: 3px; }
+  #laptop .hire i { width: 26px; height: 26px; border-radius: 2px; background: #d9d6e0; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 14px; }
+  #laptop h1 { position: absolute; left: 210px; top: 226px; margin: 0; font-size: 47px; line-height: 1.1; font-weight: 500; letter-spacing: -0.035em; white-space: nowrap; }
+  #laptop h1 span { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-weight: 600; letter-spacing: -0.02em; }
+  #laptop .lead { position: absolute; left: 210px; top: 292px; width: 500px; margin: 0; font-size: 15px; line-height: 1.5; color: #b9b4c8; }
+  #laptop .label { position: absolute; left: 30px; top: 526px; font-size: 11px; letter-spacing: .08em; color: #6f6a80; }
+  #laptop .t1 { position: absolute; left: 195px; top: 508px; width: 474px; height: 520px; overflow: hidden;
+    background: linear-gradient(160deg, #55671e 0%, #41511b 40%, #293615 100%); }
+  /* a faint mountain inside the first tile */
+  #laptop .t1::before { content: ""; position: absolute; left: 40px; top: 70px; width: 300px; height: 220px; background: linear-gradient(180deg, rgba(190, 205, 150, .35), rgba(120, 140, 80, .05));
+    clip-path: polygon(0 100%, 28% 42%, 40% 56%, 58% 8%, 74% 46%, 86% 34%, 100% 100%); }
+  #laptop .big { position: absolute; font-size: 54px; font-weight: 400; letter-spacing: -0.03em; color: #eef0e4; }
+  #laptop .cap { position: absolute; left: 188px; top: 50px; font-size: 11.5px; line-height: 1.7; letter-spacing: .06em; color: #d5dcc0; }
+  #laptop .see { position: absolute; left: 352px; top: 72px; height: 40px; padding: 0 5px 0 13px; gap: 10px; border-radius: 3px; background: #e9ebe0; color: #1a1d12; font-size: 14.5px; font-weight: 500; box-shadow: 0 8px 20px -6px rgba(0,0,0,.6); }
+  #laptop .see i { width: 28px; height: 28px; background: #cfd3c0; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 13px; }
+  #laptop .code { position: absolute; left: 169px; top: 144px; width: 320px; height: 400px; background: rgba(9, 10, 8, .93); border: 1px solid rgba(255,255,255,.06); font-size: 11.5px; line-height: 2.05; color: #8d927f; }
+  #laptop .code em { position: absolute; left: 10px; top: 12px; padding: 0 5px; font-style: normal; font-weight: 700; font-size: 11px; line-height: 1.5; background: #c9e265; color: #10120a; }
+  #laptop .code pre { margin: 46px 0 0 16px; font: inherit; }
+  #laptop .code pre b { color: #d7dbc9; font-weight: 400; }
+  #laptop .code pre s { text-decoration: none; color: #b7d06a; }
+  #laptop .price { position: absolute; left: 16px; font-size: 19px; color: #dfe4cf; }
+  #laptop .price small { display: block; margin-top: 8px; font-size: 9px; letter-spacing: .08em; color: #a2ab86; }
+  #laptop .t2 { position: absolute; left: 684px; top: 536px; width: 520px; height: 500px; overflow: hidden; background: #0b1a12; }
+  #laptop .t2 canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  #laptop .t2 .big { color: #e2ecdf; }
+  #laptop .t2 .tag { position: absolute; left: 351px; top: 34px; font-size: 11px; letter-spacing: .08em; color: #b6c9b4; }
+  #laptop .deck { position: absolute; left: 0; top: 0; width: 1180px; height: 300px; transform-origin: 0 0; transform: matrix(0.2978, 0.036, -0.21, 0.13, 57, 399);
+    background: linear-gradient(180deg, #17101f 0%, #0b0810 100%); }
+  #laptop .deck::before { content: ""; position: absolute; left: 90px; right: 90px; top: 36px; bottom: 0; opacity: .9;
+    background: repeating-linear-gradient(90deg, #33224b 0 62px, transparent 62px 74px), linear-gradient(#000, #000);
+    -webkit-mask: repeating-linear-gradient(180deg, #000 0 52px, transparent 52px 64px); mask: repeating-linear-gradient(180deg, #000 0 52px, transparent 52px 64px); }
+  /* darkness creeping in from the bottom and the right, as in a dim studio shot */
+  #laptop .shade { position: absolute; inset: 0; background:
+    linear-gradient(180deg, transparent 46%, rgba(5, 4, 8, .5) 78%, rgba(5, 4, 8, .86) 100%); }
+</style>
+
+<svg width="0" height="0" style="position:absolute">
+  <!-- the mark of the made-up company Juniper, the same one as in the hero's logo grid -->
+  <symbol id="cube" viewBox="0 0 20 20"><path d="M10 2 17.5 6v8L10 18 2.500 14V6zM2.500 6 10 10l7.500-4M10 10v8"/></symbol>
+</svg>
+
+<div class="shot" id="phone">
+  <div class="body">
+    <span class="button"></span>
+    <div class="bezel"><div class="screen">
+      <div class="top"></div>
+      <span class="brand">kestrel</span><span class="island"></span><span class="burger"></span>
+      <span class="tile" style="left:62px;transform:rotate(-7deg)"><i data-logo="slack-icon"></i></span>
+      <span class="tile" style="left:96px;top:57px;transform:rotate(6deg)"><i data-logo="microsoft-teams"></i></span>
+      <h1>Kestrel does the<br>work. You keep<br>the final say.</h1>
+      <p>It works in the accounts you gave it, and the finished thing lands in the channel where you asked.</p>
+      <span class="row cta">Start free</span>
+    </div></div>
+  </div>
+</div>
+
+<div class="shot ad" id="ad-front">
+  <canvas width="640" height="640" data-dither="front"></canvas>
+  <div class="row logo"><svg class="cube"><use href="#cube"/></svg>Juniper</div>
+  <h1>Meet your shortlist<br>before Friday’s sync</h1>
+  <span class="row go">Get started free</span>
+  <div class="sheets">
+    <div class="sheet s3"></div><div class="sheet s2"></div>
+    <div class="sheet" data-rows><span class="side"></span><span class="bar"></span></div>
+  </div>
+  <span class="row app"><svg class="cube"><use href="#cube"/></svg></span>
+</div>
+
+<div class="shot ad" id="ad-left">
+  <canvas width="640" height="640" data-dither="left"></canvas>
+  <div class="row logo"><svg class="cube"><use href="#cube"/></svg>Juniper</div>
+  <h1>Everything you need<br><em>to hire the best</em></h1>
+  <div class="chat">
+    <p>Find me a Head of Design with 8+ years of experience leading product teams<u></u></p>
+    <span class="row tool" style="left:22px">+</span><span class="row tool" style="left:58px;font-size:13px">⌕</span><span class="row tool send">▶</span>
+  </div>
+  <div class="table">
+    <div><span>Search results (204)</span><span></span><span></span><span></span><span></span></div>
+    <div><b>Dana Whitfield</b><span>Head of Design</span><span>Nordlane</span><span>100%</span><span>●●●</span></div>
+    <div><b>Wes Calder</b><span>Director of Design</span><span>Flintpark</span><span>100%</span><span>●●●</span></div>
+    <div><b>Mira Odell</b><span>Global Head of UX</span><span>Rookly</span><span>90%</span><span>●●●</span></div>
+    <div><b>Jon Averill</b><span>VP Product Design</span><span>Tessel</span><span>90%</span><span>●●●</span></div>
+  </div>
+  <span class="row go">Get started free</span>
+</div>
+
+<div class="shot ad" id="ad-back">
+  <canvas width="640" height="640" data-dither="back"></canvas>
+  <div class="row logo"><svg class="cube"><use href="#cube"/></svg>Juniper</div>
+  <h1><em>Stop searching</em><br>start meeting great hires</h1>
+  <div class="ui" data-ui></div>
+  <span class="row app"><svg class="cube"><use href="#cube"/></svg></span>
+  <span class="row go">Try AI-native search</span>
+</div>
+
+<div class="shot" id="laptop">
+  <div class="glow"></div>
+  <div class="deck"></div>
+  <svg class="back" viewBox="0 0 441 434">
+    <defs><radialGradient id="lap-glow" cx="0.3" cy="0.2" r="0.75"><stop offset="0" stop-color="#2d1366"/><stop offset="0.4" stop-color="#190a3a"/><stop offset="0.8" stop-color="#0a0712"/><stop offset="1" stop-color="#070509"/></radialGradient></defs>
+    <path d="M57 399 97.500 126Q98.500 118.500 106 119.500L427 158Q435 159 435.200 167L438 445Z" fill="#0a090d" stroke="rgba(255,255,255,.17)" stroke-width="0.8"/>
+    <path d="M62.500 394 102.500 130.500Q103.300 125 109 125.700L423 163.500Q429.500 164.300 429.700 170L432 438.500Z" fill="url(#lap-glow)"/>
+    <circle cx="266" cy="141.700" r="1.200" fill="#26242d"/>
+  </svg>
+  <div class="clip"><div class="lid">
+    <div class="site">
+      <span class="brand mono">[stackline]</span>
+      <span class="row links"><span>About Us<small>↓</small></span><span>Services<small>↓</small></span><span>Technology</span><span>Our Work</span><span>Insights<small>↓</small></span><span>Open Source<small>↓</small></span></span>
+      <span class="row hire">Hire Us<i>↳</i></span>
+      <h1>Engineering depth. Shipped with <span>AI.</span></h1>
+      <p class="lead">We build and modernize products with senior engineers and AI agents, drawing on deep mobile and web expertise. We bring agent workflows and automated testing into your team’s stack.</p>
+      <span class="label mono">HIGHLIGHTS</span>
+      <div class="t1">
+        <span class="big" style="left:26px;top:20px">3.7x</span>
+        <span class="cap mono">LOWER MOBILE BUILD COST<br>VS A GENERAL MODEL</span>
+        <span class="row see">See Atlas<i>→</i></span>
+        <span class="price mono" style="top:228px">$0.50<small>1M INPUT TOKENS</small></span>
+        <span class="price mono" style="top:300px">$3.00<small>1M OUTPUT TOKENS</small></span>
+        <div class="code mono"><em>ATLAS</em><pre>01  <b>import</b> { buildScreen } <b>from</b> <s>"atlas"</s>
+
+02  <b>const</b> { view } = <b>await</b> buildScreen({
+03    model: <s>"atlas"</s>,
+04    prompt: <s>"Ship this mobile screen."</s>,
+05  })</pre></div>
+      </div>
+      <div class="t2">
+        <canvas width="42" height="47" data-pixels></canvas>
+        <span class="big" style="left:44px;top:8px">3x</span>
+        <span class="tag mono">DELIVERY SPEED</span>
+        <span class="big mono" style="left:40px;top:128px;font-size:50px">70</span>
+        <span class="big mono" style="left:36px;top:250px;font-size:50px">80%</span>
+      </div>
+    </div>
+  </div></div>
+  <div class="shade"></div>
+</div>
+
+<script>
+  /* A small repeatable random number maker, so the pictures come out the same every time. */
+  const rand = (seed) => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+
+  /* The pattern of small squares that joins purple and black in the ads. Each square is drawn or left out by chance;
+     the chance comes from how far the square is inside the purple area. */
+  document.querySelectorAll('canvas[data-dither]').forEach((canvas, n) => {
+    const kind = canvas.dataset.dither, c = canvas.getContext('2d'), r = rand(7 + n * 31), cell = kind === 'front' ? 5 : 8;
+    const purple = (x, y) => {
+      const u = x / 640, v = y / 640;
+      if (kind === 'front') return 1.05 - (v - 0.26) / 0.40 - 0.9 * Math.exp(-((u - 0.5) ** 2) / 0.06) * Math.max(0, v - 0.16) * 2.2 + 0.5 * Math.abs(u - 0.5);
+      if (kind === 'left') return 1.2 - Math.max(0, 0.36 - u) * 3.2 * Math.max(0, v - 0.22) * 2.4 - Math.max(0, v - 0.80) * 3 - Math.max(0, u - 0.74) * 3 * Math.max(0, v - 0.45) * 2.4;
+      return (v - 0.42) / 0.22;
+    };
+    const top = { front: ['#56248a', '#481d78'], left: ['#3d1b66', '#2c1152'], back: ['#5a2a96', '#8f4fd0'] }[kind];
+    for (let y = 0; y < 640; y += cell) for (let x = 0; x < 640; x += cell) {
+      const p = purple(x, y);
+      if (p <= 0) continue;
+      const size = p >= 1 ? cell : (r() < Math.min(1, p * 1.15) ? (p > 0.6 ? cell : p > 0.3 ? cell * 0.75 : cell * 0.5) : 0);
+      if (!size) continue;
+      const g = c.createLinearGradient(0, 0, 0, 640); g.addColorStop(0, top[0]); g.addColorStop(1, top[1]);
+      c.fillStyle = kind === 'left' ? '#0d0a12' : g;
+      if (kind === 'left') { if (p < 1) { c.fillStyle = '#100b18'; c.fillRect(x + (cell - size) / 2, y + (cell - size) / 2, cell - size + 2, cell - size + 2); } continue; }
+      c.fillRect(x + (cell - size) / 2, y + (cell - size) / 2, size, size);
+    }
+  });
+
+  /* Rows of the spreadsheet in the front ad. */
+  document.querySelectorAll('[data-rows]').forEach((sheet) => {
+    const r = rand(99);
+    for (let i = 0; i < 17; i++) {
+      const y = 32 + i * 12.6;
+      sheet.insertAdjacentHTML('beforeend', `<i style="left:10px;top:${y}px;width:${22 + r() * 22}px"></i><i style="left:76px;top:${y}px;width:${40 + r() * 34}px;background:#8b8a96"></i><i style="left:166px;top:${y}px;width:${50 + r() * 40}px"></i><i style="left:268px;top:${y}px;width:${24 + r() * 20}px"></i>` +
+        `<b style="left:330px;top:${y - 1}px"></b><b style="left:356px;top:${y - 1}px;opacity:${r() < 0.8 ? 1 : 0.25}"></b><b style="left:382px;top:${y - 1}px;opacity:${r() < 0.6 ? 1 : 0.25}"></b>`);
+    }
+  });
+  document.querySelectorAll('[data-ui]').forEach((ui) => {
+    for (let i = 0; i < 11; i++) ui.insertAdjacentHTML('beforeend', `<i style="top:${40 + i * 24}px"></i><b style="top:${52 + i * 24}px"></b>`);
+  });
+
+  /* The blocky green picture in the laptop's second tile. */
+  document.querySelectorAll('canvas[data-pixels]').forEach((canvas) => {
+    const c = canvas.getContext('2d'), r = rand(5);
+    for (let y = 0; y < 47; y += 3) for (let x = 0; x < 42; x += 3) {
+      const d = Math.hypot(x - 20, y - 26) / 30, v = Math.max(0, 1 - d) * (0.5 + r() * 0.7);
+      c.fillStyle = `rgb(${8 + v * 22}, ${26 + v * 104}, ${17 + v * 48})`;
+      c.fillRect(x, y, 3, 3);
+    }
+  });
+  document.fonts.ready.then(() => { window.done = true; });
+</script>

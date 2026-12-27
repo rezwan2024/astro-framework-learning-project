@@ -1,0 +1,141 @@
+---
+/*
+  The footer. Plain Astro: it is static HTML and CSS, so the browser gets no JavaScript for it.
+  (The icons are React components, but Astro turns them into plain SVG while building the page.)
+
+  Layout, top to bottom: a thin line, the mark and the hiring note, a thin line,
+  then two blocks side by side (stacked on small screens), and a closing line.
+  Links point nowhere yet; real addresses come when the other pages exist.
+*/
+import {
+  Browser, FlowArrow, Lego, PenNib, LinkedinLogo, InstagramLogo, OpenAiLogo,
+  Star, Asterisk, Waves, Lightning,
+} from '@phosphor-icons/react';
+/* Simple Icons: an open (CC0) library of service marks, each one a single SVG path on a 24 x 24 grid. */
+import { siGooglegemini, siPerplexity, siClaude, siWebflow } from 'simple-icons';
+import { footer } from '../../data/site';
+import '../../styles/footer.css';
+
+const linkIcons = { browser: Browser, flow: FlowArrow, lego: Lego, pen: PenNib } as const;
+/*
+  Icons for links to other services. Where the service's own mark is in an open icon library it is used:
+  a React icon from Phosphor, or a path from Simple Icons. The Grok mark comes from the open
+  LobeHub icon set (MIT). Clutch is in none of them, so it gets a neutral star for now.
+*/
+const GROK_PATH = 'M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815';
+const serviceIcons = {
+  webflow: { path: siWebflow.path },
+  clutch: { Icon: Star, weight: 'fill' },
+  linkedin: { Icon: LinkedinLogo, weight: 'fill' },
+  instagram: { Icon: InstagramLogo, weight: 'bold' },
+  gemini: { path: siGooglegemini.path },
+  grok: { path: GROK_PATH },
+  chatgpt: { Icon: OpenAiLogo, weight: 'regular' },
+  perplexity: { path: siPerplexity.path },
+  claude: { path: siClaude.path },
+} as const;
+type Service = keyof typeof serviceIcons;
+const partnerMarks = {
+  waves: { Icon: Waves, color: '#fafafa' },
+  asterisk: { Icon: Asterisk, color: '#f5571d' },
+  lightning: { Icon: Lightning, color: '#455cf5' },
+} as const;
+---
+<footer class="foot">
+  <div class="foot__inner">
+    <div class="foot__rule"></div>
+
+    <div class="foot__top">
+      <a href="#" class="foot__mark" aria-label="Praxis, home">
+        <!-- The mark: a ring of twelve thin rays. Each ray is as thick as the reference's (measured: 16.3 degrees of the circle). One circle drawn as a dashed line does it. -->
+        <svg viewBox="0 0 40 40" width="40" height="40" fill="none" aria-hidden="true">
+          <circle cx="20" cy="20" r="15.35" stroke="currentColor" stroke-width="9.3" stroke-dasharray="4.37 3.667" transform="rotate(-8 20 20)" />
+        </svg>
+      </a>
+      <a href="#" class="foot__hiring">
+        <span class="dot"></span>
+        <span class="foot__hiring-note">{footer.hiring.note}</span>
+        <span class="foot__hiring-link">{footer.hiring.link}</span>
+      </a>
+    </div>
+
+    <div class="foot__rule"></div>
+
+    <div class="foot__main">
+      <div class="foot__intro">
+        <div class="foot__pitch">
+          <p class="foot__heading">{footer.heading}</p>
+          <p class="foot__text">{footer.text}</p>
+          <a href="#contact" class="foot__cta">{footer.cta}&nbsp;&nbsp;→</a>
+        </div>
+        <div class="foot__partners">
+          <p class="foot__label">{footer.partnersTitle}</p>
+          <ul class="foot__badges">
+            {footer.partners.map((p) => {
+              const { Icon, color } = partnerMarks[p.mark];
+              return (
+                <li class="foot__badge">
+                  <Icon weight="bold" size={16} color={color} aria-hidden="true" />
+                  {p.label}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+
+      <div class="foot__divider"></div>
+
+      <div class="foot__links">
+        <div class="foot__columns">
+          {footer.columns.map((col) => (
+            <nav class="foot__column" aria-label={col.title}>
+              <p class="foot__label foot__label--tight">{col.title}</p>
+              <ul>
+                {col.links.map((link) => {
+                  const key = 'icon' in link ? link.icon : undefined;
+                  const LinkIcon = key && key in linkIcons ? linkIcons[key as keyof typeof linkIcons] : undefined;
+                  const service = key && key in serviceIcons ? serviceIcons[key as Service] : undefined;
+                  return (
+                    <li>
+                      <a href="#" class="foot__link">
+                        {LinkIcon && <LinkIcon weight="duotone" size={16} aria-hidden="true" />}
+                        {service && 'path' in service && <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d={service.path} /></svg>}
+                        {service && 'Icon' in service && <service.Icon weight={service.weight} size={16} aria-hidden="true" />}
+                        {link.label}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          ))}
+        </div>
+
+        <div class="foot__ai">
+          <p class="foot__ai-title">{footer.aiTitle}</p>
+          <div class="foot__tiles">
+            {footer.aiTiles.map((tile) => {
+              const service = serviceIcons[tile.icon];
+              return (
+                <a href={tile.href} class="foot__tile" aria-label={`Ask ${tile.name} about Praxis`} target="_blank" rel="noopener noreferrer">
+                  {'path' in service && <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d={service.path} /></svg>}
+                  {'Icon' in service && <service.Icon weight={service.weight} size={20} aria-hidden="true" />}
+                </a>
+              );
+            })}
+          </div>
+        </div>
+
+        <div class="foot__legal">
+          <div class="foot__legal-links">
+            {footer.legal.map((label) => <a href="#">{label}</a>)}
+          </div>
+          <p>{footer.copyright}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot__rule"></div>
+  </div>
+</footer>

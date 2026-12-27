@@ -1,0 +1,75 @@
+---
+/*
+  The hero: a pixel-style rock and crystal picture (my own 3D render, see src/scripts/hero-scene.ts), three labels on thin stems,
+  the heading with its text, a button and the logo grid.
+
+  This is a plain Astro component. Its HTML is ready on the server, and the
+  small script at the bottom runs in the browser to play the intro.
+  Only the logo grid is a React island, because it keeps state (which logo is active).
+*/
+import { hero } from '../../data/site';
+import LogoProof from './LogoProof.tsx';
+import '../../styles/hero.css';
+
+/* The line the light travels along, in the 1440 x 709 drawing space of the scene. */
+const LINE =
+  'M-110 548C-20 540 80 470 182 430C320 372 450 326 590 304C770 274 930 290 1100 250C1260 212 1410 150 1550 62';
+---
+<header class="hero" data-hero data-story="pending">
+  <div class="hero__vectors" aria-hidden="true" data-hero-vectors>
+    <!-- Not shown. The script uses this path to know where the light is. -->
+    <svg class="hero__path" width="1440" height="709" viewBox="0 0 1440 709" fill="none">
+      <path data-hero-line d={LINE}></path>
+    </svg>
+    {hero.pills.map((pill) => (
+      <>
+        <span class="hero__stem" data-hero-stem style={`left:${pill.x}px;top:${pill.y}px`}></span>
+        <span class="hero__pill" data-hero-pill data-x={pill.x} data-y={pill.y} style={`left:${pill.x}px;top:${pill.y}px`}>
+          <svg class="hero__outline" data-hero-outline aria-hidden="true"></svg>
+          <span class="hero__bloom" aria-hidden="true"><span></span></span>
+          <svg class="hero__icon" width="15" height="15" viewBox="0 0 15 15" aria-hidden="true">
+            <path d="M8.400 1.500 3.300 8.400h4.200l-0.900 5.100 5.100-6.900H7.500l0.900-5.100Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="0.94" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span class="hero__label">{pill.label}</span>
+        </span>
+      </>
+    ))}
+  </div>
+
+  <canvas class="hero__render" width="480" height="236" aria-hidden="true" data-hero-render data-src="/images/hero/scene.png" data-rock="/images/hero/rock.png" data-mask="/images/hero/mask.png" data-line={LINE}></canvas>
+
+  <div class="hero__main shell">
+    <div class="hero__row">
+      <div class="hero__left">
+        <div data-reveal style="--i:0">
+          <h1 class="hero__eyebrow">{hero.eyebrow}</h1>
+        </div>
+        <p class="hero__heading" data-char-reveal style="--i:1">{hero.heading}</p>
+      </div>
+      <div class="hero__right">
+        <p class="hero__text" data-reveal style="--i:2">{hero.text}</p>
+        <div data-reveal style="--i:3">
+          <a href={hero.cta.href} class="btn btn--light btn--icon">
+            <span class="btn__label">{hero.cta.label}</span>
+            <span class="btn__icon">
+              <svg viewBox="0 0 16 16" width="1rem" height="1rem" fill="none" aria-hidden="true">
+                <path d="M3 8h9.200M8.700 4.300 12.400 8l-3.700 3.700" stroke="currentColor" stroke-width="1.300"></path>
+              </svg>
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero__proof-wrap shell">
+    <div class="hero__proof" data-reveal style="--i:4">
+      <LogoProof client:load />
+    </div>
+  </div>
+</header>
+
+<script>
+  import { startHero } from '../../scripts/hero';
+  document.querySelectorAll<HTMLElement>('[data-hero]').forEach(startHero);
+</script>

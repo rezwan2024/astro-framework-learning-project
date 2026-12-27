@@ -1,0 +1,200 @@
+<!doctype html>
+<!--
+  The small website pictures used inside the three service cards.
+  They are my own made-up designs, drawn here in HTML and saved as pictures:
+  run `node tools/build-mocks.mjs` (it writes public/_mocks.html with the service icons filled in),
+  open that page on the local server and
+  save each block (#before, #after, #creative, #landing, #ad) to
+  public/images/services/ as a .webp file. Each block is drawn at twice its shown size.
+
+  The colour families and layouts follow the kind of pages the reference shows
+  (two dark company sites, a white sign-up page, a cream landing page and a violet ad).
+  The companies and words in them are invented. The small tiles show the marks of well-known services
+  (Google Drive, Gmail, GitHub and so on), as tiles of this kind do on real product pages.
+-->
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; background: #666; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  .shot { position: relative; overflow: hidden; margin-bottom: 24px; box-sizing: border-box; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; text-transform: uppercase; letter-spacing: 0.08em; }
+  .row { display: flex; align-items: center; }
+
+  /* ---------- 1. Before: a dark site with a warm orange accent. Left-aligned, crowded, a small diagram at the right. ---------- */
+  #before { width: 1256px; height: 780px; background: radial-gradient(60% 70% at 78% 40%, #2a1710 0%, #120e0d 55%, #0c0b0b 100%); color: #f2ede9; }
+  #before::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 44px 44px; }
+  #before .nav { position: absolute; left: 70px; right: 46px; top: 26px; justify-content: space-between; font-size: 15px; color: #a79f98; }
+  #before .brand { gap: 10px; font-size: 19px; font-weight: 600; color: #f2ede9; }
+  #before .brand i { width: 16px; height: 16px; background: #ff7a3d; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  #before .links { gap: 34px; }
+  #before .navbtn { padding: 10px 18px; border: 1.5px solid #b8532a; border-radius: 6px; color: #ffb08a; font-size: 14px; font-weight: 600; background: rgba(255,122,61,.08); }
+  #before .tag { position: absolute; left: 124px; top: 96px; font-size: 13px; color: #ff8a52; }
+  #before h1 { position: absolute; left: 124px; top: 134px; margin: 0; font-size: 62px; line-height: 1.12; font-weight: 500; letter-spacing: -0.02em; }
+  #before p { position: absolute; left: 124px; top: 368px; width: 450px; margin: 0; font-size: 17px; line-height: 1.5; color: #b3aba4; }
+  #before .form { position: absolute; left: 124px; top: 506px; width: 480px; height: 64px; border: 1.5px solid #3a302b; border-radius: 10px; background: rgba(255,255,255,.03); justify-content: space-between; padding: 0 8px 0 22px; box-sizing: border-box; font-size: 15px; color: #7d756f; }
+  #before .form b { padding: 14px 20px; border: 1.5px solid #b8532a; border-radius: 7px; color: #ffb08a; font-size: 15px; font-weight: 600; }
+  #before .note { position: absolute; left: 124px; top: 596px; font-size: 13px; color: #8c847e; }
+  #before .note u { display: block; margin-top: 16px; color: #b3aba4; }
+  #before .line { position: absolute; left: 0; right: 0; top: 666px; height: 2px; background: #1e1a18; }
+  /* the diagram */
+  #before .chips { position: absolute; left: 690px; top: 206px; gap: 14px; }
+  #before .chips i { width: 66px; height: 30px; border: 1.5px solid #3a302b; border-radius: 5px; background: rgba(255,255,255,.03); }
+  #before .chips i::after { content: ""; display: block; width: 14px; height: 8px; margin: 9px auto 0; background: #6aa8ff; border-radius: 2px; }
+  #before .chips i:nth-child(2n)::after { background: #ffd166; }
+  #before .chips i:nth-child(3n)::after { background: #ff7a3d; }
+  #before .hub { position: absolute; left: 868px; top: 306px; width: 110px; height: 64px; border: 1.5px solid #6b3a22; border-radius: 6px; background: rgba(255,122,61,.07); }
+  #before .hub::after { content: ""; position: absolute; left: 38px; top: 18px; width: 34px; height: 18px; background: conic-gradient(from 0deg, #ff7a3d 0 25%, transparent 0 50%, #ff7a3d 0 75%, transparent 0); }
+  #before .side { position: absolute; left: 1012px; top: 304px; width: 150px; height: 56px; border: 1.5px solid #3a302b; border-radius: 6px; }
+  #before .side::after { content: ""; position: absolute; left: 12px; top: 14px; width: 90px; height: 5px; background: #5a504a; box-shadow: 0 12px 0 #3f3733; }
+  #before .list { position: absolute; left: 800px; top: 392px; width: 250px; height: 150px; border: 1.5px solid #3a302b; border-radius: 6px; background: rgba(0,0,0,.25); }
+  #before .list i { display: block; height: 6px; margin: 16px 16px 0; background: #4b423d; border-radius: 3px; }
+  #before .list i:nth-child(odd) { width: 150px; background: #6aa8ff; opacity: .7; }
+
+  /* ---------- 2. After: the same company redesigned. Near-black navy, centred serif heading, a grid of client names. ---------- */
+  #after { width: 1256px; height: 780px; background: radial-gradient(70% 60% at 50% 20%, #151a26 0%, #0b0d13 60%, #08090d 100%); color: #f4f5f8; }
+  #after::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 56px 56px; }
+  #after .nav { position: absolute; left: 64px; right: 70px; top: 22px; justify-content: space-between; font-size: 13px; color: #b9bdca; }
+  #after .brand { gap: 10px; font-size: 18px; font-weight: 600; color: #f4f5f8; }
+  #after .brand i { width: 16px; height: 16px; background: #8f9df9; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  #after .links { gap: 36px; }
+  #after .navbtn { padding: 9px 16px; border: 1.5px dashed #6b7080; font-size: 12px; color: #f4f5f8; }
+  #after .tag { position: absolute; left: 0; right: 0; top: 152px; text-align: center; font-size: 11px; color: #c9cdda; }
+  #after .tag::before { content: "[ "; color: #6b7080; } #after .tag::after { content: " ]"; color: #6b7080; }
+  #after h1 { position: absolute; left: 0; right: 0; top: 182px; margin: 0; text-align: center; font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; font-size: 50px; line-height: 1.08; font-weight: 400; letter-spacing: -0.025em; }
+  #after p { position: absolute; left: 388px; width: 480px; top: 300px; margin: 0; text-align: center; font-size: 14px; line-height: 1.5; color: #9da2b2; }
+  #after .form { position: absolute; left: 448px; top: 392px; width: 360px; height: 46px; border: 1.5px solid #2a2e3a; background: rgba(255,255,255,.04); justify-content: space-between; padding: 0 5px 0 16px; box-sizing: border-box; font-size: 13px; color: #6f7484; }
+  #after .form b { padding: 10px 16px; background: #f4f5f8; color: #0b0d13; font-size: 12px; }
+  #after .grid { position: absolute; left: 64px; right: 64px; top: 528px; display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1.5px solid #20242f; border-left: 1.5px solid #20242f; }
+  #after .grid span { display: flex; align-items: center; justify-content: center; height: 82px; border-right: 1.5px solid #20242f; border-bottom: 1.5px solid #20242f; background: rgba(255,255,255,.025); color: #d7dae4; font-size: 20px; font-weight: 600; }
+  #after .grid .s { font-family: Georgia, serif; font-weight: 400; font-style: italic; }
+  #after .grid .m { font-size: 12px; color: #8b90a0; font-weight: 400; }
+  #after .grid .w { letter-spacing: 0.18em; font-size: 15px; }
+  #after .grid .b { font-weight: 800; letter-spacing: -0.04em; font-size: 23px; }
+
+  /* ---------- 3. Creative: a white sign-up page. Logo, round badge, centred heading, e-mail field with an orange button, client names. ---------- */
+  #creative { width: 1818px; height: 1040px; background: #fff; color: #1d1d22; border-radius: 0 0 44px 44px; }
+  #creative .nav { position: absolute; left: 58px; right: 64px; top: 0; height: 110px; justify-content: space-between; border-bottom: 2px solid #f0f0f3; font-size: 20px; }
+  #creative .brand { gap: 12px; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
+  #creative .brand i { width: 34px; height: 34px; border-radius: 9px; background: #f04b23; position: relative; }
+  #creative .brand i::after { content: ""; position: absolute; inset: 9px 12px; border-left: 5px solid #fff; border-right: 5px solid #fff; }
+  #creative .right { gap: 34px; font-weight: 600; }
+  #creative .pillbtn { padding: 16px 28px; border-radius: 999px; background: #f04b23; color: #fff; font-size: 19px; }
+  #creative .badge { position: absolute; left: 50%; top: 168px; width: 150px; height: 150px; margin-left: -75px; border-radius: 50%; background: repeating-conic-gradient(#1ea97c 0 3deg, transparent 3deg 9deg); }
+  #creative .badge::before { content: ""; position: absolute; inset: 16px; border-radius: 50%; background: #fff; }
+  #creative .badge::after { content: "AUDIT\A READY"; white-space: pre; position: absolute; inset: 40px; border-radius: 50%; background: #1b6fd6; color: #fff; font-size: 13px; font-weight: 800; line-height: 1.1; display: flex; align-items: center; justify-content: center; text-align: center; }
+  #creative h1 { position: absolute; left: 0; right: 0; top: 344px; margin: 0; text-align: center; font-size: 82px; line-height: 1.07; font-weight: 500; letter-spacing: -0.045em; }
+  #creative p { position: absolute; left: 0; right: 0; top: 544px; margin: 0; text-align: center; font-size: 23px; line-height: 1.6; color: #5d5f6b; }
+  #creative .form { position: absolute; left: 590px; top: 664px; width: 638px; height: 70px; border: 2px solid #ececf0; border-radius: 16px; justify-content: space-between; padding: 0 8px 0 34px; box-sizing: border-box; font-size: 21px; color: #7f818c; }
+  #creative .form b { padding: 16px 28px; border-radius: 999px; background: #f04b23; color: #fff; font-size: 19px; }
+  #creative .rate { position: absolute; left: 610px; top: 750px; gap: 14px; font-size: 15px; color: #5d5f6b; }
+  #creative .rate i { width: 20px; height: 20px; border-radius: 50%; background: #f04b23; }
+  #creative .rate span + span { color: #9a9ca6; letter-spacing: 0.06em; }
+  #creative .trust { position: absolute; left: 0; right: 0; top: 832px; text-align: center; font-size: 21px; color: #3a3b44; }
+  #creative .names { position: absolute; left: 0; right: 0; top: 916px; justify-content: center; gap: 86px; font-size: 26px; font-weight: 600; color: #8d8f99; }
+  #creative .names span:nth-child(1) { font-family: Georgia, serif; font-style: italic; }
+  #creative .names span:nth-child(3) { font-weight: 800; letter-spacing: -0.04em; }
+
+  /* ---------- 4. Landing page: cream with a lavender glow at the top, centred heading, a row of rounded tiles, one violet tile below. ---------- */
+  #landing { width: 1818px; height: 1248px; background: linear-gradient(180deg, #b9a4ff 0%, #e3d6ff 8%, #f6e2d8 17%, #f7f0e8 30%, #f7f2ec 100%); color: #1b1a2b; border-radius: 0 0 40px 40px; }
+  #landing .nav { position: absolute; left: 96px; right: 104px; top: 0; height: 84px; justify-content: space-between; padding: 0 36px; background: #fff; border-radius: 0 0 26px 26px; font-size: 16px; color: #4c4b5c; box-shadow: 0 10px 30px -18px rgba(60,40,120,.4); }
+  #landing .brand { font-size: 34px; font-weight: 800; letter-spacing: -0.05em; color: #1b1a2b; }
+  #landing .links { gap: 50px; }
+  #landing .right { gap: 22px; }
+  #landing .ghost { padding: 13px 24px; border: 2px solid #e6e3ee; border-radius: 999px; font-weight: 600; }
+  #landing .dark { padding: 15px 28px; border-radius: 999px; background: #17162a; color: #fff; font-weight: 600; }
+  #landing h1 { position: absolute; left: 0; right: 0; top: 242px; margin: 0; text-align: center; font-size: 104px; line-height: 1.08; font-weight: 500; letter-spacing: -0.035em; }
+  #landing .sub { position: absolute; left: 0; right: 0; top: 496px; text-align: center; font-size: 29px; font-weight: 600; letter-spacing: -0.01em; }
+  #landing .sub b { color: #6b4dff; font-weight: 600; }
+  #landing p { position: absolute; left: 0; right: 0; top: 572px; margin: 0; text-align: center; font-size: 18px; line-height: 1.6; color: #5b5a6a; }
+  #landing .btns { position: absolute; left: 0; right: 0; top: 676px; justify-content: center; gap: 20px; font-size: 18px; font-weight: 600; }
+  #landing .btns .dark { padding: 22px 46px; }
+  #landing .btns .ghost { padding: 20px 44px; background: rgba(255,255,255,.7); }
+  #landing .tiles { position: absolute; left: 0; right: 0; top: 844px; justify-content: center; gap: 46px; }
+  #landing .tile, #ad .tile { display: flex; align-items: center; justify-content: center; width: 104px; height: 104px; border-radius: 26px; background: #fff; box-shadow: 0 12px 30px -14px rgba(40,30,90,.45); }
+  #landing .tile:first-child, #landing .tile:last-child { opacity: .35; }
+  #landing .tile.on { box-shadow: 0 14px 34px -12px rgba(40,30,90,.6); }
+  #landing .wire { position: absolute; left: 908px; top: 954px; width: 3px; height: 62px; background: #17162a; }
+  #landing .core { position: absolute; left: 834px; top: 1012px; width: 150px; height: 150px; border-radius: 38px; background: linear-gradient(160deg, #8d6bff, #4a2de0); box-shadow: 0 0 0 10px rgba(141,107,255,.25), 0 30px 50px -20px rgba(74,45,224,.7); }
+  #landing .core::after { content: ""; position: absolute; left: 42px; top: 40px; width: 66px; height: 70px; border: 16px solid #fff; border-top: 0; border-radius: 0 0 30px 30px; box-sizing: border-box; }
+  /* The tiles hold the icons of well-known services in their original colours. tools/build-mocks.mjs fills them in:
+     <i data-logo="..."> from the open full-colour "logos" set, <i data-si="..."> from Simple Icons (single-colour marks). */
+  .tile svg { width: 54px; height: 54px; }
+  #ad .tile svg { width: 70px; height: 70px; }
+
+  /* ---------- 5. The ad for the same product: violet to blue, three centred lines, tiles on an arc. ---------- */
+  /* The colours were measured on the reference's ad at 25 points: deep indigo at the top, darker towards the top right,
+     violet in the middle, lavender lower down and a warm peach glow in the bottom left corner. */
+  #ad { width: 1004px; height: 968px; color: #fff; background:
+    radial-gradient(75% 60% at 0% 100%, #ffb48c 0%, rgba(243, 166, 170, 0.85) 30%, rgba(207, 160, 203, 0.5) 55%, transparent 80%),
+    radial-gradient(65% 45% at 100% 14%, rgba(21, 0, 121, 0.9) 0%, rgba(28, 5, 131, 0.55) 45%, transparent 85%),
+    linear-gradient(180deg, #150079 0%, #4a2bcf 17%, #7d5cff 38%, #9a80ff 58%, #b49cf0 78%, #c3a6e6 100%); }
+  #ad .site { position: absolute; left: 0; right: 0; top: 46px; text-align: center; font-size: 38px; font-weight: 800; letter-spacing: -0.04em; }
+  #ad h1 { position: absolute; left: 0; right: 0; top: 128px; margin: 0; text-align: center; font-size: 78px; line-height: 1.1; font-weight: 500; letter-spacing: -0.025em; }
+  #ad .tile { position: absolute; width: 132px; height: 132px; border-radius: 34px; }
+  #ad .talk { position: absolute; left: 50%; top: 706px; transform: translateX(-50%); padding: 24px 50px; border-radius: 999px; background: #fff; color: #1b1a2b; font-size: 34px; font-weight: 600; letter-spacing: -0.02em; box-shadow: 0 24px 50px -18px rgba(20,10,90,.6); white-space: nowrap; }
+  #ad .foot { position: absolute; left: 0; right: 0; bottom: 66px; display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 26px; font-weight: 500; color: rgba(255,255,255,.9); }
+  #ad .foot i { width: 30px; height: 30px; border-radius: 8px; background: #4a2de0; box-shadow: 0 0 0 3px rgba(255,255,255,.5); }
+</style>
+
+<div class="shot" id="before">
+  <div class="row nav"><span class="row brand"><i></i>Northwind</span><span class="row links"><span>How it works</span><span>Proof</span><span>Team</span><span>Blog</span></span><span class="navbtn">Book a 30-minute call →</span></div>
+  <div class="mono tag">[ Operations systems for B2B teams ]</div>
+  <h1>Automate Your<br>Operations Without<br>Extra Hires.</h1>
+  <p>Northwind builds the operating system behind your support, billing and reporting. Run it yourself in 90 days, or have our team run it across every queue, tool and report.</p>
+  <div class="row form"><span>you@company.com</span><b>Book a 30-minute call →</b></div>
+  <div class="note">✓&nbsp; Your first workflow live in 30 days, or your first month is free.<u>See how it works →</u></div>
+  <div class="line"></div>
+  <div class="row chips"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="hub"></div><div class="side"></div>
+  <div class="list"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+
+<div class="shot" id="after">
+  <div class="row nav"><span class="row brand"><i></i>Northwind</span><span class="row links"><span>Services</span><span>Results</span><span>How it works</span><span>Team</span><span>Blog</span></span><span class="mono navbtn">Book a call</span></div>
+  <div class="mono tag">The operations partner for B2B tech companies</div>
+  <h1>The control room for your<br>whole operation.</h1>
+  <p>A senior team runs your support, billing and reporting systems to give your people more time for real work.</p>
+  <div class="row form"><span>Enter your work email</span><b class="mono">Book a call</b></div>
+  <div class="grid">
+    <span>◎ orbita</span><span class="b">juniper</span><span class="w">TESSEL</span><span class="mono m">Works with 300+ B2B companies</span><span class="s">Meridian</span><span>▣ signal</span><span class="b">quanta›</span>
+    <span class="s">Brightwell</span><span>Kestrel</span><span class="w">ONWARD</span><span class="b">stackline</span><span class="m mono">▮▯ velora</span><span class="w">LUMEN</span><span class="s">Solace</span>
+  </div>
+</div>
+
+<div class="shot" id="creative">
+  <div class="row nav"><span class="row brand"><i></i>orbita</span><span class="row right"><span>Sign in</span><span class="pillbtn">Book an audit demo</span></span></div>
+  <div class="badge"></div>
+  <h1>Audit readiness<br>your customers will trust.</h1>
+  <p>Evidence collected in weeks. Guided by experts.<br>Reviewed by an independent auditor.</p>
+  <div class="row form"><span>Your work email</span><b>Book Demo</b></div>
+  <div class="row rate"><i></i><span>4.9 / 5.0 (210)</span><span>30-MINUTE WALKTHROUGH</span></div>
+  <div class="trust">Trusted by 2,000+ companies.</div>
+  <div class="row names"><span>Brightwell</span><span>◈ Juniper</span><span>quanta</span><span>▣ Meridian</span></div>
+</div>
+
+<div class="shot" id="landing">
+  <div class="row nav"><span class="brand">kestrel</span><span class="row links"><span>Product ⌄</span><span>Enterprise</span><span>Resources ⌄</span><span>Compare ⌄</span><span>Solutions ⌄</span></span><span class="row right"><span class="ghost">Book a demo</span><span class="dark">Get Started for Free</span></span></div>
+  <h1>One AI teammate.<br>Every tool you use.</h1>
+  <div class="sub">Kestrel connects to <b>3,000+</b> tools and works in them the way you do.</div>
+  <p>Pull the numbers, update the docs, file the tickets and send the follow-ups.<br>One message in chat. No tab switching. No exports.</p>
+  <div class="row btns"><span class="dark">Get Started for Free</span><span class="ghost">See All Integrations</span></div>
+  <div class="row tiles">
+    <span class="tile"><i data-logo="linear-icon"></i></span><span class="tile"><i data-si="siHubspot"></i></span><span class="tile"><i data-logo="github-icon"></i></span><span class="tile"><i data-logo="google-ads"></i></span><span class="tile"><i data-logo="google-drive-2020"></i></span>
+    <span class="tile on"><svg viewBox="0 0 24 24"><path fill="#111" d="M12 1.6 21.2 6.9v10.2L12 22.4 2.8 17.1V6.9z"/><path d="M12 12 21.2 6.9M12 12 2.8 6.9M12 12v10.4" stroke="#fff" stroke-width="1.3" fill="none"/></svg></span><span class="tile"><i data-si="siStripe"></i></span><span class="tile"><i data-logo="airtable"></i></span><span class="tile"><i data-logo="notion-icon"></i></span><span class="tile"><i data-logo="linear-icon"></i></span><span class="tile"><i data-si="siHubspot"></i></span>
+  </div>
+  <div class="wire"></div><div class="core"></div>
+</div>
+
+<div class="shot" id="ad">
+  <div class="site">kestrel.app</div>
+  <h1>One teammate.<br>Connected to<br>every tool you use.</h1>
+  <span class="tile" style="left:176px;top:548px;transform:rotate(-38deg)"><i data-logo="sheets"></i></span>
+  <span class="tile" style="left:330px;top:462px;transform:rotate(-16deg)"><i data-logo="google-drive-2020"></i></span>
+  <span class="tile" style="left:520px;top:458px;transform:rotate(14deg)"><i data-logo="google-gmail-2020"></i></span>
+  <span class="tile" style="left:690px;top:548px;transform:rotate(36deg)"><i data-logo="google-calendar-2020"></i></span>
+  <span class="tile" style="left:90px;top:706px;transform:rotate(-58deg)"><i data-logo="github-icon"></i></span>
+  <span class="tile" style="left:780px;top:706px;transform:rotate(56deg)"><i data-logo="google-ads"></i></span>
+  <span class="tile" style="left:66px;top:880px;transform:rotate(-80deg);opacity:.4"><i data-logo="notion-icon"></i></span>
+  <span class="tile" style="left:806px;top:880px;transform:rotate(78deg);opacity:.4"><i data-si="siStripe"></i></span>
+  <div class="talk">Talk to Kestrel</div>
+  <div class="foot"><i></i>Now available in Teams</div>
+</div>

@@ -1,0 +1,120 @@
+---
+/*
+  Resource hub: a centred heading and four tiles.
+
+    1. New launches: three pictures of websites. The front one and its label lift a little on hover.
+    2. Fundings: a stack of six cards. Every few seconds the front card leaves and the next one comes forward.
+       It waits while the mouse is on the tile. Clicking a card behind brings that card to the front.
+    3. Blog: a slowly moving gradient made of tiny dots, drawn by a small WebGL program.
+       Rows of words show through it near the mouse.
+    4. Gallery: a wall of small pictures.
+
+  Styles: src/styles/hub.css. Motion: src/scripts/hub.ts (the card stack) and src/scripts/hub-gradient.ts (the gradient).
+  The pictures are my own drawings from tools/resource-mocks.html. The companies and investors are made up.
+*/
+import { ProofLogo } from '../hero/HeroLogos';
+import { hub } from '../../data/site';
+import '../../styles/hub.css';
+
+const arrow = 'M3.55 8h7.05M9.4 4.3 12 6.9v2.2L9.4 11.7';
+---
+<section class="hub" data-hub data-reveal-group>
+  <div class="hub__inner">
+    <div class="hub__head">
+      <div class="hub__eyebrow-row" data-scroll-reveal style="--i:0">
+        <p class="eyebrow hub__eyebrow">{hub.eyebrow}</p>
+      </div>
+      <h2 class="hub__heading" data-char-reveal="scroll" style="--i:1" aria-label={hub.heading.join(' ')}>
+        {hub.heading.map((line) => <span class="hub__line" aria-hidden="true" data-char-target>{line}</span>)}
+      </h2>
+    </div>
+
+    <div class="hub__grid">
+      <!-- 1. New launches -->
+      <a href="#" class="hub-tile hub-tile--launch" data-scroll-reveal style="--i:3">
+        <div class="hub-copy hub-copy--launch">
+          <p class="hub-eyebrow">{hub.launches.eyebrow}</p>
+          <p class="hub-title">{hub.launches.title}</p>
+        </div>
+        <span class="hub-fit hub-fit--launch"><span class="launch-art" aria-hidden="true">
+          <span class="launch-slide launch-slide--side launch-slide--right"><img src="/images/resources/launch-right.webp" width="1120" height="788" alt="" loading="lazy" decoding="async" /></span>
+          <span class="launch-slide launch-slide--side launch-slide--left"><img src="/images/resources/launch-left.webp" width="1120" height="840" alt="" loading="lazy" decoding="async" /></span>
+          <span class="launch-slide launch-slide--main"><img src="/images/resources/launch-main.webp" width="1280" height="1528" alt="" loading="lazy" decoding="async" /></span>
+          <span class="launch-pill">
+            <svg viewBox="0 0 19 15" width="19" height="15" fill="#9db8ff"><path d="M7.5 0h4v4h-4zM3.500 4h4v4h-4zM11.500 4h4v4h-4zM0 8h3.500v3.500H0zM7.500 8h4v7h-4zM15.500 8H19v3.500h-3.500z" /></svg>
+            {hub.launches.site}
+          </span>
+        </span></span>
+        <span class="hub-arrow hub-arrow--corner" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15"><path d={arrow} /></svg></span>
+        <span class="sr-only">{hub.launches.label}</span>
+      </a>
+
+      <!-- 2. Fundings -->
+      <div class="hub-tile hub-tile--dark" data-scroll-reveal data-hub-funding style="--i:4">
+        <a href="#" class="hub-copy hub-copy--link hub-copy--funding">
+          <span class="hub-eyebrow hub-eyebrow--light">{hub.fundings.eyebrow}</span>
+          <span class="hub-title">{hub.fundings.title}</span>
+        </a>
+        <span class="hub-fit hub-fit--funding"><span class="funding-stage">
+          <span class="funding-stack" data-hub-stack>
+            {hub.rounds.map((round, i) => (
+              <span class="fcard" data-slot={i < 4 ? String(i) : 'back'} style={`--card-bg:${round.ground};--card-accent:${round.accent}`}>
+                <span class="fcard__face">
+                  <img class="fcard__art" src={`/images/resources/fund-${round.id}.webp`} width="580" height="538" alt="" loading="lazy" decoding="async" />
+                  <span class={`fcard__logo fcard__logo--${round.id}`}><ProofLogo id={round.id} /></span>
+                  <span class="fcard__round">{round.round}</span>
+                  <span class="fcard__amount">{round.amount}</span>
+                  <span class="fcard__divider"></span>
+                  <span class="fcard__backed">Backed by</span>
+                  <span class="fcard__chips">
+                    {round.backers.map((backer) => (
+                      <span class="fcard__chip">
+                        <span class={`fcard__mark fcard__mark--${backer.style}`}>{backer.mark}</span>
+                        {('name' in backer || 'note' in backer) && (
+                          <span class="fcard__chip-text">
+                            {'name' in backer && <span class="fcard__chip-name">{backer.name}</span>}
+                            {'note' in backer && <span class="fcard__chip-note">{backer.note}</span>}
+                          </span>
+                        )}
+                      </span>
+                    ))}
+                  </span>
+                </span>
+              </span>
+            ))}
+          </span>
+        </span></span>
+        <a href="#" class="funding-next" aria-label="All fundings"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d={arrow} /></svg></a>
+      </div>
+
+      <!-- 3. Blog -->
+      <a href="#" class="hub-tile hub-tile--blog" data-gradient-area data-scroll-reveal style="--i:5">
+        <span class="hub-gradient" data-hub-gradient data-words={hub.blog.words} aria-hidden="true"><canvas></canvas></span>
+        <div class="hub-copy hub-copy--blog">
+          <p class="hub-eyebrow">{hub.blog.eyebrow}</p>
+          <p class="hub-title">{hub.blog.title}</p>
+        </div>
+        <span class="hub-arrow hub-arrow--corner" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15"><path d={arrow} /></svg></span>
+      </a>
+
+      <!-- 4. Gallery -->
+      <a href="#" class="hub-tile hub-tile--gallery" data-scroll-reveal style="--i:6">
+        <img class="hub-collage" src="/images/resources/collage.webp" width="1328" height="658" alt="" loading="lazy" decoding="async" />
+        <div class="hub-copy hub-copy--gallery">
+          <p class="hub-eyebrow">{hub.gallery.eyebrow}</p>
+          <p class="hub-title">{hub.gallery.title}</p>
+        </div>
+        <span class="hub-arrow hub-arrow--corner" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15"><path d={arrow} /></svg></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startReveal } from '../../scripts/reveal';
+  import { startFunding } from '../../scripts/hub';
+  import { startGradient } from '../../scripts/hub-gradient';
+  startReveal();
+  document.querySelectorAll<HTMLElement>('[data-hub-funding]').forEach(startFunding);
+  document.querySelectorAll<HTMLElement>('[data-hub-gradient]').forEach(startGradient);
+</script>

@@ -1,0 +1,146 @@
+---
+/*
+  "Why" section: a heading and a framed grid of six cells.
+
+    1. One growth team: a round disc with a moving dotted gradient, a slowly turning ring and four drifting labels.
+    2. A big percentage with a gauge whose needle swings up as the number counts.
+    3. A project count with 150 small squares that appear in a wave.
+    4. Money raised: a counting number, investor names and a chart that draws itself. The whole cell is a link.
+    5. Three partner tiles that float. Hovering one shows its name with a light circling round the label.
+    6. Four client logos and a link.
+
+  Everything starts when the grid scrolls into view. The numbers and the gauge are driven by src/scripts/why.ts;
+  the rest is CSS in src/styles/why.css. Companies and investors are made up. PostHog, Sanity and Claude are real marks.
+*/
+import { TrendUp, MegaphoneSimple, PenNib, Code } from '@phosphor-icons/react';
+import logos from '@iconify-json/logos/icons.json';
+import { siSanity } from 'simple-icons';
+import { ProofLogo } from '../hero/HeroLogos';
+import { Logo, PlusIcon } from '../header/icons';
+import { why, site } from '../../data/site';
+import '../../styles/why.css';
+
+const pillIcons = { growth: TrendUp, campaigns: MegaphoneSimple, design: PenNib, development: Code } as const;
+const corners = ['tl', 'tr', 'br', 'bl'];
+const arrow = 'M3.55 8h7.05M9.4 4.3 12 6.9v2.2L9.4 11.7';
+
+/* The gauge: 23 ticks on a half circle around the point (151.07, 113.3). Tick 17 is where the needle stops. */
+const STOP = 17;
+const ticks = Array.from({ length: 23 }, (_, i) => {
+  const angle = Math.PI - (i * Math.PI) / 22;
+  const at = (radius: number) => [(151.07 + radius * Math.cos(angle)).toFixed(2), (113.3 - radius * Math.sin(angle)).toFixed(2)];
+  const [x1, y1] = at(82.6), [x2, y2] = at(101.5);
+  return { x1, y1, x2, y2, level: i <= STOP ? (0.35 + (0.65 * i) / STOP).toFixed(2) : '0.3' };
+});
+
+/* The 150 squares: 15 columns by 10 rows. They are brighter to the right and fainter further down.
+   "wave" says how late a square appears: the wave runs from the top left to the bottom right. */
+const squares = Array.from({ length: 150 }, (_, i) => {
+  const col = i % 15, row = Math.floor(i / 15);
+  return { left: col * 19, top: row * 19, o: ((0.12 + 0.056 * col) * (1 - row * 0.045)).toFixed(2), wave: col + row, current: i === 14 };
+});
+
+const posthog = logos.icons['posthog-icon'];
+const claude = logos.icons['claude-icon'];
+---
+<section class="why" data-why data-reveal-group>
+  <div class="why__inner">
+    <div class="why__head">
+      <div class="why__eyebrow-row" data-scroll-reveal style="--i:0"><p class="eyebrow why__eyebrow">{why.eyebrow}</p></div>
+      <h2 class="why__heading" data-char-reveal="scroll" style="--i:1">{why.heading}</h2>
+    </div>
+
+    <div class="why-grid" data-why-grid data-scroll-reveal style="--i:3">
+      <div class="why-corners" aria-hidden="true">
+        {corners.map((corner) => <span class={`why-corner why-corner--${corner}`}><PlusIcon tight /></span>)}
+      </div>
+
+      <!-- 1. One growth team -->
+      <div class="why-cell why-cell--team" data-gradient-area>
+        <p class="why-team-title">{why.team.title[0]}<br />{why.team.title[1]}</p>
+        <div class="why-team-diagram" aria-hidden="true">
+          <div class="why-team-disc"><span class="why-team-gradient" data-why-gradient data-words={why.team.words} data-palette="#2a2b2f,#3d3e45,#636570,#acadb8" data-ink="#d7d8e0"><canvas></canvas></span></div>
+          <svg class="why-team-ring" viewBox="0 0 206.23 206.23" fill="none"><circle cx="103.115" cy="103.115" r="102.4" stroke="rgb(255 255 255 / 0.16)" stroke-width="1" stroke-dasharray="150 10.86" /></svg>
+          <span class="why-team-wordmark"><Logo name={site.name} /></span>
+          {why.team.pills.map((pill) => {
+            const Icon = pillIcons[pill.icon];
+            return <span class="why-pill" style={`left:${pill.left}px;top:${pill.top}px;--float:${pill.float}`}><Icon weight="duotone" />{pill.label}</span>;
+          })}
+        </div>
+      </div>
+
+      <!-- 2. Conversions, with the gauge -->
+      <div class="why-cell why-cell--gauge">
+        <p class="why-stat" data-count={why.conversions.count} data-prefix={why.conversions.prefix} data-suffix={why.conversions.suffix} data-gauge-count>{why.conversions.prefix}{why.conversions.count}{why.conversions.suffix}</p>
+        <p class="why-label why-label--narrow">{why.conversions.label}</p>
+        <svg class="why-gauge" viewBox="0 0 302.14 122.75" fill="none" aria-hidden="true">
+          <defs><linearGradient id="why-gauge-ink" gradientUnits="userSpaceOnUse" x1="0" y1="11" x2="0" y2="116"><stop stop-color="#EEF0F4" /><stop offset="1" stop-color="#A4A8B4" /></linearGradient></defs>
+          {ticks.map((tick, i) => (
+            <line class:list={['why-gauge__tick', { 'is-current': i === STOP }]} x1={tick.x1} y1={tick.y1} x2={tick.x2} y2={tick.y2} stroke="url(#why-gauge-ink)" stroke-width={i === STOP ? 6 : 4.72} stroke-linecap="round" style={`--level:${tick.level}`} data-tick={i <= STOP ? i : undefined} />
+          ))}
+          <g class="why-gauge__needle" style={`--needle:${-180 + (STOP * 180) / 22}deg`} data-needle={(STOP * 180) / 22}><line x1="151.07" y1="113.3" x2="219.47" y2="113.3" stroke="url(#why-gauge-ink)" stroke-width="2.36" stroke-linecap="round" /></g>
+          <circle cx="151.07" cy="113.3" r="2.36" fill="#EEF0F4" />
+        </svg>
+      </div>
+
+      <!-- 3. Projects, with the squares -->
+      <div class="why-cell why-cell--projects">
+        <p class="why-stat" data-count={why.projects.count} data-suffix={why.projects.suffix}>{why.projects.count}{why.projects.suffix}</p>
+        <p class="why-label">{why.projects.label}</p>
+        <div class="why-projects" aria-hidden="true">
+          {squares.map((square) => <span class:list={['why-project', { 'why-project--current': square.current }]} style={`left:${square.left}px;top:${square.top}px;--o:${square.o};--wave:${square.wave}`}></span>)}
+        </div>
+      </div>
+
+      <!-- 4. Raised by clients, with the chart -->
+      <a href="#" class="why-cell why-cell--raised">
+        <span class="why-raised-copy">
+          <span class="why-stat" data-count={why.raised.count} data-prefix={why.raised.prefix} data-suffix={why.raised.suffix}>{why.raised.prefix}{why.raised.count.toLocaleString('en-US')}{why.raised.suffix}</span>
+          <span class="why-label">{why.raised.label}</span>
+        </span>
+        <span class="why-investors" aria-hidden="true"><i class="why-investors__serif">Norsk</i><i class="why-investors__spaced">BRIGHTWELL</i><i class="why-investors__boxed">Kiln</i></span>
+        <span class="why-chart why-chart--draw" aria-hidden="true">
+          <svg viewBox="0 0 331 140" fill="none" preserveAspectRatio="none">
+            <defs><linearGradient id="why-chart-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.16" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient></defs>
+            <path d="M0 25.200H331M0 65.200H331M0 105.200H331" stroke="rgb(255 255 255 / 0.08)" stroke-dasharray="3 3" />
+            <path d="M0 122C50 119 85 113 119.500 104.200S190 82 224.500 66.200S280 36 301.500 31.200S325 26 331 24.500V140H0Z" fill="url(#why-chart-fill)" />
+            <path d="M0 122C50 119 85 113 119.500 104.200S190 82 224.500 66.200S280 36 301.500 31.200S325 26 331 24.500" stroke="#c9cbd6" stroke-width="1.2" />
+          </svg>
+        </span>
+        <span class="why-chart-dot" style="left:115.5px;top:259.2px;--at:0.36" aria-hidden="true"></span>
+        <span class="why-chart-dot" style="left:220.5px;top:221.2px;--at:0.66" aria-hidden="true"></span>
+        <span class="why-chart-dot--peak" aria-hidden="true"></span>
+        <span class="why-raised-arrow"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d={arrow} /></svg><span class="sr-only">{why.raised.link}</span></span>
+      </a>
+
+      <!-- 5. Partners -->
+      <div class="why-cell why-cell--partners">
+        <div class="why-partners-copy"><p class="why-stat">{why.partners.count}</p><p class="why-label">{why.partners.label}</p></div>
+        <div class="why-partners-stage">
+          <span class="why-partner why-float why-partner--left" style="--float:0;--stack-x:44px"><svg viewBox={`0 0 256 ${posthog.height}`} width="40" height="40" fill="#fff" set:html={posthog.body} /></span>
+          <span class="why-partner-pill" style="left:56.4px;top:49.2px;--tilt:-15deg"><span class="why-partner-pill__bloom"><span></span></span><span class="why-partner-pill__label">{why.partners.names[0]}</span></span>
+          <span class="why-partner why-float why-partner--middle" style="--float:1"><svg viewBox="0 0 24 24" width="30" height="30" fill="#f03e2f"><path d={siSanity.path} /></svg></span>
+          <span class="why-partner-pill" style="left:168px;top:29px"><span class="why-partner-pill__bloom"><span></span></span><span class="why-partner-pill__label">{why.partners.names[1]}</span></span>
+          <span class="why-partner why-float why-partner--right" style="--float:2;--stack-x:-44px"><svg viewBox={`0 0 256 ${claude.height}`} width="34" height="34" set:html={claude.body} /></span>
+          <span class="why-partner-pill" style="left:279.6px;top:49.2px;--tilt:15deg"><span class="why-partner-pill__bloom"><span></span></span><span class="why-partner-pill__label">{why.partners.names[2]}</span></span>
+        </div>
+      </div>
+
+      <!-- 6. In good company -->
+      <div class="why-cell why-cell--company">
+        <p class="why-company-title">{why.company.title}</p>
+        <ul class="why-logos">{why.company.logos.map((id) => <li class="why-logo"><ProofLogo id={id} /></li>)}</ul>
+        <a href="#" class="why-company-link">{why.company.link}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startReveal } from '../../scripts/reveal';
+  import { startWhy } from '../../scripts/why';
+  import { startGradient } from '../../scripts/hub-gradient';
+  startReveal();
+  document.querySelectorAll<HTMLElement>('[data-why]').forEach(startWhy);
+  document.querySelectorAll<HTMLElement>('[data-why-gradient]').forEach(startGradient);
+</script>

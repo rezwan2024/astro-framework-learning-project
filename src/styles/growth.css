@@ -1,0 +1,83 @@
+/*
+  Growth story. The section is 420 screen heights tall (3780px on a 900px screen); its content sticks to the screen.
+  Sizes measured on the reference at 1440 x 900: text column 482px wide, chart 740 x 572.
+*/
+.gs { position: relative; height: 420vh; background: var(--color-dark-950); color: var(--color-light-950); }
+.gs__sticky { position: sticky; top: 0; display: flex; align-items: center; height: 100vh; min-height: 770px; overflow: hidden; }
+.gs__glow { position: absolute; left: calc(50% - 605px); top: -57px; width: 2016px; height: 1008px; background: radial-gradient(closest-side, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 70%); opacity: 0.35; pointer-events: none; }
+.gs__inner { position: relative; display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 90rem; margin-inline: auto; padding-inline: var(--site-margin); }
+
+/* ---------- Left column ---------- */
+.gs__copy { width: 482px; flex-shrink: 0; }
+.gs__heads { display: grid; }
+.gs__head { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 24px; transition: opacity 0.3s; }
+.gs__head[data-active="false"] { opacity: 0; pointer-events: none; }
+.gs__heading { margin: 0; font-size: var(--text-h2); line-height: 1.2; font-weight: var(--fw-regular); letter-spacing: var(--tracking-heading); }
+.gs__line { display: block; white-space: nowrap; }
+.gs__text { margin: 0; font-size: var(--text-base); line-height: 1.5; color: var(--color-light-700); }
+/* A heading that is not the current one hides its letters, so they can appear again when its turn comes. */
+.gs__head[data-active="false"] .char { animation: none !important; opacity: 0 !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .gs__head[data-active="true"] .gs__text { animation: gs-text-in 0.75s var(--ease-main) 0.24s both; }
+  html[data-scroll-reveal] .gs.is-seen .gs__head[data-active="true"] .char { animation: scroll-char-in 0.5s var(--ease-letter) calc(var(--c) * 15ms) both; }
+}
+@keyframes gs-text-in { 0% { opacity: 0; transform: translateY(14px); filter: blur(10px); } }
+
+.gs__progress { display: none; }
+.gs__pillars { display: flex; flex-direction: column; gap: 2px; margin: 48px 0 0; padding: 0; list-style: none; }
+.gs__pillar { position: relative; display: flex; gap: 12px; width: 100%; padding: 14px 0; opacity: var(--lit, 0.15); }
+.gs__pillar svg { box-sizing: content-box; width: var(--text-xl); height: var(--text-xl); flex-shrink: 0; margin-top: 1px; padding-right: calc(28px - var(--text-xl)); }
+.gs__pillar-line { position: absolute; inset: 0 0 auto; height: 1px; overflow: hidden; background: rgb(255 255 255 / 0.09); }
+.gs__pillar-fill { position: absolute; inset: 0; background: rgb(255 255 255 / 0.15); transform: scaleX(0); transform-origin: left center; }
+.gs__pillar-copy { display: flex; flex-direction: column; gap: 3px; max-width: 388px; }
+.gs__pillar-title { font-size: var(--text-base); line-height: 1.5; }
+/* small text on a 24px line, as measured */
+.gs__pillar-text { font-size: var(--text-sm); line-height: 24px; color: var(--color-light-500); }
+
+/* ---------- Chart ---------- */
+.gs__chart { position: relative; width: 740px; height: 572px; flex-shrink: 0; margin-top: -26px; letter-spacing: 0; }
+.gs__svg { position: absolute; inset: 0; overflow: visible; }
+/* Entrance wipe: a soft edge travels from left to right and uncovers the chart. */
+.gs__chart.is-waiting { -webkit-mask-image: linear-gradient(to right, #000 45%, transparent 55%); mask-image: linear-gradient(to right, #000 45%, transparent 55%); -webkit-mask-size: 300% 150%; mask-size: 300% 150%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+.gs__chart.is-waiting.is-in { -webkit-mask-position: 0 0; mask-position: 0 0; transition: -webkit-mask-position 1.8s cubic-bezier(0.65, 0, 0.35, 1) 0.25s, mask-position 1.8s cubic-bezier(0.65, 0, 0.35, 1) 0.25s; }
+
+.gs__stage, .gs__metric-label, .gs__core-label { font-size: 0.75rem; line-height: 1.5; text-transform: uppercase; white-space: nowrap; color: var(--color-light-500); }
+.gs__stage { position: absolute; top: 5px; opacity: 0; }
+.gs__leak-label { position: absolute; top: 0; transform: translate(-50%, calc(var(--y, 0px) - 30px)); font-size: 0.75rem; line-height: 1.5; white-space: nowrap; color: rgb(255 122 102); }
+.gs__metric { position: absolute; top: 0; display: flex; flex-direction: column; transform: translateY(var(--y, 0px)); opacity: 0; }
+.gs__metric-value { font-size: 2rem; line-height: 1.3; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.gs__system { position: absolute; inset: 0; opacity: 0; }
+.gs__module, .gs__core { position: absolute; border: 1px solid transparent; background: linear-gradient(rgb(59 60 66), rgb(35 36 40)) padding-box, linear-gradient(rgb(255 255 255 / 0.45), rgb(255 255 255 / 0.06) 50%, rgb(255 255 255 / 0.2)) border-box; box-shadow: rgb(255 255 255 / 0.28) 0 1px inset; }
+.gs__module { top: 408px; width: 130px; padding: 12px 0; border-radius: 12px; transform: translate(-50%); text-align: center; font-size: 1rem; line-height: 1.5; color: var(--color-light-500); transition: color 0.4s; }
+.gs__module[data-on="true"] { color: #fff; }
+.gs__plug { position: absolute; left: 50%; top: -1px; width: 5px; height: 5px; border-radius: 9999px; transform: translate(-50%, -50%); background: rgb(23 23 26); box-shadow: rgb(255 255 255 / 0.35) 0 0 0 1px; transition: background-color 0.3s, box-shadow 0.3s; }
+.gs__module[data-on="true"] .gs__plug { background: rgb(140 255 153); box-shadow: rgb(140 255 153 / 0.8) 0 0 8px 1px; }
+.gs__core { left: 334px; top: 520px; display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 16.5px; color: var(--color-light-950); }
+.gs__core-label { position: absolute; left: 370px; top: 601px; transform: translate(-50%); }
+
+/* ---------- Phones and tablets: text on top, chart below, shrunk to the screen's width ---------- */
+@media (max-width: 61.99rem) {
+  .gs__sticky { height: 100dvh; min-height: 0; align-items: stretch; padding-top: 5.25rem; padding-bottom: calc(3rem + env(safe-area-inset-bottom)); }
+  /* the free height is shared evenly above, between and below the two blocks (measured: about 68px each on a phone) */
+  .gs__inner { flex-direction: column; align-items: stretch; justify-content: space-evenly; gap: 0; }
+  .gs__copy { width: auto; }
+  .gs__head { gap: 0.5rem; }
+  .gs__heading { font-size: clamp(1.75rem, 7.5vw, 2.25rem); line-height: 1.1; }
+  .gs__text { font-size: 0.875rem; }
+  .gs__progress { display: block; position: relative; height: 1px; margin-top: 1.25rem; overflow: hidden; background: rgb(255 255 255 / 0.09); }
+  .gs__progress-fill { position: absolute; inset: 0; background: rgb(255 255 255 / 0.35); transform: scaleX(0); transform-origin: left center; }
+  /* the three list items share one place; only the current one shows */
+  .gs__pillars { display: grid; margin-top: 0; }
+  .gs__pillar { grid-area: 1 / 1; padding: 14px 0 0; font-size: 0.875rem; transform: translateY(14px); filter: blur(10px); pointer-events: none; transition: opacity 0.3s, transform 0.3s, filter 0.3s; opacity: 0 !important; }
+  .gs__pillar[data-current] { transform: none; filter: none; pointer-events: auto; transition: opacity 0.75s var(--ease-main) 0.32s, transform 0.9s var(--ease-main) 0.32s, filter 0.75s var(--ease-main) 0.32s; opacity: 1 !important; }
+  .gs__pillar-title { font-size: 0.875rem; }
+  .gs__pillar-text { line-height: 1.3125rem; }
+  .gs__pillar-line { display: none; }
+  .gs__pillar-copy { max-width: none; }
+  .gs__chart { margin-top: 0; zoom: var(--fit-zoom, 1); }
+  .gs__leak-label { font-size: calc(11px / var(--fit-zoom, 1)); transform: translate(-50%, calc(var(--y, 0px) + (var(--row) * 22px - 22px) / var(--fit-zoom, 1) + var(--row) * 10px / var(--fit-zoom, 1) - (1 - var(--row)) * 8px / var(--fit-zoom, 1))); }
+  .gs__stage, .gs__metric-label, .gs__core-label { font-size: calc(10px / var(--fit-zoom, 1)); }
+  .gs__metric-value { font-size: calc(18px / var(--fit-zoom, 1)); }
+  .gs__metric { transform: translateY(calc(var(--y, 0px) + 64px - 50px / var(--fit-zoom, 1))); }
+  .gs__module { font-size: calc(11px / var(--fit-zoom, 1)); padding: calc(6px / var(--fit-zoom, 1)) 0; }
+}

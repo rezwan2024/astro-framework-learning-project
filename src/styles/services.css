@@ -1,0 +1,206 @@
+/*
+  Part 4, Services. Sizes measured on the reference: 606px tall on a 1440px screen.
+  Inside a picture, 1em equals 1px when the picture is 413px wide, and scales with it.
+*/
+.services { padding: 2.5rem var(--site-margin) 60px; background: var(--color-light-950); color: var(--color-dark-950); }
+.services__grid { display: grid; grid-template-columns: 1fr; gap: 1.25rem; max-width: 84rem; margin: 0 auto; }
+@media (min-width: 48rem) { .services__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 64rem) { .services__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.service {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 10px 1.5rem;
+  border: 1px solid var(--color-light-800);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-dark-950);
+  text-decoration: none;
+}
+.service__body { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; padding: 1.5rem 18px 0; }
+.service__copy { display: flex; flex-direction: column; gap: 0.25rem; }
+.service__title { margin: 0; font-size: var(--text-xl); font-weight: var(--fw-regular); line-height: 1.5; letter-spacing: var(--tracking-heading); }
+.service__text { margin: 0; font-size: var(--text-base); line-height: 1.5; color: var(--color-dark-500); }
+/* On smaller screens the text is a little larger and always keeps room for two lines, so the cards stay the same height. */
+@media (max-width: 63.99rem) { .service__text { font-size: var(--text-md); min-height: 3em; } }
+
+/* Outlined button: clear, with a grey frame. The blue fill sweeps in only when the mouse is on the button itself. */
+.btn--outline { --btn-bg: transparent; --btn-fg: var(--color-dark-950); border-color: var(--color-light-700); transition: border-color 0.2s, color 0.2s; }
+
+/* ---------- The picture frame ---------- */
+.svc {
+  position: relative;
+  aspect-ratio: 413 / 330;
+  overflow: hidden;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-light-800) 70%, white);
+  container-type: inline-size;
+  user-select: none;
+  pointer-events: none;
+}
+.svc__stage { position: absolute; inset: 0; font-size: 0.242131cqw; line-height: 1.5; letter-spacing: 0; }
+.svc img { display: block; }
+
+/* A small browser window. */
+.svc-win {
+  position: absolute;
+  width: 320em;
+  height: calc(67em + var(--view-h));
+  border-radius: 10em;
+  background: rgb(52, 54, 75);
+  box-shadow: rgba(23, 23, 26, 0.35) 0 14em 30em -10em;
+  font-size: calc(1em * var(--scale, 1));
+}
+.svc-win--revamp { left: 47em; top: 40em; --view-h: 195em; }
+.svc-win--ads { --scale: 0.725; --view-h: 215em; left: 213.793em; top: 142.069em; }
+.svc-win__lights { position: absolute; left: 10em; top: 10em; display: flex; gap: 3em; }
+.svc-win__lights i { width: 7em; height: 7em; border-radius: 50%; background: rgb(255, 95, 87); }
+.svc-win__lights i:nth-child(2) { background: rgb(254, 188, 46); }
+.svc-win__lights i:nth-child(3) { background: rgb(40, 200, 64); }
+.svc-win__bar {
+  position: absolute;
+  left: 3em;
+  top: 27em;
+  display: flex;
+  align-items: center;
+  gap: 7em;
+  width: 314em;
+  height: 33em;
+  padding-left: 13em;
+  box-sizing: border-box;
+  border-radius: 8em;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-light-950);
+}
+.svc-win__bar svg { width: 9em; height: 9em; color: rgba(255, 255, 255, 0.5); }
+.svc-win__bar span { margin-left: 0.33em; font-size: 12em; }
+.svc-win__view { position: absolute; left: 3em; top: 63em; width: 314em; height: var(--view-h); overflow: hidden; border-radius: 8em; background: var(--color-light-950); }
+.svc-win__view > img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+
+/* Before and after: the "before" picture lies on top and is cut off at the divider. */
+.svc-ba { --svc-split: 0.398; background: rgb(14, 14, 18); }
+.svc-ba__after, .svc-ba__clip { position: absolute; inset: 0; background: rgb(14, 14, 18); }
+.svc-ba__after img, .svc-ba__before { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; }
+.svc-ba__clip { clip-path: inset(0 calc(100% - var(--svc-split) * 100%) 0 0); }
+.svc-ba__line { position: absolute; top: 0; bottom: 0; left: calc(var(--svc-split) * 100%); width: 1.5em; margin-left: -0.75em; background: var(--color-brand-300); }
+.svc-ba__handle {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--svc-split) * 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44em;
+  height: 28em;
+  margin: -14em 0 0 -22em;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 9999px;
+  background: rgba(72, 74, 100, 0.78);
+  backdrop-filter: blur(6px);
+  box-shadow: rgba(23, 23, 26, 0.45) 0 4em 12em -4em;
+  color: #fff;
+}
+.svc-ba__handle svg { width: 15em; height: 15em; }
+.svc-ba__label { position: absolute; bottom: 1.07em; padding: 0.35em 0.9em; border-radius: 4em; font-size: 7.5em; font-weight: 500; line-height: 1.3; letter-spacing: 0.04em; text-transform: uppercase; }
+.svc-ba__label--before { left: 1.07em; background: rgba(70, 68, 64, 0.85); color: var(--color-light-950); }
+.svc-ba__label--after { right: 1.07em; background: rgba(255, 255, 255, 0.8); color: var(--color-dark-950); }
+
+/* Two dashboard panels. */
+.svc-panel {
+  position: absolute;
+  left: 43em;
+  top: 38em;
+  display: flex;
+  flex-direction: column;
+  width: 234.5em;
+  padding: 3.6em;
+  box-sizing: border-box;
+  border-radius: 10.8em;
+  background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02)), rgb(52, 54, 75);
+  box-shadow: rgba(23, 23, 26, 0.3) 0 14em 30em -10em;
+  color: var(--color-light-950);
+}
+.svc-panel--second { left: 299em; }
+.svc-panel__title { display: flex; align-items: center; gap: 10.8em; height: 36em; padding-inline: 14.4em; border-radius: 9em; background: rgba(255, 255, 255, 0.08); }
+.svc-panel__title svg { width: 14.4em; height: 14.4em; flex-shrink: 0; }
+.svc-panel__title span { flex: 1; font-size: 12.6em; }
+.svc-panel__title small, .svc-panel__footer, .svc-panel__metrics span { font-size: 10.8em; color: var(--color-light-500); }
+.svc-panel__metrics { display: flex; }
+.svc-panel__metrics > div { display: flex; flex: 1; flex-direction: column; padding: 14.4em; }
+.svc-panel__metrics > div + div { border-left: 1px solid rgba(255, 255, 255, 0.08); }
+.svc-panel__metrics span { display: flex; align-items: center; gap: 0.5em; }
+.svc-panel__metrics span svg { width: 1.33em; height: 1.33em; }
+.svc-panel__metrics strong { font-size: 12.6em; font-weight: 500; }
+.svc-panel__media { position: relative; height: 119em; overflow: hidden; border-radius: 9em; }
+.svc-panel__creative { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.svc-panel__chart { position: absolute; inset: 0; width: 100%; height: 100%; }
+.svc-panel__footer { display: flex; justify-content: space-between; padding: 1em 1.33em 0.67em; }
+
+/* The ad, the line to its landing page, the click ring and the cursor. */
+.svc-ad {
+  position: absolute;
+  left: 48em;
+  top: 19em;
+  width: 127em;
+  height: 146em;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid var(--color-light-800);
+  border-radius: 7em;
+  background: #fff;
+  box-shadow: rgba(23, 23, 26, 0.25) 0 10em 24em -8em;
+}
+.svc-ad img { width: 100%; height: 121em; object-fit: cover; }
+.svc-ad__meta { display: flex; align-items: center; justify-content: space-between; height: 24em; padding-inline: 9em; }
+.svc-ad__meta span { font-size: 7.5em; color: var(--color-dark-950); }
+.svc-ad__meta small { font-size: 7.5em; color: var(--color-light-500); }
+.svc-link { position: absolute; left: 108em; top: 165em; width: 41em; height: 65em; overflow: visible; color: var(--color-brand-300); }
+.svc-link__path { stroke-dasharray: 1; }
+.svc-cursor { position: absolute; left: 0; top: 0; z-index: 3; width: 20em; height: 22em; transform: translate(112em, 113em); transform-origin: 3em 2.5em; filter: drop-shadow(rgba(23, 23, 26, 0.35) 0 2em 3em); }
+.svc-click { position: absolute; left: 101.5em; top: 101.5em; width: 28em; height: 28em; box-sizing: border-box; border: 1.5em solid var(--color-brand-300); border-radius: 50%; opacity: 0; }
+
+/* ---------- Motion. "is-armed" is set by the script at the start, "is-in" when the picture is in view. ---------- */
+@property --svc-split { syntax: "<number>"; inherits: true; initial-value: 0.398; }
+@media (prefers-reduced-motion: no-preference) {
+  /* 1. The divider drifts between 36% and 44%. */
+  .svc--revamp.is-in .svc-ba:not(.is-following) { animation: svc-split 5.6s ease-in-out infinite; }
+
+  /* 2. The panels slide in from the right; the second one a moment later. */
+  .svc--growth.is-armed .svc-panel { opacity: 0; transform: translate(34em); transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease-out; }
+  .svc--growth.is-armed .svc-panel--second { transition-delay: 0.12s; }
+  .svc--growth.is-in .svc-panel { opacity: 1; transform: translate(0); }
+
+  /* 3. One 8 second story, every piece on the same clock. */
+  .svc--ads.is-in .svc-cursor { animation: svc-cursor 8s ease infinite; }
+  .svc--ads.is-in .svc-ad { animation: svc-ad-press 8s ease-out infinite; }
+  .svc--ads.is-in .svc-click { animation: svc-click 8s ease-out infinite; }
+  .svc--ads.is-in .svc-link__path { animation: svc-link-draw 8s ease-in-out infinite; }
+  .svc--ads.is-in .svc-link__head, .svc--ads.is-in .svc-link circle { animation: svc-link-head 8s ease-out infinite; }
+  .svc--ads.is-in .svc-win--ads { animation: svc-landing 8s ease-out infinite; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  a:hover .svc--growth.is-in .svc-panel--second { transform: translate(-12em); transition-delay: 0ms; transition-duration: 0.7s; }
+}
+@keyframes svc-split { 0%, 100% { --svc-split: 0.398; } 35% { --svc-split: 0.44; } 70% { --svc-split: 0.36; } }
+@keyframes svc-cursor {
+  0% { transform: translate(338em, 256em) scale(1); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  12% { transform: translate(296em, 204em) scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+  18% { transform: translate(300em, 210em) scale(1); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  34% { transform: translate(112em, 113em) scale(1); }
+  38% { transform: translate(112em, 113em) scale(1); animation-timing-function: ease-out; }
+  40.5% { transform: translate(112em, 113em) scale(0.8); animation-timing-function: ease-out; }
+  43% { transform: translate(112em, 113em) scale(1); animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+  62% { transform: translate(206em, 160em) scale(1); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  80% { transform: translate(250em, 214em) scale(1); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  100% { transform: translate(338em, 256em) scale(1); }
+}
+@keyframes svc-ad-press { 0%, 38% { transform: scale(1); } 40.5% { transform: scale(0.965); } 44%, 100% { transform: scale(1); } }
+@keyframes svc-click { 0%, 40% { opacity: 0; transform: scale(0.2); } 41.5% { opacity: 0.7; } 53%, 100% { opacity: 0; transform: scale(1); } }
+@keyframes svc-link-draw { 0%, 41% { stroke-dashoffset: 1; opacity: 1; } 62%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes svc-link-head { 0%, 59% { opacity: 0; } 63%, 94% { opacity: 1; } 99%, 100% { opacity: 0; } }
+@keyframes svc-landing {
+  0%, 61% { opacity: 0.4; filter: blur(1.4em); transform: translateY(5em); }
+  73%, 94% { opacity: 1; filter: blur(0); transform: translateY(0); }
+  100% { opacity: 0.4; filter: blur(1.4em); transform: translateY(5em); }
+}

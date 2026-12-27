@@ -1,0 +1,138 @@
+---
+/*
+  Part 4, Services: three cards, each a single link with a small moving picture on top.
+
+    1. Website revamp: a browser window with a before/after picture and a divider that drifts by itself
+       and follows the mouse a little.
+    2. Growth & CRO: two panels that slide in; the second moves aside while the mouse is on the card.
+    3. Ads & landing pages: a looping story. A cursor clicks an ad, a line is drawn, the landing page sharpens.
+
+  The pictures are built from HTML and CSS and sized in "em", and the picture's font size follows the card's width.
+  So everything inside shrinks and grows together, like one image. The pictures of websites inside them are my own
+  made-up designs (see tools/service-mocks.html). Motion: CSS, plus src/scripts/services.ts.
+*/
+import {
+  ArrowLeft, ArrowRight, ArrowClockwise, ArrowsHorizontal, Globe, Target, User,
+} from '@phosphor-icons/react';
+/* The Meta and Google Analytics icons in their original colours, from the open full-colour "logos" set (CC0). */
+import logos from '@iconify-json/logos/icons.json';
+import { serviceCards } from '../../data/site';
+import '../../styles/services.css';
+
+const logo = (name: 'meta-icon' | 'google-analytics') => {
+  /* Every icon in this set is 256 wide; only the height differs. */
+  const icon = logos.icons[name];
+  return { box: `0 0 ${logos.width} ${icon.height}`, body: icon.body };
+};
+const meta = logo('meta-icon');
+const analytics = logo('google-analytics');
+---
+<section class="services" data-reveal-group>
+  <div class="services__grid">
+    {serviceCards.map((card, i) => (
+      <a href="#" class="service" data-scroll-reveal style={`--i:${i}`}>
+        <div class={`svc svc--${card.id}`} data-svc={card.id} aria-hidden="true">
+          <div class="svc__stage">
+            {card.id === 'revamp' && (
+              <div class="svc-win svc-win--revamp">
+                <span class="svc-win__lights"><i></i><i></i><i></i></span>
+                <span class="svc-win__bar">
+                  <ArrowLeft weight="duotone" /><ArrowRight weight="duotone" /><ArrowClockwise weight="duotone" />
+                  <span>northwind.io</span>
+                </span>
+                <span class="svc-win__view svc-ba" data-svc-slider>
+                  <span class="svc-ba__after"><img src="/images/services/revamp-after.webp" width="628" height="390" alt="" loading="lazy" decoding="async" /></span>
+                  <span class="svc-ba__clip"><img class="svc-ba__before" src="/images/services/revamp-before.webp" width="628" height="390" alt="" loading="lazy" decoding="async" /></span>
+                  <span class="svc-ba__line"></span>
+                  <span class="svc-ba__handle"><ArrowsHorizontal weight="duotone" /></span>
+                  <span class="svc-ba__label svc-ba__label--before">Before</span>
+                  <span class="svc-ba__label svc-ba__label--after">After</span>
+                </span>
+              </div>
+            )}
+
+            {card.id === 'growth' && (
+              <>
+                <div class="svc-panel">
+                  <div class="svc-panel__title"><svg viewBox={meta.box} set:html={meta.body} /><span>Campaign</span><small>Launch A</small></div>
+                  <div class="svc-panel__metrics">
+                    <div><span><Globe />Reach</span><strong>14,500</strong></div>
+                    <div><span><Target />CTR</span><strong>2.9%</strong></div>
+                  </div>
+                  <div class="svc-panel__media"><img class="svc-panel__creative" src="/images/services/growth-creative.webp" width="909" height="520" alt="" loading="lazy" decoding="async" /></div>
+                  <div class="svc-panel__footer"><span>Meta Ads</span><span>120+ Variants</span></div>
+                </div>
+                <div class="svc-panel svc-panel--second">
+                  <div class="svc-panel__title"><svg viewBox={analytics.box} set:html={analytics.body} /><span>Analytics</span><small>Home</small></div>
+                  <div class="svc-panel__metrics">
+                    <div><span><User />Users</span><strong>3,100</strong></div>
+                    <div><span><Target />CVR</span><strong>1.4%</strong></div>
+                  </div>
+                  <div class="svc-panel__media">
+                    <!-- A small chart: faint grid, a soft glow under the curve, and the curve itself. -->
+                    <svg class="svc-panel__chart" viewBox="0 0 228 119" preserveAspectRatio="none">
+                      <defs>
+                        <linearGradient id="svc-chart-glow" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0" stop-color="#f5571d" stop-opacity="0.32" /><stop offset="1" stop-color="#6a7df7" stop-opacity="0" />
+                        </linearGradient>
+                        <linearGradient id="svc-chart-line" x1="0" y1="0" x2="1" y2="0">
+                          <stop offset="0" stop-color="#8f9df9" /><stop offset="0.55" stop-color="#f5571d" /><stop offset="1" stop-color="#f08a9b" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M0 24H228M0 54H228M0 84H228M38 0V119M76 0V119M114 0V119M152 0V119M190 0V119" stroke="rgba(255,255,255,0.07)" />
+                      <path d="M0 106C52 104 84 92 116 64C148 36 176 24 228 20V119H0Z" fill="url(#svc-chart-glow)" />
+                      <path d="M0 106C52 104 84 92 116 64C148 36 176 24 228 20" stroke="url(#svc-chart-line)" stroke-width="1.6" fill="none" vector-effect="non-scaling-stroke" />
+                    </svg>
+                  </div>
+                  <div class="svc-panel__footer"><span>GA4</span><span>Last 7 days</span></div>
+                </div>
+              </>
+            )}
+
+            {card.id === 'ads' && (
+              <>
+                <div class="svc-win svc-win--ads">
+                  <span class="svc-win__lights"><i></i><i></i><i></i></span>
+                  <span class="svc-win__bar">
+                    <ArrowLeft weight="duotone" /><ArrowRight weight="duotone" /><ArrowClockwise weight="duotone" />
+                    <span>kestrel.app</span>
+                  </span>
+                  <span class="svc-win__view"><img src="/images/services/ads-landing.webp" width="909" height="624" alt="" loading="lazy" decoding="async" /></span>
+                </div>
+                <svg class="svc-link" viewBox="0 0 41 65" fill="none">
+                  <path class="svc-link__path" pathLength="1" d="M1 0V49C1 57.8 8.2 61 17 61H38" stroke="currentColor" />
+                  <path class="svc-link__head" d="M34.5 57.5 38 61l-3.5 3.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="1" cy="1" r="1.5" fill="currentColor" />
+                </svg>
+                <div class="svc-ad">
+                  <img src="/images/services/ads-creative.webp" width="502" height="484" alt="" loading="lazy" decoding="async" />
+                  <span class="svc-ad__meta"><span>Meta Ads</span><small>Sponsored</small></span>
+                </div>
+                <span class="svc-click"></span>
+                <svg class="svc-cursor" viewBox="0 0 20 22" fill="none">
+                  <path d="M3 2.5 16.5 10l-6 1.6-2.4 6L3 2.5Z" fill="var(--color-brand-600)" stroke="white" stroke-width="1.6" stroke-linejoin="round" />
+                </svg>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div class="service__body">
+          <div class="service__copy">
+            <h3 class="service__title">{card.title}</h3>
+            <p class="service__text">{card.text}</p>
+          </div>
+          <!-- It looks like a button but the whole card is the link, so this is only a styled label. -->
+          <span class="btn btn--outline" aria-hidden="true"><span class="btn__label">{card.button}</span></span>
+        </div>
+      </a>
+    ))}
+  </div>
+</section>
+
+<script>
+  import { startReveal } from '../../scripts/reveal';
+  import { startServices } from '../../scripts/services';
+  startReveal();
+  startServices();
+</script>

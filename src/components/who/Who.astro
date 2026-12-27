@@ -1,0 +1,59 @@
+---
+/*
+  Part 3, "Who we are": a small label, a large heading and one big sentence
+  with three boxed terms. It plays once when it scrolls into view:
+  the heading appears letter by letter, the words of the sentence light up one after
+  another, and then the three boxes open to show their terms.
+
+  The markup is plain Astro. Two small scripts do the motion:
+  src/scripts/reveal.ts (shared: "has this scrolled into view?") and src/scripts/who.ts (the sentence).
+*/
+import { Browser, TrendUp, MegaphoneSimple } from '@phosphor-icons/react';
+import { who } from '../../data/site';
+import '../../styles/who.css';
+
+const icons = { browser: Browser, trend: TrendUp, megaphone: MegaphoneSimple } as const;
+---
+<section class="who" data-who data-reveal-group>
+  <div class="who__frame">
+    <div class="who__content">
+      <div data-scroll-reveal style="--i:0">
+        <p class="eyebrow who__eyebrow">{who.eyebrow}</p>
+      </div>
+
+      <div class="who__stage">
+        <h2 class="who__heading" data-char-reveal="scroll" style="--i:1" aria-label={who.heading.flat().join(' ')}>
+          {who.heading.map((line) => (
+            <span class="who__line" aria-hidden="true">
+              {line.map((word) => <span class="who__word" data-char-target>{word}</span>)}
+            </span>
+          ))}
+        </h2>
+
+        <p class="who__sentence" data-scroll-reveal data-who-sentence style="--i:2">
+          {who.sentence.map((piece) => {
+            if ('break' in piece) return <span class="who__break" data-at={piece.break}></span>;
+            if ('word' in piece) return <span class="who__word" data-who-item>{piece.word}</span>;
+            const Icon = icons[piece.icon];
+            return (
+              <span class="who__unit" data-who-item>
+                <span class="who__tag" data-who-tag>
+                  <Icon weight="duotone" aria-hidden="true" />
+                  <span class="who__tag-label">{piece.tag}</span>
+                </span>
+                {piece.after && <span class="who__word">{piece.after}</span>}
+              </span>
+            );
+          })}
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startReveal } from '../../scripts/reveal';
+  import { startWho } from '../../scripts/who';
+  startReveal();
+  document.querySelectorAll<HTMLElement>('[data-who]').forEach(startWho);
+</script>

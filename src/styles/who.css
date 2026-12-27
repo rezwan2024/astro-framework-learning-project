@@ -1,0 +1,88 @@
+/*
+  Part 3, "Who we are". Sizes measured on the reference:
+  467px tall on a 1440px screen, 501px on a 390px phone.
+*/
+.who { background: var(--color-light-950); color: var(--color-dark-950); }
+.who__frame { position: relative; padding: 10rem var(--site-margin) 3rem; }
+.who__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  max-width: 90rem;
+  margin: 0 auto;
+  text-align: center;
+}
+/* The label's row is always 24px tall, also on phones where its text is smaller. */
+.who__content > [data-scroll-reveal]:first-child { display: flex; align-items: flex-end; height: 1.5rem; padding-bottom: 1px; }
+.who__eyebrow { margin: 0; color: var(--color-dark-500); }
+.who__stage { display: flex; flex-direction: column; align-items: center; gap: 3.5rem; }
+
+.who__heading {
+  margin: 0;
+  font-size: 3.5rem;
+  font-weight: var(--fw-regular);
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+}
+.who__line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 0.28em; }
+@media (min-width: 62rem) {
+  .who__heading { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.28em; }
+}
+
+/* The sentence: words in a centred, wrapping row. */
+.who__sentence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 0.3em;
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.625;
+}
+/* Each word is filled with a gradient that the script blends from dark to blue and orange and back
+   (--reveal runs 0 to 1). The text itself is transparent and shows the gradient through its letters. */
+.who__word, .who__tag-label {
+  display: inline-block;
+  padding-block: 0.08em;
+  background-image: linear-gradient(120deg,
+    color-mix(in srgb, var(--color-brand-600) calc(var(--reveal, 0) * 100%), var(--color-dark-950)),
+    color-mix(in srgb, var(--color-accent) calc(var(--reveal, 0) * 100%), var(--color-dark-950)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.who__heading .who__word { background-image: none; color: inherit; }
+.who__unit { display: inline-flex; align-items: baseline; gap: 0.1rem; white-space: nowrap; }
+/* A boxed term: icon and label in a thin frame. */
+.who__tag {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25em;
+  overflow: hidden;
+  padding: 0.04em 0.28em;
+  border: 1px solid var(--color-light-700);
+  background: var(--color-light-900);
+  font-size: 1em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.who__tag svg { flex-shrink: 0; align-self: center; width: 0.8em; height: 0.8em; color: var(--color-brand-600); }
+.who__tag-label { flex-shrink: 0; padding-block: 0; }
+
+/* Forced line starts, each for one screen size. */
+.who__break { flex-basis: 100%; height: 0; }
+@media (min-width: 62rem) { .who__break[data-at="mobile"] { display: none; } }
+@media (max-width: 61.99rem) { .who__break[data-at="desktop"] { display: none; } }
+
+/* Until the script has played, the sentence waits dimmed. Without JavaScript it stays fully visible. */
+.who.is-enhanced [data-who-item] { opacity: 0.18; }
+
+@media (max-width: 61.99rem) {
+  .who__frame { padding-block: 6rem 2rem; }
+  .who__heading { font-size: clamp(2.25rem, 8.5vw, 3rem); line-height: 1.05; }
+  .who__stage { gap: 2.5rem; }
+  .who__sentence { font-size: clamp(1rem, 4.6vw, 1.375rem); line-height: 1.75; }
+}

@@ -1,0 +1,128 @@
+---
+/*
+  Growth story: a tall dark section. Its content stays fixed on the screen ("sticky")
+  while you scroll through the section's height, and the scroll position drives a small story in three steps:
+
+    1. A wavy line with four red problem points.
+    2. The problems are fixed one by one, the line calms down, and four boxes plug into it.
+    3. The line bends up into a growth curve and four numbers count up.
+
+  The left column changes its heading at each step and lights up three list items in turn.
+  Scrolling back up plays everything backwards. Nothing here is clickable.
+
+  The markup below only places the parts. src/scripts/growth.ts moves them, and src/styles/growth.css styles them.
+  The chart is drawn in a 740 x 572 box; x positions of the four columns are 92.5, 277.5, 462.5 and 647.5.
+*/
+import { CheckCircle, ChartLineUp, Lightning } from '@phosphor-icons/react';
+import { growth } from '../../data/site';
+import '../../styles/growth.css';
+
+const icons = { check: CheckCircle, chart: ChartLineUp, bolt: Lightning } as const;
+const columnX = (i: number) => 92.5 + i * 185;
+---
+<section class="gs" data-gs data-reveal-group aria-label={growth.label}>
+  <div class="gs__sticky">
+    <div class="gs__glow" aria-hidden="true" data-gs-glow></div>
+    <div class="gs__inner">
+      <div class="gs__copy">
+        <div class="gs__heads">
+          {growth.steps.map((step, i) => (
+            <div class="gs__head" data-gs-panel data-active={i === 0 ? 'true' : 'false'} aria-hidden={i === 0 ? undefined : 'true'}>
+              <h2 class="gs__heading" data-char-reveal="scroll" aria-label={step.heading.join(' ')}>
+                {step.heading.map((line) => <span class="gs__line" aria-hidden="true" data-char-target>{line}</span>)}
+              </h2>
+              <p class="gs__text">{step.text}</p>
+            </div>
+          ))}
+        </div>
+
+        <!-- Small screens: the three list items share one place, and this single line shows how far the story is. -->
+        <span class="gs__progress" aria-hidden="true"><span class="gs__progress-fill" data-gs-total></span></span>
+
+        <ul class="gs__pillars" data-scroll-reveal style="--i:5">
+          {growth.pillars.map((pillar, i) => {
+            const Icon = icons[pillar.icon];
+            return (
+              <li class="gs__pillar" data-gs-pillar data-current={i === 0 ? '' : undefined}>
+                <span class="gs__pillar-line" aria-hidden="true"><span class="gs__pillar-fill" data-gs-fill></span></span>
+                <Icon weight="duotone" size={24} aria-hidden="true" />
+                <span class="gs__pillar-copy">
+                  <span class="gs__pillar-title">{pillar.title}</span>
+                  <span class="gs__pillar-text">{pillar.text}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div class="gs__chart" aria-hidden="true" data-gs-chart>
+        <svg class="gs__svg" width="740" height="572" viewBox="0 0 740 572" fill="none">
+          <defs>
+            <linearGradient id="gs-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.16" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
+            <linearGradient id="gs-stroke" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0.35" /><stop offset="0.6" stop-color="#fff" stop-opacity="0.85" /><stop offset="1" stop-color="#fff" /></linearGradient>
+            <!-- The curve, its glow and its area fade out over the outer 9% on each side. -->
+            <linearGradient id="gs-fade-gradient" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="740" y2="0">
+              <stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset="0.09" stop-color="#fff" /><stop offset="0.91" stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
+            </linearGradient>
+            <mask id="gs-fade" maskUnits="userSpaceOnUse" x="-40" y="-100" width="820" height="700"><rect x="-40" y="-100" width="820" height="700" fill="url(#gs-fade-gradient)" /></mask>
+            <filter id="gs-blur" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="7" /></filter>
+            <filter id="gs-dot" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation="4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          </defs>
+
+          <g stroke="#fff" stroke-opacity="0.035" data-gs-grid opacity="0">
+            <line x1="185" y1="45.5" x2="185" y2="386" /><line x1="370" y1="45.5" x2="370" y2="386" /><line x1="555" y1="45.5" x2="555" y2="386" />
+          </g>
+
+          <g mask="url(#gs-fade)">
+            <path data-gs-area fill="url(#gs-area)" opacity="0.25" />
+            <path data-gs-glow-line stroke="#fff" stroke-width="7" filter="url(#gs-blur)" opacity="0.15" />
+            <path data-gs-line stroke="url(#gs-stroke)" stroke-width="1.6" />
+          </g>
+
+          {growth.columns.map((_, i) => <line data-gs-conn x1={columnX(i)} x2={columnX(i)} stroke-width="1" opacity="0" />)}
+
+          <g data-gs-system stroke="#fff" stroke-opacity="0.15" stroke-width="1" opacity="0">
+            <path d="M92.5 458.5V548.5Q92.5 556.5 100.5 556.5H639.5Q647.5 556.5 647.5 548.5V458.5" />
+            <path d="M277.5 458.5V556.5M462.5 458.5V556.5" />
+          </g>
+
+          {growth.columns.map(() => (
+            <g data-gs-leak>
+              <circle r="9" stroke-width="1" fill="none" data-gs-ring stroke="#ff7a66" opacity="0.35" />
+              <circle r="3.5" data-gs-core fill="#ff7a66" />
+            </g>
+          ))}
+
+          <circle r="3" fill="#fff" filter="url(#gs-dot)" data-gs-comet opacity="0" />
+        </svg>
+
+        {growth.columns.map((column, i) => <span class="gs__stage" style={`left:${columnX(i) - 73}px`} data-gs-stage>{column.stage}</span>)}
+        {growth.columns.map((column, i) => <span class="gs__leak-label" style={`left:${columnX(i)}px;--row:${i % 2}`} data-gs-leak-label>{column.leak}</span>)}
+        {growth.columns.map((column, i) => (
+          <span class="gs__metric" style={`left:${columnX(i) - 74}px`} data-gs-metric data-value={column.metric.value} data-prefix={column.metric.prefix} data-suffix={column.metric.suffix} data-decimals={column.metric.decimals}>
+            <span class="gs__metric-value" data-gs-metric-value>{column.metric.prefix}{(0).toFixed(column.metric.decimals)}{column.metric.suffix}</span>
+            <span class="gs__metric-label">{column.metric.label}</span>
+          </span>
+        ))}
+
+        <div class="gs__system" data-gs-system-html>
+          {growth.columns.map((column, i) => (
+            <span class="gs__module" style={`left:${columnX(i)}px`} data-gs-module data-on="false"><span class="gs__plug"></span>{column.module}</span>
+          ))}
+          <span class="gs__core">
+            <svg viewBox="0 0 40 40" width="32" height="32" fill="none"><circle cx="20" cy="20" r="15.35" stroke="currentColor" stroke-width="9.3" stroke-dasharray="4.37 3.667" transform="rotate(-8 20 20)" /></svg>
+          </span>
+          <span class="gs__core-label">{growth.system}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startReveal } from '../../scripts/reveal';
+  import { startGrowth } from '../../scripts/growth';
+  startReveal();
+  document.querySelectorAll<HTMLElement>('[data-gs]').forEach(startGrowth);
+</script>

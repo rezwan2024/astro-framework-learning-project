@@ -1,0 +1,33 @@
+---
+/*
+  The page shell used by every page: <head>, global styles, the header, the footer and the announcement card.
+  Styles imported here are bundled by Astro and added to the page.
+*/
+import '../styles/global.css';
+import '../styles/header.css';
+import Header from '../components/header/Header.tsx';
+import Footer from '../components/footer/Footer.astro';
+import Notice from '../components/notice/Notice.astro';
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Practice site: ask search engines not to list it. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <!-- client:load tells Astro to send React for this component and start it right away. -->
+    <Header client:load />
+    <slot />
+    <Footer />
+    <Notice />
+  </body>
+</html>

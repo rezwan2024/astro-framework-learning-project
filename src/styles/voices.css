@@ -1,0 +1,88 @@
+/*
+  Testimonials. Sizes measured on the reference: 846px tall on a 1440px screen.
+  The framed box is 336px of tabs, the quote in the middle, and 330px for the number and curve.
+*/
+.voices { padding: 120px var(--site-margin) 3.5rem; background: var(--color-dark-950); color: var(--color-light-950); }
+.voices__inner { display: flex; flex-direction: column; gap: 4rem; max-width: 84rem; margin: 0 auto; }
+.voices__head { display: flex; flex-direction: column; gap: 1rem; }
+.voices__eyebrow-row { display: flex; align-items: flex-start; height: 24px; }
+.voices__eyebrow { position: relative; top: calc(19.07px - 1.22em); margin: 0; color: var(--color-light-500); }
+.voices__heading { margin: 0; font-size: 3.5rem; line-height: 1.05; font-weight: var(--fw-regular); letter-spacing: -0.035em; }
+
+/* ---------- The framed box (wide screens) ---------- */
+.voices__box { position: relative; display: flex; min-height: 442px; border: 1px solid rgb(255 255 255 / 0.1); }
+.voices__corners { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.voices__corner { position: absolute; display: flex; width: 20px; height: 20px; padding: 4px; background: var(--color-dark-950); color: var(--color-dark-600); font-size: 12px; }
+.voices__corner--tl { left: 0; top: 0; transform: translate(-50%, -50%); }
+.voices__corner--tr { right: 0; top: 0; transform: translate(50%, -50%); }
+.voices__corner--br { right: 0; bottom: 0; transform: translate(50%, 50%); }
+.voices__corner--bl { left: 0; bottom: 0; transform: translate(-50%, 50%); }
+
+.voices__tabs { display: flex; flex-direction: column; flex-shrink: 0; width: 336px; border-right: 1px solid rgb(255 255 255 / 0.1); }
+.voices__tab { position: relative; display: flex; flex: 1; min-width: 0; align-items: center; justify-content: center; padding: 0 1.5rem; border: 0; border-bottom: 1px solid rgb(255 255 255 / 0.1); background: none; color: #fff; cursor: pointer; opacity: 0.35; transition: opacity 0.3s; }
+.voices__tab:last-child { border-bottom: 0; }
+.voices__tab[aria-selected="true"] { opacity: 1; background: linear-gradient(to bottom, var(--color-dark-900), #1e1f23); }
+@media (hover: hover) and (pointer: fine) { .voices__tab:hover { opacity: 0.7; } .voices__tab[aria-selected="true"]:hover { opacity: 1; } }
+.voices__tab .plogo, .voices__card-logo .plogo { zoom: 1.12; }
+.voices__track { position: absolute; inset: auto 0 0; height: 2px; background: rgb(255 255 255 / 0.06); opacity: 0; }
+.voices__tab[aria-selected="true"] .voices__track { opacity: 1; }
+.voices__progress { display: block; width: 100%; height: 100%; transform-origin: left center; transform: scaleX(0); background: linear-gradient(to right, var(--color-brand-600), var(--color-brand-400)); }
+.voices.is-running .voices__tab[aria-selected="true"] .voices__progress { animation: voices-progress 6s linear forwards; }
+@keyframes voices-progress { 100% { transform: scaleX(1); } }
+
+.voices__panels { display: grid; flex: 1; min-width: 0; }
+.voices__panel { grid-area: 1 / 1; display: flex; min-width: 0; }
+.voices__panel:not([data-active]) { visibility: hidden; }
+.voices__panel[data-active] { animation: voices-in 0.4s ease-out; }
+@keyframes voices-in { 0% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .voices__panel[data-active] { animation: none; } }
+
+.voices__main { display: flex; flex: 1; flex-direction: column; justify-content: space-between; gap: 2.5rem; padding: 3rem; }
+.voices__mark { color: var(--color-dark-600); }
+.voices__quote { max-width: 32.5rem; margin: 0; font-size: 1.75rem; line-height: 1.3; letter-spacing: -0.028em; }
+.voices__foot { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; max-width: 36.25rem; }
+.voices__person { display: flex; align-items: center; gap: 14px; }
+.voices__person img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.voices__person div, .voices__card-person div { display: flex; flex-direction: column; gap: 2px; }
+.voices__name { font-size: 15px; line-height: 1.3; font-weight: var(--fw-medium); letter-spacing: var(--tracking-medium); }
+.voices__role { font-size: var(--text-sm); line-height: 1.5; color: var(--color-light-500); }
+/* Outlined button on the dark ground: grey frame and grey icon tile; the blue fill sweeps in on hover. */
+.voices__button { --btn-bg: transparent; --btn-fg: var(--color-light-950); border-color: var(--color-dark-700); }
+.voices__button .btn__icon { background: var(--color-dark-700); }
+
+.voices__result { position: relative; flex-shrink: 0; width: 330px; overflow: hidden; border-left: 1px solid rgb(255 255 255 / 0.1); background: radial-gradient(183px 275px at 73px 0, #4b4b4b, #25252500), var(--color-dark-950); }
+.voices__curve { position: absolute; left: -1px; right: -2px; bottom: 0; width: calc(100% + 3px); height: 147.6px; overflow: visible; }
+.voices__dot { position: absolute; left: 206.5px; bottom: 66px; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 3px rgb(120 140 255 / 0.75), 0 0 24px 10px rgb(90 110 245 / 0.3); }
+.voices__number { position: absolute; left: 50%; top: 50%; display: flex; flex-direction: column; align-items: center; gap: 9px; width: 250px; transform: translate(-50%, -50%); text-align: center; }
+.voices__stat { margin: 0; font-size: 5.1rem; line-height: 1.05; letter-spacing: -0.045em; background-image: linear-gradient(to bottom, var(--color-light-950), var(--color-brand-300)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.voices__stat-text { margin: 0; font-size: 17.5px; line-height: 1.5; color: var(--color-light-500); }
+
+/* ---------- The swipe row (phones and tablets) ---------- */
+.voices__swipe { display: none; }
+.voices__row { display: flex; gap: 0.75rem; margin: 0 calc(var(--site-margin) * -1); padding: 0 var(--site-margin); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--site-margin); scrollbar-width: none; overscroll-behavior-x: contain; }
+.voices__row::-webkit-scrollbar { display: none; }
+.voices__card { display: flex; flex-direction: column; flex-shrink: 0; gap: 1.5rem; width: 86%; padding: 1.5rem; border: 1px solid rgb(255 255 255 / 0.1); background: rgb(42 43 47 / 0.4); scroll-snap-align: start; }
+.voices__card-logo { display: flex; align-items: center; align-self: flex-start; height: 24px; }
+.voices__card blockquote { margin: 0; font-size: var(--text-base); line-height: 1.45; letter-spacing: -0.01em; }
+.voices__card-foot { display: flex; flex-direction: column; gap: 1.25rem; margin-top: auto; }
+.voices__card-stat { display: flex; flex-direction: column; gap: 0.5rem; padding-top: 1.25rem; border-top: 1px solid rgb(255 255 255 / 0.1); }
+.voices__card-stat span:first-child { font-size: 2rem; line-height: 1; letter-spacing: -0.03em; }
+.voices__card-stat span:last-child { font-size: var(--text-sm); line-height: 1.35; color: var(--color-light-500); text-wrap: pretty; }
+.voices__card-person { display: flex; align-items: center; gap: 0.75rem; }
+.voices__card-person img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.voices__card-person .voices__name { font-size: var(--text-sm); line-height: 1.5; }
+.voices__card-person .voices__role { font-size: var(--text-xs); }
+.voices__controls { display: flex; align-items: center; justify-content: space-between; padding-top: 1.25rem; }
+.voices__count { font-size: var(--text-sm); line-height: 1.5; color: var(--color-light-500); font-variant-numeric: tabular-nums; }
+.voices__arrows { display: flex; gap: 0.5rem; }
+.voices__arrow { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid rgb(255 255 255 / 0.14); background: none; color: var(--color-light-950); font-size: 1rem; cursor: pointer; touch-action: manipulation; transition: background-color 0.15s, opacity 0.15s; }
+.voices__arrow:active { background: rgb(255 255 255 / 0.08); }
+.voices__arrow:disabled { opacity: 0.3; cursor: default; }
+
+@media (max-width: 61.99rem) {
+  .voices { padding-top: 5rem; }
+  .voices__inner { gap: 2rem; }
+  .voices__heading { font-size: clamp(2.25rem, 8.5vw, 3rem); }
+  .voices__box { display: none; }
+  .voices__swipe { display: block; }
+}

@@ -1,0 +1,197 @@
+<!doctype html>
+<!--
+  The artwork of the "Resource hub" tiles.
+  Everything here is my own drawing in HTML and CSS, saved as pictures:
+  run `node tools/build-mocks.mjs` (it writes public/_resources.html with the service icons filled in),
+  open that page on the local server and save each block to public/images/resources/.
+
+    #launch-main, #launch-left, #launch-right   three made-up websites for the "New launches" tile.
+    #fund-1 ... #fund-6                         the backgrounds of the six funding cards.
+    #collage                                    a wall of small pictures for the gallery tile.
+
+  The colour families and layouts follow the kind of pictures the reference shows. The companies and words are invented.
+  Cursor, Webflow and Lovable appear as their real marks, as they do on the reference.
+-->
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Figtree; font-weight: 300 900; src: url('/node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2') format('woff2'); }
+  html, body { margin: 0; background: #777; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  .shot { position: relative; overflow: hidden; margin-bottom: 24px; box-sizing: border-box; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; text-transform: uppercase; letter-spacing: 0.08em; }
+  .row { display: flex; align-items: center; }
+  .serif { font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; }
+
+  /* ---------- 1. The main launch: the dark Northwind site from the services section, with one more block below. ---------- */
+  #launch-main { width: 1256px; height: 780px; background: radial-gradient(70% 60% at 50% 20%, #151a26 0%, #0b0d13 60%, #08090d 100%); color: #f4f5f8; }
+  #launch-main::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 56px 56px; }
+  #launch-main .nav { position: absolute; left: 64px; right: 70px; top: 22px; justify-content: space-between; font-size: 13px; color: #b9bdca; }
+  #launch-main .brand { gap: 10px; font-size: 18px; font-weight: 600; color: #f4f5f8; }
+  #launch-main .brand i { width: 16px; height: 16px; background: #8f9df9; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  #launch-main .links { gap: 36px; }
+  #launch-main .navbtn { padding: 9px 16px; border: 1.5px dashed #6b7080; font-size: 12px; color: #f4f5f8; }
+  #launch-main .tag { position: absolute; left: 0; right: 0; top: 152px; text-align: center; font-size: 11px; color: #c9cdda; }
+  #launch-main .tag::before { content: "[ "; color: #6b7080; } #launch-main .tag::after { content: " ]"; color: #6b7080; }
+  #launch-main h1 { position: absolute; left: 0; right: 0; top: 182px; margin: 0; text-align: center; font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; font-size: 50px; line-height: 1.08; font-weight: 400; letter-spacing: -0.025em; }
+  #launch-main p { position: absolute; left: 388px; width: 480px; top: 300px; margin: 0; text-align: center; font-size: 14px; line-height: 1.5; color: #9da2b2; }
+  #launch-main .form { position: absolute; left: 448px; top: 392px; width: 360px; height: 46px; border: 1.5px solid #2a2e3a; background: rgba(255,255,255,.04); justify-content: space-between; padding: 0 5px 0 16px; box-sizing: border-box; font-size: 13px; color: #6f7484; }
+  #launch-main .form b { padding: 10px 16px; background: #f4f5f8; color: #0b0d13; font-size: 12px; }
+  #launch-main .grid { position: absolute; left: 64px; right: 64px; top: 528px; display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1.5px solid #20242f; border-left: 1.5px solid #20242f; }
+  #launch-main .grid span { display: flex; align-items: center; justify-content: center; height: 82px; border-right: 1.5px solid #20242f; border-bottom: 1.5px solid #20242f; background: rgba(255,255,255,.025); color: #d7dae4; font-size: 20px; font-weight: 600; }
+  #launch-main .grid .s { font-family: Georgia, serif; font-weight: 400; font-style: italic; }
+  #launch-main .grid .m { font-size: 12px; color: #8b90a0; font-weight: 400; }
+  #launch-main .grid .w { letter-spacing: 0.18em; font-size: 15px; }
+  #launch-main .grid .b { font-weight: 800; letter-spacing: -0.04em; font-size: 23px; }
+  #launch-main { width: 1280px; height: 1528px; background: radial-gradient(70% 34% at 50% 12%, #151a26 0%, #0b0d13 60%, #08090d 100%); }
+  #launch-main .lower { position: absolute; left: 0; right: 0; top: 806px; text-align: center; }
+  #launch-main .lower b { display: block; font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; font-size: 40px; line-height: 1.12; font-weight: 400; letter-spacing: -0.02em; color: #f4f5f8; }
+  #launch-main .lower i { display: block; width: 420px; margin: 22px auto 0; font-style: normal; font-size: 13px; line-height: 1.55; color: #9da2b2; }
+  #launch-main .rule { position: absolute; left: 64px; right: 64px; top: 716px; height: 1.5px; background: #171b25; }
+
+  /* ---------- 2. Left launch: a white security product page. Only its left quarter shows, slightly out of focus. ---------- */
+  #launch-left { width: 1120px; height: 840px; background: #fff; color: #2b2b30; }
+  #launch-left .nav { position: absolute; left: 44px; top: 34px; gap: 44px; font-size: 16px; color: #8b8b93; }
+  #launch-left .brand { gap: 10px; font-size: 19px; font-weight: 800; color: #2b2b30; letter-spacing: -0.02em; }
+  #launch-left .brand i { width: 30px; height: 30px; border-radius: 7px; background: #e8452c; }
+  #launch-left h1 { position: absolute; left: 56px; top: 250px; margin: 0; font-size: 58px; line-height: 1.12; font-weight: 700; letter-spacing: -0.035em; color: #3a3a40; }
+  #launch-left p { position: absolute; left: 56px; top: 404px; width: 430px; margin: 0; font-size: 14px; line-height: 1.6; color: #9a9aa2; }
+  #launch-left .field { position: absolute; left: 56px; top: 520px; width: 420px; height: 52px; border: 1.5px solid #e6e6ea; border-radius: 8px; padding: 0 18px; box-sizing: border-box; font-size: 14px; color: #b4b4bb; }
+  #launch-left .badge { position: absolute; left: 60px; top: 598px; gap: 10px; font-size: 13px; color: #8b8b93; }
+  #launch-left .badge i { width: 16px; height: 16px; border-radius: 50%; background: #e8452c; }
+  #launch-left .foot { position: absolute; left: 56px; top: 792px; font-size: 12px; color: #a6a6ad; }
+
+  /* ---------- 3. Right launch: a dark green page fading to pale green. Only its right quarter shows. ---------- */
+  #launch-right { width: 1120px; height: 788px; background: linear-gradient(180deg, #0c1a14 0%, #14301f 30%, #2f5a3a 52%, #8fb98a 72%, #dfead2 88%, #f1f4e6 100%); }
+  #launch-right .bar { position: absolute; left: 0; right: 0; top: 0; height: 58px; border-bottom: 1.5px solid rgba(255,255,255,.08); }
+  #launch-right .bar i { position: absolute; right: 50px; top: 24px; width: 130px; height: 9px; border-radius: 5px; background: rgba(255,255,255,.3); }
+  #launch-right .card { position: absolute; right: 54px; top: 520px; width: 250px; height: 170px; border-radius: 8px; background: rgba(255,255,255,.92); box-shadow: 0 20px 40px -16px rgba(10,40,20,.5); }
+  #launch-right .card i { display: block; height: 8px; margin: 22px 24px 0; border-radius: 4px; background: #b8c8b4; }
+  #launch-right .card i:nth-child(2n) { width: 120px; background: #d4decf; }
+
+  /* ---------- 4. Backgrounds of the six funding cards. Each has its own dark ground and accent, as measured. ---------- */
+  .fund { width: 290px; height: 269px; }
+  #fund-1 { background: radial-gradient(60% 55% at 78% -8%, #3a2a7a 0%, rgba(40,28,90,.55) 45%, transparent 75%), linear-gradient(180deg, #171232 0%, #0d0a17 55%); }
+  #fund-1::before { content: ""; position: absolute; left: 184px; top: -74px; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle at 35% 70%, #241a52 0%, #151033 70%); box-shadow: -40px 30px 60px rgba(60,40,140,.35); }
+  #fund-1::after { content: ""; position: absolute; left: 236px; top: -18px; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 40% 60%, #3f9aa8, #1f5f78 70%); filter: blur(1.5px); }
+  #fund-2 { background: radial-gradient(80% 70% at 50% 110%, #3a1fd0 0%, transparent 70%), linear-gradient(160deg, #6a48f6 0%, #5632ec 40%, #3a1cc4 100%); }
+  #fund-2::before { content: ""; position: absolute; left: 154px; top: -40px; width: 180px; height: 144px; border-radius: 0 0 0 64px; background: linear-gradient(200deg, rgba(190,170,255,.75), rgba(150,125,250,.5)); }
+  #fund-2::after { content: ""; position: absolute; left: 210px; top: -30px; width: 60px; height: 86px; border-radius: 0 0 30px 30px; background: #6541f2; }
+  #fund-3 { background: radial-gradient(50% 45% at 72% 22%, rgba(120,140,40,.42) 0%, rgba(70,84,24,.2) 50%, transparent 78%), #090a08; }
+  #fund-4 { background: linear-gradient(170deg, #55256f 0%, #3b1850 40%, #2e123e 100%); }
+  #fund-4 svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .22; }
+  #fund-5 { background: radial-gradient(70% 60% at 70% 45%, #3a2a78 0%, rgba(40,28,90,.4) 50%, transparent 80%), linear-gradient(180deg, #2a2248 0%, #17112e 50%, #120d26 100%); }
+  #fund-6 { background: linear-gradient(180deg, #1d1d1d 0%, #171717 60%); }
+  .fund canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* ---------- 5. The gallery wall: small pictures of pages and ads on white. ---------- */
+  #collage { width: 664px; height: 329px; background: #fff; }
+  #collage .t { position: absolute; overflow: hidden; border-radius: 3.5px; box-shadow: 0 0 0 0.5px rgba(20,20,40,.14), 0 4px 10px -4px rgba(20,20,40,.22); font-size: 5px; line-height: 1.25; }
+  #collage .t b { font-weight: 600; }
+  #collage svg { display: block; }
+  #c-a { left: 398px; top: 39px; width: 76px; height: 75px; background: linear-gradient(180deg, #cfe2ff 0%, #cfe2ff 38%, #1f4fd8 38%, #1a40b8 100%); color: #12306f; text-align: center; }
+  #c-a u { position: absolute; left: 6px; right: 6px; height: 7px; border-radius: 1.5px; background: #fff; text-decoration: none; }
+  #c-b { left: 491px; top: -3px; width: 64px; height: 66px; background: #fbfbf9; }
+  #c-b u { position: absolute; width: 14px; height: 16px; border-radius: 1.5px; background: #ecebe6; }
+  #c-c { left: 573px; top: 11px; width: 92px; height: 59px; background: linear-gradient(180deg, #0c0c0d 0%, #1b1b1d 55%, #5a5a5e 100%); color: #fff; font-size: 9.5px; font-weight: 700; justify-content: center; gap: 4px; letter-spacing: -0.01em; }
+  #c-d { left: 350px; top: 127px; width: 124px; height: 64px; background: #14120b; justify-content: center; border-radius: 4px; }
+  #c-d svg { height: 13px; width: auto; }
+  #c-e { left: 489px; top: 81px; width: 64px; height: 79px; background: #55554f; color: #e9e8e2; }
+  #c-f { left: 573px; top: 84px; width: 92px; height: 82px; background: #fff; }
+  #c-f i { position: absolute; left: 0; right: 0; top: 9px; height: 42px; background: radial-gradient(60% 90% at 30% 100%, #ff7a59 0%, transparent 70%), radial-gradient(60% 100% at 80% 100%, #ff5fa8 0%, transparent 70%), linear-gradient(180deg, #2d6bff 0%, #7aa8ff 50%, #ffc1d8 100%); }
+  #c-g { left: 312px; top: 207px; width: 77px; height: 78px; background: #f4f4f2; }
+  #c-g i { position: absolute; left: 39px; top: 5px; right: 3px; bottom: 5px; border-radius: 3px; background: linear-gradient(180deg, #f6e84a 0%, #7fe04a 55%, #2fc24a 100%); }
+  #c-h { left: 401px; top: 209px; width: 68px; height: 68px; background: #151611; color: #f2f2ea; }
+  #c-i { left: 481px; top: 178px; width: 113px; height: 63px; background: #fff; color: #17171a; }
+  #c-i i { position: absolute; left: 44px; right: 0; top: 14px; bottom: 9px; background: radial-gradient(70% 90% at 70% 70%, #ff8a3c 0%, #ffb27a 40%, transparent 78%); }
+  #c-j { left: 605px; top: 190px; width: 60px; height: 54px; background: linear-gradient(160deg, #7b5cf0 0%, #5a3fd0 60%, #3b2a9a 100%); color: #fff; }
+  #c-j img { position: absolute; right: -4px; bottom: 0; width: 30px; height: 40px; object-fit: cover; border-radius: 12px 12px 0 0; }
+  #c-k { left: 525px; top: 253px; width: 69px; height: 80px; background: #fff; color: #17171a; }
+  #c-l { left: 605px; top: 261px; width: 60px; height: 72px; background: radial-gradient(80% 60% at 60% 100%, #1f5a2c 0%, transparent 75%), #0d100d; color: #f0f2ea; }
+  #c-w { left: 249px; top: 272px; width: 41px; height: 41px; border-radius: 9.5px; background: linear-gradient(180deg, #5b9bff 0%, #146ef5 100%); justify-content: center; box-shadow: 0 6px 14px -6px rgba(20,80,220,.6), inset 0 1px 0 rgba(255,255,255,.35); }
+  #c-w svg { width: 24px; height: 24px; }
+  #c-d svg * { fill: #f3f2ee !important; }
+  #c-f svg { width: 5px; height: 5px; }
+  #c-i svg { width: 4.5px; height: 4.5px; }
+  #c-w svg { fill: #fff; }
+  #collage .fade { position: absolute; left: 0; top: 0; bottom: 0; width: 300px; background: linear-gradient(90deg, #fff 60%, rgba(255,255,255,0)); }
+</style>
+
+<div class="shot" id="launch-main">
+  <div class="row nav"><span class="row brand"><i></i>Northwind</span><span class="row links"><span>Services</span><span>Results</span><span>How it works</span><span>Team</span><span>Blog</span></span><span class="mono navbtn">Book a call</span></div>
+  <div class="mono tag">The operations partner for B2B tech companies</div>
+  <h1>The control room for your<br>whole operation.</h1>
+  <p>A senior team runs your support, billing and reporting systems to give your people more time for real work.</p>
+  <div class="row form"><span>Enter your work email</span><b class="mono">Book a call</b></div>
+  <div class="grid">
+    <span>◎ orbita</span><span class="b">juniper</span><span class="w">TESSEL</span><span class="mono m">Works with 300+ B2B companies</span><span class="s">Meridian</span><span>▣ signal</span><span class="b">quanta›</span>
+    <span class="s">Brightwell</span><span>Kestrel</span><span class="w">ONWARD</span><span class="b">stackline</span><span class="m mono">▮▯ velora</span><span class="w">LUMEN</span><span class="s">Solace</span>
+  </div>
+
+  <span class="rule"></span>
+  <div class="lower"><b>Who you’ll work with,<br>and how we work.</b><i>You get a team that runs the work, a system built for your business, and a direct line to the people behind your tools.</i></div>
+</div>
+
+<div class="shot" id="launch-left">
+  <div class="row nav"><span class="row brand"><i></i>velora</span><span>Pricing</span><span>Docs</span></div>
+  <h1>Real security.<br>Zero theatre.</h1>
+  <p>Continuous checks, clear evidence and audits that close on time, for teams that would rather ship than fill in forms.</p>
+  <div class="row field">Your work email</div>
+  <div class="row badge"><i></i>SOC 2 · ISO 27001 · in weeks, not quarters</div>
+  <div class="foot">Trusted by security teams at 400+ software companies</div>
+</div>
+
+<div class="shot" id="launch-right">
+  <div class="bar"><i></i></div>
+  <div class="card"><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+
+<div class="shot fund" id="fund-1"></div>
+<div class="shot fund" id="fund-2"></div>
+<div class="shot fund" id="fund-3"></div>
+<div class="shot fund" id="fund-4"><svg viewBox="0 0 290 269" fill="none" stroke="#e7c6ff" stroke-width="1"><path d="M40 -10 120 36v90L40 172M120 36 200 -10M120 126 200 172 280 126V36L200 -10M200 172v90M280 126l60 34M-20 26 40 60M120 126l-80 46v92"/></svg></div>
+<div class="shot fund" id="fund-5"><canvas width="58" height="54" data-blocks="violet"></canvas></div>
+<div class="shot fund" id="fund-6"><canvas width="580" height="538" data-blocks="red"></canvas></div>
+
+<div class="shot" id="collage">
+  <div class="fade"></div>
+  <div class="t" id="c-a"><div style="margin-top:5px;font-size:4px;font-weight:700">◔ tessel</div><div style="margin:4px 8px 0"><b>Score and route every<br>new lead in seconds</b></div><u style="top:36px"></u><u style="top:46px"></u><u style="top:56px;right:30px"></u><u style="top:66px;left:40px;background:#17306f"></u></div>
+  <div class="t" id="c-b"><u style="left:6px;top:28px"></u><u style="left:25px;top:28px;background:#e3d9c4"></u><u style="left:44px;top:28px"></u><u style="left:6px;top:48px;background:#dfe6ee"></u><u style="left:25px;top:48px"></u><u style="left:44px;top:48px;background:#f1dcd0"></u></div>
+  <div class="t row" id="c-c"><svg viewBox="0 0 16 16" width="9" height="9" fill="#fff"><path d="M8 1 15 8l-7 7-3-3 4-4-4-4z"/></svg>Solace</div>
+  <div class="t row" id="c-d"><i data-logo="cursor"></i></div>
+  <div class="t" id="c-e"><div class="serif" style="margin:9px 4px 0;text-align:center;font-size:5.2px;line-height:1.2">Building better<br>customer journeys.</div><div style="position:absolute;left:2px;bottom:1px;font-size:14.5px;line-height:1;letter-spacing:-0.03em">Arc Labs</div></div>
+  <div class="t" id="c-f"><div class="row" style="height:9px;padding:0 4px;gap:3px;font-size:3.6px"><i data-logo="lovable-icon"></i>Lovable</div><i></i><div style="position:absolute;left:0;right:0;top:20px;text-align:center;color:#fff;font-size:4.4px;font-weight:600">Build something Lovable</div><div style="position:absolute;left:20px;right:20px;top:29px;height:9px;border-radius:2px;background:rgba(255,255,255,.9)"></div><div style="position:absolute;left:5px;top:56px;font-size:3.8px;font-weight:600">One platform. Endless possibilities.</div><div style="position:absolute;left:5px;right:22px;top:65px;height:14px;border-radius:2px;background:#f1f1f4"></div></div>
+  <div class="t" id="c-g"><div style="position:absolute;left:4px;top:22px;width:30px;height:5px;border-radius:2.5px;background:#17171a"></div><div style="position:absolute;left:4px;top:34px;width:28px;font-size:2.8px;line-height:1.4;color:#77777c">Hi there, your next opening with the team is on Thursday at ten. Shall I book it?</div><i></i><div style="position:absolute;left:44px;top:12px;width:26px;height:5px;border-radius:2.5px;background:#17171a"></div><div style="position:absolute;left:43px;top:26px;width:28px;height:34px;border-radius:2px;background:rgba(255,255,255,.92);background-image:radial-gradient(circle,#b9bdb4 0.6px,transparent 0.8px);background-size:4px 4.5px;background-position:1px 6px"></div></div>
+  <div class="t" id="c-h"><div style="margin:6px 6px 0;font-size:5px;font-weight:700">ledgr ⟋</div><div style="margin:5px 6px 0;font-size:4.2px;line-height:1.3"><span style="color:#e5d36a">5% of The Marlowe’s</span> budget is hiding in costs no one approved.</div><div style="position:absolute;left:14px;right:14px;top:38px;height:20px;background:repeating-linear-gradient(180deg,#b9a25a 0 3px,#6f5f2e 3px 4px),#b9a25a;box-shadow:0 0 0 0.5px #3e3618, 10px 3px 0 -1px #8c7a40;transform:skewX(-8deg)"></div><div style="position:absolute;left:6px;bottom:4px;font-size:3.4px;color:#e5d36a;border-bottom:0.5px solid #e5d36a">See your hidden spend →</div></div>
+  <div class="t" id="c-i"><i></i><div style="position:absolute;left:4px;top:11px;font-size:9px;line-height:1.02;font-weight:700;letter-spacing:-0.03em">Tell Your<br>Own Story</div><div style="position:absolute;left:4px;top:33px;width:44px;font-size:2.6px;line-height:1.35;color:#55555c">Real lessons from the brands rewriting the rules of AI search</div><div class="mono" style="position:absolute;left:62px;top:22px;font-size:4px;line-height:1.5;color:#17171a;letter-spacing:.3em">S E A<br>R C H<br>{ A I }</div><div class="row" style="position:absolute;left:4px;bottom:2.5px;gap:2px;font-size:3.4px"><i data-si="siWebflow"></i>Webflow</div><div style="position:absolute;right:4px;bottom:2.5px;font-size:3.4px;font-weight:700">flow ⓦ AEO Edition</div></div>
+  <div class="t" id="c-j"><div style="margin:6px 0 0 5px;width:34px;font-size:4.6px;line-height:1.2">Every tool is about to get <b>more useful</b></div><div style="position:absolute;left:5px;top:31px;width:24px;height:5px;border-radius:1.5px;background:rgba(255,255,255,.25)"></div><img src="/images/team/p4.webp" alt=""><div style="position:absolute;left:5px;bottom:3px;font-size:3.2px;font-weight:700;letter-spacing:.1em">◉ ONWARD</div></div>
+  <div class="t" id="c-k"><div style="margin:7px 6px 0;font-size:3.8px;font-weight:600;line-height:1.3">The AI workspace for<br>people and agents</div><div style="position:absolute;left:6px;top:21px;width:14px;height:4px;border-radius:1px;background:#6a5cf0"></div><div class="row" style="position:absolute;left:30px;top:9px;gap:2px"><span style="width:15px;height:20px;border-radius:2px;background:linear-gradient(160deg,#ffd5c2,#f6a58c)"></span><span style="width:15px;height:20px;border-radius:2px;background:linear-gradient(160deg,#cfe8ff,#8fc1f2)"></span></div><div style="position:absolute;left:6px;right:6px;top:40px;height:0.5px;background:#e6e6ea"></div><div style="position:absolute;left:6px;top:46px;font-size:2.6px;color:#9a9aa2;letter-spacing:.2em">LUMEN · QUANTA · ORBITA</div></div>
+  <div class="t" id="c-l"><div style="margin:10px 6px 0;font-size:4.6px;line-height:1.25">The platform for<br>reliable AI</div><div style="position:absolute;left:6px;top:28px;font-size:3px;color:#8fa08a">Ship agents you can trust.</div></div>
+  <div class="t row" id="c-w"><i data-si="siWebflow"></i></div>
+</div>
+
+<script>
+  const rand = (seed) => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  /* Blocky patterns in two of the funding cards. */
+  document.querySelectorAll('canvas[data-blocks]').forEach((canvas) => {
+    const c = canvas.getContext('2d'), kind = canvas.dataset.blocks;
+    if (kind === 'violet') {
+      const r = rand(21);
+      canvas.style.imageRendering = 'auto'; canvas.style.filter = 'blur(3px)';
+      for (let y = 0; y < 54; y += 5) for (let x = 0; x < 58; x += 5) {
+        const d = Math.hypot(x - 44, y - 26) / 34, v = Math.max(0, 1 - d) * r();
+        if (v < 0.12) continue;
+        c.fillStyle = `rgba(${70 + v * 60}, ${52 + v * 50}, ${150 + v * 70}, ${0.25 + v * 0.5})`;
+        c.fillRect(x, y, 5, 5);
+      }
+    } else {
+      const r = rand(8), cell = 46;
+      for (let y = 0; y < 300; y += cell) for (let x = 0; x < 580; x += cell) {
+        const near = Math.max(0, 1 - Math.hypot(x - 470, y - 40) / 420), u = r();
+        if (u > near * 1.25) continue;
+        const red = r() < 0.16 && near > 0.35;
+        c.fillStyle = red ? `rgba(196, 62, 40, ${0.75 + r() * 0.25})` : `rgba(255, 255, 255, ${0.025 + r() * 0.06 * near})`;
+        c.fillRect(x + 2, y + 2, cell - 4, cell - 4);
+      }
+    }
+  });
+  document.fonts.ready.then(() => { window.done = true; });
+</script>

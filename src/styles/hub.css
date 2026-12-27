@@ -1,0 +1,160 @@
+/*
+  Resource hub. Sizes measured on the reference: 1107.6px tall on a 1440px screen, 1827.7px on a 375px phone.
+  Each tile is 329px tall on wide screens. Inside a tile everything is placed with the measured pixel values.
+*/
+.hub { padding: 120px var(--site-margin) 7rem; background: var(--color-light-950); color: var(--color-dark-950); }
+.hub__inner { display: flex; flex-direction: column; align-items: center; gap: 3.5rem; max-width: 84rem; margin: 0 auto; }
+
+/* ---------- Heading ---------- */
+.hub__head { display: flex; flex-direction: column; align-items: center; gap: 1rem; text-align: center; }
+.hub__eyebrow-row { display: flex; align-items: flex-start; height: 24px; }
+.hub__eyebrow { position: relative; top: calc(19.07px - 1.22em); margin: 0; color: var(--color-dark-500); }
+.hub__heading { max-width: 30rem; margin: 0; font-size: var(--text-h2); line-height: 1.1; font-weight: var(--fw-regular); letter-spacing: -0.04em; }
+.hub__line { display: block; white-space: nowrap; }
+
+/* ---------- Grid of tiles ---------- */
+.hub__grid { display: grid; grid-template-columns: 1fr; gap: 1rem; width: 100%; }
+.hub-tile { position: relative; display: block; overflow: hidden; border: 1px solid var(--color-light-700); border-radius: 12px; background: #fff; color: inherit; text-decoration: none; }
+.hub-tile--blog, .hub-tile--gallery { height: 329px; }
+.hub-tile--dark { border-color: var(--color-dark-800); background: radial-gradient(70% 90% at 100% 0%, rgb(255 255 255 / 0.13), transparent 70%), rgb(23 23 25); }
+/* On phones the gallery comes before the blog, as on the reference. */
+.hub-tile--blog { order: 4; background: radial-gradient(at 70% 85%, #c7cefc, #eceffe 60%, #fff); isolation: isolate; }
+.hub-tile--gallery { order: 3; }
+
+.hub-copy { position: absolute; left: 20px; right: 20px; top: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 1; color: inherit; text-decoration: none; }
+.hub-eyebrow { margin: 0; font-size: 0.75rem; line-height: 1.5; text-transform: uppercase; letter-spacing: 0; color: var(--color-dark-500); }
+.hub-eyebrow--light { color: var(--color-light-600); }
+.hub-title { margin: 0; font-size: 1.5rem; line-height: 1.3; letter-spacing: -0.012em; }
+.hub-tile--dark .hub-title { color: var(--color-light-950); }
+.hub-copy--link { z-index: 50; border-radius: 2px; }
+.hub-copy--link:focus-visible { outline: 2px solid var(--color-brand-400); outline-offset: 4px; }
+
+.hub-arrow { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 40px; height: 40px; background: var(--color-dark-950); color: var(--color-light-950); transition: background-color 0.2s; }
+.hub-arrow--corner { position: absolute; right: 20px; bottom: 20px; z-index: 70; }
+
+@media (hover: hover) and (pointer: fine) {
+  .hub-copy--link:hover .hub-title { text-decoration: underline 1px; text-underline-offset: 4px; }
+  .hub-tile:hover .hub-arrow { background: var(--color-brand-600); }
+}
+
+/* A picture area that keeps its drawn size on wide screens and shrinks to the tile's width on phones.
+   The trick for phones: tan(atan2(a, b)) gives the plain number a / b, which a scale needs. */
+.hub-fit { position: relative; display: block; margin-top: 130px; container-type: inline-size; }
+.hub-fit--launch { aspect-ratio: 443 / 329; }
+.hub-fit--funding { aspect-ratio: 524 / 329; }
+.hub-fit > * { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.hub-fit--launch > * { transform: scale(tan(atan2(100cqw, 443px))); }
+.hub-fit--funding > * { transform: scale(tan(atan2(100cqw, 524px))); }
+
+/* ---------- 1. New launches ---------- */
+.launch-art { width: 443px; height: 329px; }
+.launch-slide { position: absolute; overflow: hidden; border: 1px solid rgb(215 216 224 / 0.45); border-radius: 10px; background: #fff; }
+.launch-slide img { position: absolute; left: 0; width: 100%; max-width: none; }
+.launch-slide--side { top: 124.73px; width: 268px; height: 231px; filter: blur(1px); }
+.launch-slide--left { left: 0; border-color: var(--color-light-700); }
+.launch-slide--left img { top: -4.12%; height: 87.06%; }
+.launch-slide--right { left: 206px; box-shadow: rgb(18 20 83 / 0.09) 0 2.46px 3px -1px, rgb(0 0 0 / 0.16) 0 11.24px 24.6px -5.6px, rgb(13 15 31 / 0.14) 0 16px 40px -10px; }
+.launch-slide--right img { top: 0; height: 100%; object-fit: cover; }
+.launch-slide--main { left: 67px; top: 86.73px; width: 312px; height: 268px; box-shadow: rgb(13 15 31 / 0.14) 0 16px 40px -10px; }
+.launch-slide--main img { top: 0; height: auto; }
+.launch-pill { position: absolute; left: 168px; top: 39.73px; display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: rgb(23 23 25); color: rgb(247 247 245); font-size: 0.75rem; line-height: 1.5; letter-spacing: 0; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .launch-slide--main, .launch-pill { transition: transform 0.3s var(--ease-main); }
+  .hub-tile:hover .launch-slide--main, .hub-tile:hover .launch-pill { transform: translateY(-4px); }
+}
+
+/* ---------- 2. Fundings: the stack of cards ---------- */
+.funding-stage { width: 524px; height: 329px; }
+.funding-stack { position: absolute; inset: 0; }
+.fcard { position: absolute; left: 0; top: 0; width: 290px; height: 269px; transform-origin: 0 0; cursor: pointer; }
+/* What each place in the stack looks like. The script only changes data-slot. */
+.fcard[data-slot="0"] { transform: translate(212px, 76px) scale(1); opacity: 1; filter: none; z-index: 40; --delay: 0ms; cursor: default; }
+.fcard[data-slot="1"] { transform: translate(133px, 139px) scale(0.917); opacity: 1; filter: blur(2px); z-index: 30; --delay: 30ms; }
+.fcard[data-slot="2"] { transform: translate(63px, 175px) scale(0.838); opacity: 1; filter: blur(4px); z-index: 20; --delay: 60ms; }
+.fcard[data-slot="3"] { transform: translate(0, 206px) scale(0.645); opacity: 0.5; filter: blur(5px); z-index: 10; --delay: 90ms; }
+.fcard[data-slot="back"] { transform: translate(-36px, 226px) scale(0.55); opacity: 0; filter: blur(6px); z-index: 5; --delay: 120ms; pointer-events: none; }
+.fcard[data-slot="exit"] { transform: translate(540px, 64px) scale(1); opacity: 0; filter: blur(2px); z-index: 50; --delay: 0ms; pointer-events: none; }
+
+.fcard__face { position: absolute; inset: 0; overflow: hidden; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 12px; background: var(--card-bg); box-shadow: rgb(255 255 255 / 0.28) 0 1px inset, rgb(0 0 0 / 0.55) 0 18px 36px -12px, rgb(0 0 0 / 0.25) 0 2px 6px; color: rgb(247 247 245); letter-spacing: 0; }
+.fcard__art { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.fcard__logo { position: absolute; left: 21px; top: 21px; display: flex; align-items: center; height: 20px; }
+.fcard__round { position: absolute; left: 21px; top: 75px; font-size: 11px; line-height: 1.5; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: var(--card-accent); }
+.fcard__amount { position: absolute; left: 19px; top: 93px; font-size: 48px; line-height: 1; letter-spacing: -0.045em; white-space: nowrap; }
+.fcard__divider { position: absolute; left: 21px; top: 157px; width: 246px; height: 1px; background: rgb(255 255 255 / 0.12); }
+.fcard__backed { position: absolute; left: 21px; top: 169px; font-size: 10px; line-height: 1.5; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(247 247 245 / 0.55); }
+.fcard__chips { position: absolute; left: 21px; top: 187px; right: 21px; display: flex; gap: 8px; overflow: hidden; }
+.fcard__chip { display: flex; flex-shrink: 0; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 6px; background: rgb(255 255 255 / 0.06); }
+.fcard__chip-text { display: flex; flex-direction: column; gap: 1px; white-space: nowrap; }
+.fcard__chip-name { font-size: 10px; line-height: 1.5; font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase; }
+.fcard__chip-note { font-size: 9px; line-height: 1.5; color: rgb(247 247 245 / 0.55); }
+
+/* The company logos are the made-up ones from the hero, brought to the card's 20px logo height. */
+.fcard__logo .plogo { color: #fff; }
+.fcard__logo--stackline .plogo { font-size: 15.5px; }
+.fcard__logo--kestrel .plogo { font-size: 20px; font-weight: 800; letter-spacing: -0.05em; }
+.fcard__logo--kestrel .plogo svg { display: none; }
+.fcard__logo--quanta .plogo { font-size: 16px; gap: 8px; }
+.fcard__logo--quanta .plogo svg { width: 20px; height: 20px; }
+.fcard__logo--juniper .plogo { font-size: 21px; }
+.fcard__logo--signal .plogo { font-size: 16.5px; gap: 8px; }
+.fcard__logo--signal .plogo svg { width: 20px; height: 20px; }
+.fcard__logo--onward .plogo { font-size: 18px; gap: 6px; }
+.fcard__logo--onward .plogo svg { width: 20px; height: 20px; color: #e8452c; }
+.fcard__logo--onward .plogo svg path { stroke: #fff; }
+
+/* Investor word marks: made-up names in a few different letter styles. */
+.fcard__mark { flex-shrink: 0; color: #f7f7f5; line-height: 1; white-space: nowrap; }
+.fcard__mark--serif { font-family: Georgia, "Times New Roman", serif; font-size: 15px; }
+.fcard__mark--stack { font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em; }
+.fcard__mark--heavy { font-size: 15px; font-weight: 800; letter-spacing: -0.03em; }
+.fcard__mark--wide { font-size: 13px; font-weight: 800; letter-spacing: 0.06em; }
+.fcard__mark--spaced { font-size: 12px; font-weight: 700; letter-spacing: 0.2em; }
+.fcard__mark--spaced-serif { font-family: Georgia, "Times New Roman", serif; font-size: 16px; letter-spacing: 0.12em; }
+.fcard__mark--round { display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: rgb(255 255 255 / 0.85); color: #17112e; font-size: 9px; font-weight: 600; }
+.fcard__mark--boxed { font-size: 12px; font-weight: 500; }
+.fcard__mark--boxed::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 5px; background: #f7f7f5; vertical-align: -2px; }
+
+.funding-next { position: absolute; right: 20px; bottom: 20px; z-index: 60; display: grid; place-items: center; width: 40px; height: 40px; background: #fff; color: var(--color-dark-950); cursor: pointer; transition: transform 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94), background-color 0.2s; }
+.funding-next:active { transform: scale(0.97); }
+.funding-next:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .funding-next:hover { background: var(--color-light-800); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fcard { transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1), filter 0.56s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: var(--delay, 0ms); will-change: transform, opacity, filter; }
+  .fcard[data-slot="exit"] { transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.46s linear, filter 0.46s linear; }
+  .fcard__face { transition: transform 0.2s var(--ease-main); }
+  /* Before the section is seen, the cards wait a little lower and invisible; then they are dealt in one by one. */
+  .funding-stack[data-js]:not(.is-ready) .fcard { opacity: 0 !important; translate: 0 14px; }
+  .funding-stack.is-dealing .fcard { transition: opacity 0.6s var(--ease-main), translate 0.6s var(--ease-main); transition-delay: calc(var(--delay, 0ms) * 2); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .fcard[data-slot="1"]:hover .fcard__face, .fcard[data-slot="2"]:hover .fcard__face { transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) { .fcard { transition: opacity 0.2s, filter 0.2s; } }
+.fcard.is-snapping { transition: none !important; }
+
+/* ---------- 3. Blog: the dotted gradient ---------- */
+.hub-gradient { position: absolute; inset: 0; display: block; pointer-events: none; -webkit-mask-image: linear-gradient(110deg, transparent, #000 80%); mask-image: linear-gradient(110deg, transparent, #000 80%); }
+.hub-gradient canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; visibility: hidden; }
+.hub-gradient[data-state="ready"] canvas { visibility: visible; }
+
+/* ---------- 4. Gallery ---------- */
+.hub-collage { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center; }
+
+/* ---------- Wide screens: two columns, text top left, arrow bottom left ---------- */
+@media (min-width: 62rem) {
+  .hub__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hub-tile { height: 329px; }
+  .hub-tile--blog, .hub-tile--gallery { order: 0; }
+  .hub-copy { left: 31px; right: auto; top: 31px; }
+  .hub-copy--launch { width: 163px; }
+  .hub-copy--funding { width: 227px; }
+  .hub-copy--blog { width: 420px; }
+  .hub-copy--gallery { width: 286px; }
+  .hub-arrow--corner, .funding-next { left: 31px; top: 256px; right: auto; bottom: auto; }
+  .hub-arrow--corner { z-index: 1; }
+  .hub-fit { position: absolute; top: 0; margin: 0; aspect-ratio: auto; container-type: normal; }
+  .hub-fit--launch { left: 221px; width: 443px; height: 329px; }
+  .hub-fit--funding { left: 140px; width: 524px; height: 329px; }
+  .hub-fit > * { transform: none; }
+}

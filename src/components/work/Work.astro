@@ -1,0 +1,113 @@
+---
+/*
+  Part 5, Success stories: a heading row and three story cards.
+
+  Each card is one link. Its picture is built from layers (a background, the artwork, the text, a logo
+  and an arrow tile), all placed with the measurements taken from the reference.
+  The small arrow has a blunt tip, redrawn to the form of the reference's own arrow.
+  On hover the artwork grows a little and the arrow tile turns blue. That is plain CSS (src/styles/work.css).
+
+  On phones and tablets the three cards become a row you swipe sideways. A counter and two arrow buttons
+  sit under it; the small script src/scripts/work.ts keeps them in step with the row.
+
+  The pictures are my own drawings (tools/work-mocks.html). The three companies are made up
+  and are the same ones that appear in the hero's logo grid.
+*/
+import { work } from '../../data/site';
+import '../../styles/work.css';
+---
+<section class="work" data-work data-reveal-group>
+  <div class="work__inner">
+    <div class="work__head">
+      <div class="work__titles">
+        <div class="work__eyebrow-row" data-scroll-reveal style="--i:0">
+          <p class="eyebrow work__eyebrow">{work.eyebrow}</p>
+        </div>
+        <h2 class="work__heading" data-char-reveal="scroll" style="--i:1" aria-label={work.heading.join(' ')}>
+          {work.heading.map((line, i) => (
+            <span class:list={['work__line', { 'work__line--soft': i === 1 }]} aria-hidden="true" data-char-target>{line}</span>
+          ))}
+        </h2>
+      </div>
+      <div class="work__intro" data-scroll-reveal style="--i:2">
+        <p>{work.text}</p>
+        <a href="#" class="work__all">{work.link}</a>
+      </div>
+    </div>
+
+    <div class="work__body">
+      <ul class="work__list" data-work-list>
+        {work.cards.map((card, i) => (
+          <li class="work__item" data-scroll-reveal style={`--i:${i + 3}`}>
+            <a href="#" class={`wstory wstory--${card.id}`}>
+              {card.id === 'kestrel' && (
+                <>
+                  <img class="wstory__bg" src="/images/work/kestrel-bg.webp" width="1323" height="1263" alt="" loading="lazy" decoding="async" />
+                  <span class="wstory__art wstory__art--fade">
+                    <img src="/images/work/kestrel-phone.webp" width="1323" height="1263" alt="" loading="lazy" decoding="async" />
+                  </span>
+                </>
+              )}
+              {card.id === 'juniper' && (
+                <>
+                  <img class="wstory__bg" src="/images/work/juniper-bg.webp" width="1323" height="1263" alt="" loading="lazy" decoding="async" />
+                  <span class="wstory__art">
+                    <span class="wstory__ad wstory__ad--back"><img src="/images/work/juniper-ad-back.webp" width="640" height="640" alt="" loading="lazy" decoding="async" /></span>
+                    <span class="wstory__ad wstory__ad--left"><img src="/images/work/juniper-ad-left.webp" width="640" height="640" alt="" loading="lazy" decoding="async" /></span>
+                    <span class="wstory__ad wstory__ad--front"><img src="/images/work/juniper-ad-front.webp" width="640" height="640" alt="" loading="lazy" decoding="async" /></span>
+                  </span>
+                </>
+              )}
+              {card.id === 'stackline' && (
+                <span class="wstory__art wstory__art--laptop">
+                  <img src="/images/work/stackline-laptop.webp" width="1323" height="1302" alt="" loading="lazy" decoding="async" />
+                </span>
+              )}
+
+              <span class="wstory__copy">
+                <h3 class="wstory__title">{card.title}</h3>
+                <span class="wstory__text">{card.text}</span>
+              </span>
+
+              <span class="wstory__logo" aria-label={card.company}>
+                {card.id === 'kestrel' && <span class="wstory__wordmark" aria-hidden="true">kestrel</span>}
+                {card.id === 'juniper' && (
+                  <span class="wstory__boxmark" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+                      <path d="M10 2 17.5 6v8L10 18 2.5 14V6zM2.5 6 10 10l7.5-4M10 10v8" />
+                    </svg>
+                    Juniper
+                  </span>
+                )}
+                {card.id === 'stackline' && <span class="wstory__codemark" aria-hidden="true">[stackline]</span>}
+              </span>
+
+              <span class="wstory__arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15"><path d="M3.55 8h7.05M9.4 4.3 12 6.9v2.2L9.4 11.7" /></svg>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <div class="work__controls" data-scroll-reveal style="--i:6">
+        <span class="work__count" data-work-count aria-live="polite">1 / {work.cards.length}</span>
+        <div class="work__buttons">
+          <button type="button" class="work__button" data-work-prev aria-label="Previous success story" disabled>
+            <svg class="work__button-back" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M3.55 8h7.05M9.4 4.3 12 6.9v2.2L9.4 11.7" /></svg>
+          </button>
+          <button type="button" class="work__button" data-work-next aria-label="Next success story">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M3.55 8h7.05M9.4 4.3 12 6.9v2.2L9.4 11.7" /></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startReveal } from '../../scripts/reveal';
+  import { startWork } from '../../scripts/work';
+  startReveal();
+  document.querySelectorAll<HTMLElement>('[data-work]').forEach(startWork);
+</script>

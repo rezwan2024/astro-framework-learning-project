@@ -1,0 +1,58 @@
+---
+/*
+  "Our approach": six tabs. Each tab has a heading, a sentence and a small 3D object.
+
+  The object is the tab's icon, pushed out into a solid shape, given a chrome surface and drawn with large pixels.
+  It sways gently, leans towards the mouse, and spins into the next object when the tab changes.
+  A real 3D library (three.js) draws it, as on the reference; the code is in src/scripts/approach-visual.ts
+  and is only downloaded when the section comes near the screen.
+
+  The tabs move on by themselves every 6 seconds (the thin blue line on the active tab is the timer).
+  Clicking a tab opens it. Hovering does not stop the timer. Styles: src/styles/approach.css. Tabs: src/scripts/approach.ts.
+*/
+import { Strategy, UsersThree, Robot, TrendUp, CardsThree, Rocket } from '@phosphor-icons/react';
+import { approach } from '../../data/site';
+import '../../styles/approach.css';
+
+const icons = { strategy: Strategy, 'users-three': UsersThree, robot: Robot, 'trend-up': TrendUp, 'cards-three': CardsThree, rocket: Rocket } as const;
+---
+<section class="approach" data-approach data-reveal-group>
+  <div class="approach__shell">
+    <div class="approach__stage">
+      <div class="approach__copy">
+        <div class="approach__eyebrow-row" data-scroll-reveal style="--i:0"><h2 class="eyebrow approach__eyebrow">{approach.eyebrow}</h2></div>
+        <div class="approach__panels" data-scroll-reveal style="--i:1">
+          {approach.tabs.map((tab, i) => (
+            <div class="approach__panel" role="tabpanel" id={`approach-panel-${i}`} aria-labelledby={`approach-tab-${i}`} data-approach-panel hidden={i !== 0}>
+              <h3 class="approach__heading" data-char-reveal="scroll">{tab.title}</h3>
+              <p class="approach__text">{tab.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="approach__visual" data-scroll-reveal style="--i:2">
+        <canvas data-approach-visual data-icons={approach.tabs.map((tab) => tab.icon).join(',')} aria-hidden="true"></canvas>
+      </div>
+    </div>
+
+    <div class="approach__rail" role="tablist" aria-label={approach.eyebrow} data-scroll-reveal style="--i:3">
+      {approach.tabs.map((tab, i) => {
+        const Icon = icons[tab.icon];
+        return (
+          <button type="button" class="approach__tab" role="tab" id={`approach-tab-${i}`} aria-controls={`approach-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-approach-tab>
+            <span class="approach__track" aria-hidden="true"><span class="approach__progress"></span></span>
+            <Icon weight="duotone" size={20} aria-hidden="true" />
+            <span>{tab.title}</span>
+          </button>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startReveal } from '../../scripts/reveal';
+  import { startApproach } from '../../scripts/approach';
+  startReveal();
+  document.querySelectorAll<HTMLElement>('[data-approach]').forEach(startApproach);
+</script>

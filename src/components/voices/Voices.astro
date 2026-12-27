@@ -1,0 +1,124 @@
+---
+/*
+  Testimonials ("What clients say").
+
+  Wide screens: a framed box with three parts. Left, three company tabs. Middle, the quote of the chosen company.
+  Right, one big number over a curve. The box moves to the next company every 6 seconds;
+  a thin blue line under the active tab shows the time passing. Clicking a tab opens it. Hovering does not stop it.
+
+  Phones and tablets: the same three quotes as a row of cards you swipe, with a counter and two arrow buttons.
+
+  Styles: src/styles/voices.css. Behaviour: src/scripts/voices.ts.
+  The people and companies are made up; the portraits are the free photos already credited in CREDITS.md.
+*/
+import { ProofLogo } from '../hero/HeroLogos';
+import { PlusIcon } from '../header/icons';
+import { voices } from '../../data/site';
+import '../../styles/voices.css';
+
+const arrow = 'M3.55 8h7.05M9.4 4.3 12 6.9v2.2L9.4 11.7';
+const corners = ['tl', 'tr', 'br', 'bl'];
+/* The quote mark: one hooked shape, drawn twice. */
+const mark = 'M9.5 4h4.2a1.8 1.8 0 0 1 1.8 1.8v9.7a8.5 8.5 0 0 1-8.5 8.5H3.8A1.8 1.8 0 0 1 2 22.2v-1.4A1.8 1.8 0 0 1 3.8 19h1.400a2.5 2.5 0 0 0 2.5-2.5V5.8A1.8 1.8 0 0 1 9.5 4Z';
+---
+<section class="voices" data-voices data-reveal-group>
+  <div class="voices__inner">
+    <div class="voices__head">
+      <div class="voices__eyebrow-row" data-scroll-reveal style="--i:0"><p class="eyebrow voices__eyebrow">{voices.eyebrow}</p></div>
+      <h2 class="voices__heading" data-char-reveal="scroll" style="--i:1">{voices.heading}</h2>
+    </div>
+
+    <!-- Wide screens -->
+    <div class="voices__box" data-scroll-reveal style="--i:3">
+      <div class="voices__corners" aria-hidden="true">
+        {corners.map((corner) => <span class={`voices__corner voices__corner--${corner}`}><PlusIcon tight /></span>)}
+      </div>
+
+      <div class="voices__tabs" role="tablist" aria-label={voices.eyebrow}>
+        {voices.slides.map((slide, i) => (
+          <button type="button" class="voices__tab" role="tab" id={`voice-tab-${slide.id}`} aria-controls={`voice-panel-${slide.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-voices-tab>
+            <ProofLogo id={slide.id} />
+            <span class="voices__track"><span class="voices__progress"></span></span>
+          </button>
+        ))}
+      </div>
+
+      <div class="voices__panels">
+        {voices.slides.map((slide, i) => (
+          <div class="voices__panel" role="tabpanel" id={`voice-panel-${slide.id}`} aria-labelledby={`voice-tab-${slide.id}`} data-voices-panel data-active={i === 0 ? '' : undefined}>
+            <div class="voices__main">
+              <svg class="voices__mark" viewBox="0 0 34 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true">
+                <path d={mark} /><path d={mark} transform="translate(16.5 0)" />
+              </svg>
+              <blockquote class="voices__quote">{slide.quote}</blockquote>
+              <div class="voices__foot">
+                <div class="voices__person">
+                  <img src={slide.photo} width="40" height="40" alt="" loading="lazy" decoding="async" />
+                  <div><span class="voices__name">{slide.name}</span><span class="voices__role">{slide.role}</span></div>
+                </div>
+                <a href="#" class="btn btn--icon voices__button">
+                  <span class="btn__label">{slide.button}</span>
+                  <span class="btn__icon"><svg viewBox="0 0 16 16" width="1rem" height="1rem" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d={arrow} /></svg></span>
+                </a>
+              </div>
+            </div>
+
+            <div class="voices__result">
+              <!-- The curve: my own drawing. A soft blurred copy of the same line makes the glow. -->
+              <svg class="voices__curve" viewBox="0 0 332 148" fill="none" aria-hidden="true" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id={`voice-line-${i}`} x1="0" y1="0" x2="332" y2="0" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#d8c9ee" /><stop offset="0.2" stop-color="#f0623a" /><stop offset="0.4" stop-color="#9a5fd0" /><stop offset="0.55" stop-color="#5568f5" /><stop offset="1" stop-color="#8493ff" />
+                  </linearGradient>
+                  <filter id={`voice-blur-${i}`} x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="14" /></filter>
+                </defs>
+                <path d="M0 147C36 112 66 84 118 78C160 73 186 82 212 77C258 68 296 34 332 2" stroke={`url(#voice-line-${i})`} stroke-width="14" opacity="0.5" filter={`url(#voice-blur-${i})`} />
+                <path d="M0 147C36 112 66 84 118 78C160 73 186 82 212 77C258 68 296 34 332 2" stroke={`url(#voice-line-${i})`} stroke-width="1.8" />
+              </svg>
+              <span class="voices__dot"></span>
+              {'stat' in slide && (
+                <div class="voices__number">
+                  <p class="voices__stat">{slide.stat}</p>
+                  <p class="voices__stat-text">{slide.statText}</p>
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Phones and tablets -->
+    <div class="voices__swipe" data-voices-swipe data-scroll-reveal style="--i:3">
+      <div class="voices__row" data-swipe-row>
+        {voices.slides.map((slide) => (
+          <article class="voices__card">
+            <span class="voices__card-logo"><ProofLogo id={slide.id} /></span>
+            <blockquote>{slide.quote}</blockquote>
+            <div class="voices__card-foot">
+              {'stat' in slide && <div class="voices__card-stat"><span>{slide.stat}</span><span>{slide.statText}</span></div>}
+              <div class="voices__card-person">
+                <img src={slide.photo} width="36" height="36" alt="" loading="lazy" decoding="async" />
+                <div><span class="voices__name">{slide.name}</span><span class="voices__role">{slide.role}</span></div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="voices__controls">
+        <span class="voices__count" data-swipe-count>1 / {voices.slides.length}</span>
+        <div class="voices__arrows">
+          <button type="button" class="voices__arrow" data-swipe-prev aria-label="Previous testimonial" disabled>←</button>
+          <button type="button" class="voices__arrow" data-swipe-next aria-label="Next testimonial">→</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startReveal } from '../../scripts/reveal';
+  import { startVoices } from '../../scripts/voices';
+  startReveal();
+  document.querySelectorAll<HTMLElement>('[data-voices]').forEach(startVoices);
+</script>

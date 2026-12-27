@@ -1,0 +1,143 @@
+/*
+  "Why" section. Sizes measured on the reference: 986.6px tall on a 1440px screen; the grid is 4 columns of 332px and 2 rows of 300px.
+  Inside each cell the parts are placed with the measured pixel values.
+*/
+.why { padding: 7rem var(--site-margin); background: var(--color-dark-950); color: var(--color-light-950); }
+.why__inner { display: flex; flex-direction: column; gap: 4rem; max-width: 84rem; margin: 0 auto; }
+.why__head { display: flex; flex-direction: column; }
+.why__eyebrow-row { display: flex; align-items: flex-start; height: 40px; }
+.why__eyebrow { position: relative; top: calc(19.07px - 1.22em); margin: 0; color: var(--color-light-500); }
+.why__heading { margin: 0; font-size: var(--text-h2); line-height: 1.2; font-weight: var(--fw-regular); letter-spacing: var(--tracking-heading); }
+
+.why-grid { --out: cubic-bezier(0.23, 1, 0.32, 1); position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, 300px); border-top: 1px solid var(--color-dark-800); border-left: 1px solid var(--color-dark-800); letter-spacing: 0; }
+.why-cell { position: relative; overflow: hidden; border-right: 1px solid var(--color-dark-800); border-bottom: 1px solid var(--color-dark-800); background: var(--color-dark-950); color: inherit; text-decoration: none; }
+.why-corners { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.why-corner { position: absolute; display: flex; width: 20px; height: 20px; padding: 4px; background: var(--color-dark-950); color: var(--color-dark-600); font-size: 12px; }
+.why-corner--tl { left: 0; top: 0; transform: translate(-50%, -50%); }
+.why-corner--tr { right: 0; top: 0; transform: translate(50%, -50%); }
+.why-corner--br { right: 0; bottom: 0; transform: translate(50%, 50%); }
+.why-corner--bl { left: 0; bottom: 0; transform: translate(-50%, 50%); }
+
+.why-stat { margin: 0; font-size: 3.5rem; line-height: 1.2; letter-spacing: -0.02em; text-transform: uppercase; color: #fff; font-variant-numeric: tabular-nums; }
+.why-label { margin: 0; font-size: var(--text-sm); line-height: 1.4; text-transform: uppercase; color: var(--color-light-500); }
+
+/* ---------- 1. One growth team ---------- */
+.why-cell--team { grid-column: span 2; background: radial-gradient(790px 224.6px at -214.5px 150px, rgb(74 74 79 / 0.9), rgb(38 38 41 / 0)), rgb(23 23 26); }
+.why-team-title { position: absolute; left: 2rem; top: 2rem; margin: 0; font-size: 2.25rem; line-height: 1.05; letter-spacing: -0.04em; }
+.why-team-diagram { position: absolute; inset: 0; }
+.why-team-disc { position: absolute; left: 385.8px; top: 62.2px; width: 175.3px; height: 175.3px; overflow: hidden; border-radius: 50%; background: var(--color-dark-800); }
+.why-team-gradient { position: absolute; inset: 0; display: block; }
+.why-team-gradient canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.why-team-ring { position: absolute; left: 369.35px; top: 46.73px; width: 206.23px; height: 206.23px; }
+.why-team-wordmark { position: absolute; left: 431.28px; top: 141.49px; display: flex; width: 83.72px; height: 16.86px; color: #fff; }
+.why-team-wordmark .wordmark { width: 100%; height: 100%; }
+.why-pill, .why-partner { position: absolute; border: 1px solid transparent; background: linear-gradient(rgb(59 60 66), rgb(35 36 40)) padding-box, linear-gradient(rgb(255 255 255 / 0.45), rgb(255 255 255 / 0.06) 50%, rgb(255 255 255 / 0.2)) border-box; box-shadow: rgb(18 20 83 / 0.09) 0 2.5px 3px -1px, rgb(0 0 0 / 0.16) 0 11px 25px -5.6px; }
+.why-pill { display: inline-flex; align-items: center; gap: 7.5px; height: 37.5px; padding: 0 15px; border-radius: 9999px; font-size: 13.1px; line-height: 1.5; white-space: nowrap; }
+.why-pill svg { width: 15px; height: 15px; color: var(--color-brand-300); }
+
+/* ---------- 2. Gauge ---------- */
+.why-cell--gauge, .why-cell--projects { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.why-cell--gauge { padding-top: 29px; }
+.why-cell--projects { padding-top: 2rem; }
+.why-label--narrow { width: 204px; }
+.why-gauge { position: absolute; left: 16.4px; top: 176px; width: 302.1px; height: 122.7px; overflow: visible; }
+.why-gauge__tick { opacity: var(--level); }
+.why-gauge__tick.is-current { filter: drop-shadow(rgb(181 191 250 / 0.9) 0 0 4px); }
+.why-gauge__needle { transform-origin: 151.07px 113.3px; transform: rotate(var(--needle)); }
+
+/* ---------- 3. Squares ---------- */
+.why-projects { position: absolute; left: 50%; top: 180px; width: 279px; height: 184px; transform: translate(-50%); }
+.why-project { position: absolute; width: 13px; height: 13px; background: linear-gradient(to bottom, rgb(238 240 244 / var(--o)), rgb(164 168 180 / var(--o))); }
+.why-project--current::after { content: ""; position: absolute; inset: 0; background: var(--color-light-950); box-shadow: rgb(181 191 250 / 0.9) 0 0 13px 1px; }
+
+/* ---------- 4. Raised ---------- */
+.why-cell--raised { display: flex; flex-direction: column; align-items: center; gap: 31px; padding: 2rem 2rem 0; text-align: center; }
+.why-raised-copy { display: flex; flex-direction: column; width: 100%; }
+.why-investors { display: flex; align-items: center; justify-content: center; gap: 22px; height: 20px; color: var(--color-light-500); white-space: nowrap; }
+.why-investors i { font-style: normal; line-height: 1; }
+.why-investors__serif { font-family: Georgia, "Times New Roman", serif; font-size: 16px; }
+.why-investors__spaced { font-size: 13px; font-weight: 700; letter-spacing: 0.2em; }
+.why-investors__boxed { font-size: 12px; }
+.why-investors__boxed::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 5px; background: currentColor; vertical-align: -2px; }
+.why-chart { position: absolute; left: 0; right: 0; bottom: 0; height: 140px; overflow: hidden; }
+.why-chart svg { display: block; width: 100%; height: 100%; }
+.why-chart-dot { position: absolute; width: 8px; height: 8px; border: 1.2px solid #dfe1ea; border-radius: 50%; background: var(--color-dark-950); }
+.why-chart-dot--peak { position: absolute; left: 297px; top: 185.700px; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 3px rgb(181 191 250 / 0.75), 0 0 22px 8px rgb(120 140 250 / 0.35); }
+.why-raised-arrow { position: absolute; left: 281.5px; top: 245.2px; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: var(--color-light-950); color: var(--color-dark-950); }
+
+/* ---------- 5. Partners ---------- */
+.why-partners-copy { position: absolute; left: 31.5px; top: 23.5px; width: 272px; text-align: center; }
+.why-partners-stage { position: absolute; left: 0; top: 136px; width: 336px; height: 163px; overflow: hidden; }
+.why-partner { display: flex; align-items: center; justify-content: center; width: 71.8px; height: 71.8px; border-radius: 16.6px; }
+.why-partner--left { left: 37px; top: 75px; rotate: -15deg; }
+.why-partner--middle { left: 132px; top: 57px; z-index: 1; }
+.why-partner--right { left: 227px; top: 75px; rotate: 15deg; }
+/* The name label that shows on hover. A cone of light turns round its edge; @property lets the angle be animated. */
+@property --why-beam-angle { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+.why-partner-pill { position: absolute; isolation: isolate; display: inline-flex; align-items: center; padding: 6.5px 14px; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 9999px; background: rgb(23 23 25 / 0.6); font-size: 13.16px; line-height: 1.5; white-space: nowrap; color: var(--color-light-950); translate: -50% -50%; rotate: var(--tilt, 0deg); z-index: 2; pointer-events: none; opacity: 0; transition: opacity 0.2s; animation: why-beam-spin 2.2s linear infinite paused; }
+.why-partner:hover + .why-partner-pill { opacity: 1; animation-play-state: running; }
+.why-partner-pill::before, .why-partner-pill::after, .why-partner-pill__bloom > span { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; }
+.why-partner-pill::after { z-index: 1; padding: 1px; background: conic-gradient(from var(--why-beam-angle), transparent 0%, transparent 10%, rgb(106 125 247 / 0.2) 16%, rgb(106 125 247 / 0.7) 24%, rgb(143 157 249 / 1) 31%, rgb(106 125 247 / 0.5) 35%, transparent 40%, transparent 60%, rgb(245 87 29 / 0.2) 66%, rgb(245 87 29 / 0.75) 74%, rgb(255 112 50 / 1) 81%, rgb(245 87 29 / 0.5) 85%, transparent 90%, transparent 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.why-partner-pill::before { z-index: -1; inset: 0; background: conic-gradient(from var(--why-beam-angle), transparent 0%, transparent 8%, rgb(106 125 247 / 0.18) 16%, rgb(106 125 247 / 0.45) 28%, rgb(106 125 247 / 0.2) 35%, transparent 42%, transparent 58%, rgb(245 87 29 / 0.18) 66%, rgb(245 87 29 / 0.5) 78%, rgb(245 87 29 / 0.2) 85%, transparent 92%, transparent 100%); -webkit-mask: linear-gradient(#000, transparent 12px, transparent calc(100% - 12px), #000), linear-gradient(to right, #000, transparent 20px, transparent calc(100% - 20px), #000); mask: linear-gradient(#000, transparent 12px, transparent calc(100% - 12px), #000), linear-gradient(to right, #000, transparent 20px, transparent calc(100% - 20px), #000); opacity: 0.85; }
+.why-partner-pill__bloom { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; filter: blur(6px) saturate(1.2); opacity: 0.9; }
+.why-partner-pill__bloom > span { padding: 2px; background: conic-gradient(from var(--why-beam-angle), transparent 0%, transparent 14%, rgb(106 125 247 / 0.5) 24%, rgb(106 125 247 / 0.9) 31%, rgb(106 125 247 / 0.4) 35%, transparent 40%, transparent 64%, rgb(245 87 29 / 0.5) 74%, rgb(245 87 29 / 1) 81%, rgb(245 87 29 / 0.4) 85%, transparent 90%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.why-partner-pill__label { display: inline-block; }
+.why-partner:hover + .why-partner-pill .why-partner-pill__label { animation: why-pill-label 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes why-beam-spin { 100% { --why-beam-angle: 360deg; } }
+@keyframes why-pill-label { 0% { opacity: 0; transform: translateY(0.5em); filter: blur(4px); } }
+
+/* ---------- 6. In good company ---------- */
+.why-cell--company { grid-column: span 2; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 3.5rem 2rem; text-align: center; }
+.why-company-title { margin: 0; font-size: 1.25rem; line-height: 1.4; color: var(--color-light-500); }
+.why-logos { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px 34px; margin: 0; padding: 0; list-style: none; }
+.why-logo { display: flex; align-items: center; height: 27.3px; }
+.why-logo .plogo { zoom: 1.15; }
+.why-company-link { font-size: var(--text-sm); line-height: 1.5; color: var(--color-light-500); text-decoration: none; transition: color 0.15s cubic-bezier(0.4, 0, 0.2, 1); }
+@media (hover: hover) and (pointer: fine) { .why-company-link:hover { color: var(--color-light-950); } }
+
+/* ---------- Motion. The starting states apply only once the script has set data-anim on the grid. ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .why-grid[data-anim] .why-gauge__needle { transform: rotate(-180deg); }
+  .why-grid[data-anim] .why-gauge__tick { opacity: 0.12; transition: opacity 0.12s ease-out; }
+  .why-grid[data-anim] .why-gauge__tick.is-passed { opacity: var(--level); }
+  .why-grid[data-anim] .why-project { opacity: 0; transform: scale(0.6); }
+  .why-grid.is-in .why-project { opacity: 1; transform: none; transition: opacity 0.3s ease-out calc(var(--wave) * 35ms), transform 0.3s var(--out) calc(var(--wave) * 35ms); }
+  .why-grid[data-anim] .why-gauge__tick.is-current { filter: none; }
+  .why-grid[data-anim] .why-project--current::after, .why-grid[data-anim] .why-chart-dot--peak { opacity: 0; transform: scale(0.6); }
+  .why-grid[data-anim].is-lit .why-gauge__tick.is-current { opacity: 1; filter: drop-shadow(rgb(181 191 250 / 0.9) 0 0 4px); transition: opacity 0.4s ease-out, filter 0.4s ease-out; }
+  .why-grid[data-anim].is-lit .why-project--current::after, .why-grid[data-anim].is-lit .why-chart-dot--peak { opacity: 1; transform: none; transition: opacity 0.4s ease-out, transform 0.5s var(--out); }
+  .why-grid[data-anim].is-lit .why-project--current::after { animation: why-pulse 2.4s ease-in-out 0.9s infinite; }
+  .why-grid[data-anim] .why-chart--draw { clip-path: inset(0 100% 0 0); }
+  .why-grid.is-in .why-chart--draw { clip-path: inset(0); transition: clip-path 1.3s var(--out) 0.2s; }
+  .why-grid[data-anim] .why-chart-dot { opacity: 0; transform: scale(0.6); }
+  .why-grid.is-in .why-chart-dot { opacity: 1; transform: none; transition: opacity 0.22s ease-out calc(0.2s + var(--at) * 1s), transform 0.32s var(--out) calc(0.2s + var(--at) * 1s); }
+  .why-grid[data-anim] .why-logo { opacity: 0; transform: translateY(8px); }
+  .why-grid.is-in .why-logo { opacity: 1; transform: none; transition: opacity 0.4s ease-out var(--delay, 0ms), transform 0.5s var(--out) var(--delay, 0ms); }
+  .why-logo:nth-child(2) { --delay: 80ms; }
+  .why-logo:nth-child(3) { --delay: 0.16s; }
+  .why-logo:nth-child(4) { --delay: 0.24s; }
+  .why-grid[data-anim] .why-partner { transform: translate(var(--stack-x, 0), var(--stack-y, 0)); }
+  .why-grid.is-in .why-partner { transform: none; transition: transform 1s var(--out) 0.25s; }
+  .why-team-ring { animation: why-spin 40s linear infinite; }
+  .why-pill { animation: why-drift 6s ease-in-out calc(var(--float) * -2s) infinite; }
+  .why-float { animation: why-bob 5s ease-in-out calc(var(--float) * -1.6s) infinite; }
+}
+@keyframes why-pulse { 50% { box-shadow: rgb(181 191 250) 0 0 20px 3px; } }
+@keyframes why-spin { 100% { transform: rotate(360deg); } }
+@keyframes why-drift { 50% { translate: 0 -3px; } }
+@keyframes why-bob { 50% { translate: 0 -4px; } }
+@media (prefers-reduced-motion: reduce) { .why-partner-pill, .why-partner:hover + .why-partner-pill .why-partner-pill__label { animation: none; } }
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 61.99rem) {
+  .why-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: auto; }
+  .why-cell { height: 300px; }
+  .why-corners { display: none; }
+}
+@media (max-width: 47.99rem) {
+  .why-grid { grid-template-columns: minmax(0, 1fr); width: min(100%, 338px); margin-inline: auto; }
+  .why-grid > .why-cell { grid-column: auto; }
+  .why-cell--team { height: 380px; }
+  .why-team-title { left: 1.5rem; top: 1.5rem; font-size: 1.75rem; }
+  .why-cell--team .why-team-diagram { inset: 78px auto auto calc(50% - 473px); width: 672px; height: 300px; transform: scale(0.84); transform-origin: 473px 150px; }
+}

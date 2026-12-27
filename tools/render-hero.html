@@ -1,0 +1,288 @@
+<!doctype html>
+<!--
+  Renders the hero picture once: rough dark rock with three glass crystals.
+  Everything is worked out by the shader below (no photo, no model file):
+  the rock is a height field made of layered noise, traced ray by ray with
+  shadows; the crystals are cut-stone shapes whose glass really bends and
+  splits the light. Open with ?mode=1 for the mask picture and ?mode=2 for the rock alone.
+
+  To run it again: copy this file into public/ for a moment, open it on the
+  local server at 1440 x 709, save the canvas as public/images/hero/scene.png
+  (with ?mode=1 as mask.png and with ?mode=2 as rock.png), then remove the copy from public/.
+-->
+<meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}#gl{position:absolute;left:-9999px}</style>
+<canvas id="out" width="1440" height="709"></canvas>
+<canvas id="gl" width="1440" height="709"></canvas>
+<script>
+const W = 1440, H = 709, A = 0.22;
+const params = new URLSearchParams(location.search);
+const MODE = Number(params.get('mode') || 0);
+const SAMPLES = MODE === 1 ? 1 : Number(params.get('n') || 12);
+
+// The low mass that joins the hills, left to right (x, y on the 1440 x 709 picture).
+const SKY = [[0,560],[27,505],[133,470],[239,430],[385,400],[558,388],[640,362],[720,338],[800,330],[1050,345],[1076,350],[1200,400],[1300,450],[1400,545],[1440,600]];
+// The three hills, measured on the reference's first plain frame: top x, top y, depth (z),
+// left slope, right slope, slope towards the viewer, roundness of the top.
+const HILLS = [
+  [385, 325, 10, .46, .42, .8, 20],     // the long low mound on the left
+  [923, 126, 0, .98, 1.5, .95, 42],     // the highest peak: a broad rounded top
+  [1190, 313, 55, .45, 1.4, .9, 14],    // the small hill in front on the right
+];
+
+// ---- crystals: a block with two different ends, turned, then every edge and corner cut off ----
+const deg = Math.PI / 180;
+function crystal(c) {
+  const Y = (H - c.sy + c.z * Math.sin(A)) / Math.cos(A);
+  const center = [c.sx, Y, c.z];
+  const cy = Math.cos(c.turn), sy = Math.sin(c.turn), cz = Math.cos(c.lean), sz = Math.sin(c.lean), cx = Math.cos(c.tilt), sx = Math.sin(c.tilt);
+  const v = [];
+  for (const [i, j, k] of [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]) {
+    const end = j > 0 ? c.top : c.bottom;
+    let x = i * end[0] / 2 + (j < 0 ? c.shift : 0), y = j * c.height / 2, z = k * end[1] / 2;
+    let x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
+    let y1 = y * cx - z1 * sx; z1 = y * sx + z1 * cx;
+    const x2 = x1 * cz - y1 * sz, y2 = x1 * sz + y1 * cz;
+    v.push([center[0] + x2, center[1] + y2, center[2] + z1]);
+  }
+  const faces = [[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[4,5,1,0],[3,2,6,7]];
+  const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+  const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  const norm = (a) => { const l = Math.hypot(...a); return [a[0]/l, a[1]/l, a[2]/l]; };
+  const fn = faces.map((f) => {
+    const u = sub(v[f[1]], v[f[0]]), w = sub(v[f[2]], v[f[0]]);
+    let n = norm([u[1]*w[2]-u[2]*w[1], u[2]*w[0]-u[0]*w[2], u[0]*w[1]-u[1]*w[0]]);
+    if (dot(n, sub(v[f[0]], center)) < 0) n = n.map((t) => -t);
+    return n;
+  });
+  const support = (n) => Math.max(...v.map((p) => dot(p, n)));
+  const planes = fn.map((n) => [...n, support(n)]);
+  // edges: two faces that share two corners
+  for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++) {
+    if (faces[a].filter((i) => faces[b].includes(i)).length === 2) {
+      const n = norm([fn[a][0]+fn[b][0], fn[a][1]+fn[b][1], fn[a][2]+fn[b][2]]);
+      const big = (faces[a].includes(2) && faces[a].includes(3) && faces[a].includes(6)) || (faces[b].includes(2) && faces[b].includes(3) && faces[b].includes(6));
+      planes.push([...n, support(n) - (big ? c.crown : c.cut)]);
+    }
+  }
+  // corners: three faces that share one corner
+  for (let i = 0; i < 8; i++) {
+    const fs = fn.filter((_, f) => faces[f].includes(i));
+    const n = norm([fs[0][0]+fs[1][0]+fs[2][0], fs[0][1]+fs[1][1]+fs[2][1], fs[0][2]+fs[1][2]+fs[2][2]]);
+    planes.push([...n, support(n) - c.cut * 2.1]);   // corners are cut a little deeper than edges, which rounds them
+  }
+  return planes; // 26
+}
+const Q = (k, d) => Number(params.get(k) ?? d);
+const CRYSTALS = [
+  // Left: a shard at the end of the mound, wide at the top, running to a point.
+  { sx: Q('x1', 182), sy: Q('y1', 462), z: Q('z1', 210), top: [160, 90], bottom: [30, 30], height: 195, shift: -45, turn: 15*deg, lean: -11*deg, tilt: -8*deg, cut: 10, crown: 10 },
+  // Middle: a flat slab lying tilted in the dip between the mound and the peak, its right end against the peak.
+  { sx: Q('x2', 618), sy: Q('y2', 318), z: Q('z2', 30), top: [217, 120], bottom: [217, 120], height: 95, shift: 0, turn: Q('t2', -20)*deg, lean: 27.4*deg, tilt: Q('k2', -14)*deg, cut: 10, crown: 10 },
+  // Right: a block wedged between the peak and the smaller hill, which hides its foot.
+  { sx: Q('x3', 1097), sy: Q('y3', 276), z: Q('z3', -90), top: [136, 136], bottom: [136, 136], height: 128, shift: 0, turn: 30*deg, lean: -4*deg, tilt: Q('k3', 12)*deg, cut: 10, crown: 10 },
+];
+const planes = CRYSTALS.flatMap(crystal).flat();
+
+const FRAG = `#version 300 es
+precision highp float;
+uniform vec2 uJit; uniform int uMode;
+uniform vec4 uPl[78]; uniform vec4 uHillA[3]; uniform vec4 uHillB[3]; uniform vec2 uSky[${SKY.length}];
+out vec4 outColor;
+const float A = 0.22;
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+float rdg(vec2 p){ return 1. - abs(2. * vn(p) - 1.); }
+float sky(float x){
+  float y = 780.;
+  for (int i = 0; i < ${SKY.length - 1}; i++) { vec2 a = uSky[i], b = uSky[i + 1]; if (x >= a.x && x <= b.x) y = mix(a.y, b.y, (x - a.x) / (b.x - a.x)); }
+  return y;
+}
+float smax(float a, float b){ return .5 * (a + b + sqrt((a - b) * (a - b) + 320.)); }
+// One hill: a rounded cone with its own slopes to the left, to the right and towards the viewer.
+float hill(vec2 q, vec4 a, vec4 b){
+  float dx = q.x - a.x, dz = q.y - a.z;
+  float sx = dx < 0. ? a.w : b.x;
+  float sz = dz > 0. ? b.y : 1.6;
+  return a.y - (sqrt(dx * dx * sx * sx + dz * dz * sz * sz + b.z * b.z) - b.z);
+}
+// Height of the rock above the ground at a place (x, depth).
+float terr(vec2 q, int oct){
+  float s = (sky(q.x - 14.) + sky(q.x) * 2. + sky(q.x + 14.)) / 4.;
+  float z = q.y;
+  float h = (709. - s) / cos(A) - (z > 0. ? 1.0 * z : -1.7 * z);
+  for (int i = 0; i < 3; i++) h = smax(h, hill(q, uHillA[i], uHillB[i]));
+  vec2 w = q * vec2(.0065, .0048);
+  float amp = 20., sum = 0.;
+  mat2 rot = mat2(.8, -.6, .6, .8);
+  for (int i = 0; i < oct; i++) { float r = rdg(w + float(i) * 7.3); sum += amp * r * r; amp *= .47; w = rot * w * 2.07; }
+  // folds that run down the faces, and fine layers across them
+  float b = rdg(vec2(q.x * .0075 + vn(q * .003) * 1.5, z * .0016 + 3.));
+  float st = rdg(vec2((q.x * .55 + z * .83) * .06 + vn(q * .005) * 2.5, (q.x * .83 - z * .55) * .006));
+  return h + (sum - 16.) * .75 + 26. * b * b * smoothstep(0., 150., z) + 4.5 * st;
+}
+float march(vec3 ro, vec3 rd){
+  float t = 1250.;
+  for (int i = 0; i < 420; i++) {
+    vec3 p = ro + rd * t; float d = p.y - terr(p.xz, 8);
+    if (d < .25) return t;
+    t += max(.5, d * .3);
+    if (t > 3300. || p.y < -150.) break;
+  }
+  return -1.;
+}
+float gEdge;
+bool gemHit(int c, vec3 ro, vec3 rd, out float tN, out vec3 n){
+  float t0 = -1e9, t1 = 1e9, t0b = -1e9; n = vec3(0.);
+  for (int i = 0; i < 26; i++) {
+    vec4 pl = uPl[c * 26 + i]; float dn = dot(pl.xyz, rd), dist = pl.w - dot(pl.xyz, ro);
+    if (abs(dn) < 1e-6) { if (dist < 0.) return false; continue; }
+    float t = dist / dn;
+    if (dn < 0.) { if (t > t0) { t0b = t0; t0 = t; n = pl.xyz; } else t0b = max(t0b, t); } else t1 = min(t1, t);
+  }
+  gEdge = exp(-(t0 - t0b) / 3.4);
+  tN = t0; return t0 < t1;
+}
+float gemExit(int c, vec3 p, vec3 rd, out vec3 n){
+  float t1 = 1e9; n = vec3(0., 1., 0.);
+  for (int i = 0; i < 26; i++) {
+    vec4 pl = uPl[c * 26 + i]; float dn = dot(pl.xyz, rd);
+    if (dn > 1e-6) { float t = (pl.w - dot(pl.xyz, p)) / dn; if (t < t1) { t1 = t; n = pl.xyz; } }
+  }
+  return t1;
+}
+// The studio around the scene: dark, with one large white light and thin coloured ones.
+vec3 env(vec3 d){
+  vec3 c = mix(vec3(.008, .008, .012), vec3(.03, .03, .06), smoothstep(-.3, .9, d.y));
+  c += vec3(.9, .88, 1.) * 1.6 * smoothstep(.86, .97, dot(d, normalize(vec3(-.5, .3, .8))));
+  c += vec3(1., .98, 1.06) * 4. * smoothstep(.80, .97, dot(d, normalize(vec3(-.45, .8, -.2))));
+  c += vec3(.72, .7, 1.) * 1.3 * smoothstep(.9, .99, dot(d, normalize(vec3(.3, .35, .9))));
+  c += vec3(.8, .78, 1.) * .9 * smoothstep(.93, .99, dot(d, normalize(vec3(-.8, .1, .55))));
+  float g = dot(d, normalize(vec3(.72, .15, .6)));
+  float side = smoothstep(-.25, .3, d.y) * smoothstep(-.1, .25, d.x);
+  c += vec3(1., .40, .06) * 5. * exp(-pow(g / .05, 2.)) * side;
+  c += vec3(1., .35, .75) * 3. * exp(-pow((g - .09) / .035, 2.)) * side;
+  c += vec3(.15, .38, 1.) * 5. * exp(-pow((g - .18) / .05, 2.)) * side;
+  // a busy studio: many small panels, so each facet of the glass picks up something different
+  vec2 sp = vec2(atan(d.x, d.z), asin(clamp(d.y, -1., 1.)));
+  float cell = vn(sp * vec2(10., 13.) + 2.3);
+  c += vec3(.9, .88, 1.08) * 1.6 * smoothstep(.78, .9, cell) * smoothstep(-.5, .1, d.y);
+  float cell2 = vn(sp * vec2(13., 6.) + 11.);
+  c += vec3(1., .5, .15) * 3. * smoothstep(.68, .84, cell2) * smoothstep(-.3, .2, d.y);
+  c += vec3(.2, .4, 1.) * 3.2 * smoothstep(.3, .14, cell2) * smoothstep(-.3, .2, d.y);
+  return c;
+}
+vec3 gem(int c, vec3 p, vec3 rd, vec3 n){
+  float F = .04 + .96 * pow(1. - max(dot(-rd, n), 0.), 5.);
+  vec3 col = F * env(reflect(rd, n));
+  // fractures inside the glass: the stone is split into shards that each bend the light a little differently
+  vec2 g = vec2(dot(p, vec3(.031, .012, .02)), dot(p, vec3(-.009, .034, .015)));
+  vec2 gi = floor(g); float tri = step(fract(g.x) + fract(g.y), 1.);
+  vec3 jit = vec3(hash(gi + tri * 3.1), hash(gi + 7.7 + tri), hash(gi + 13.3 - tri)) - .5;
+  vec3 nf = normalize(n + jit * .36);
+  for (int ch = 0; ch < 3; ch++) {
+    float ior = 1.47 + float(ch) * .022;
+    vec3 d = refract(rd, nf, 1. / ior); vec3 q = p; float w = 1. - F; float acc = 0.;
+    for (int b = 0; b < 7; b++) {
+      vec3 m; float te = gemExit(c, q, d, m); q += d * te;
+      w *= exp(-te * .002);
+      vec3 od = refract(d, -m, ior);
+      if (dot(od, od) > .5) { float Fr = .04 + .96 * pow(1. - max(dot(od, m), 0.), 5.); acc += w * (1. - Fr) * env(od)[ch]; w *= Fr; }
+      d = reflect(d, -m);
+      if (w < .004) break;
+    }
+    col[ch] += acc;
+  }
+  return col * vec3(.84, .82, 1.08);
+}
+void main(){
+  vec2 fc = gl_FragCoord.xy + uJit;
+  vec3 fwd = vec3(0., -sin(A), -cos(A)), up = vec3(0., cos(A), -sin(A));
+  vec3 ro = vec3(fc.x, 0., 0.) + up * fc.y - fwd * 2000.; vec3 rd = fwd;
+  float tT = march(ro, rd);
+  float best = tT > 0. ? tT : 1e9; int id = 0; vec3 gn = vec3(0.); float ge = 0.;
+  for (int c = 0; c < 3; c++) { float t; vec3 n; if (gemHit(c, ro, rd, t, n) && t > 0. && t < best) { best = t; id = c + 1; gn = n; ge = gEdge; } }
+  if (uMode == 1) { outColor = vec4(best < 1e8 ? 1. : 0., float(id) / 3., tT > 0. ? 1. : 0., 1.); return; }
+
+  vec3 col = vec3(0.);
+  if (id > 0 && uMode == 2) {
+    // before the ray arrives a crystal is a plain block of the same dark stone
+    vec3 q = ro + rd * best;
+    float soft = max(dot(gn, normalize(vec3(-.5, .66, -.5))), 0.) + .25 * max(dot(gn, normalize(vec3(-.4, .5, .75))), 0.);
+    col = vec3(.2) * (.9 + .2 * vn(q.xy * .3)) * (.03 + soft * 1.1) + ge * vec3(.12);
+  }
+  else if (id > 0) col = gem(id - 1, ro + rd * best, rd, gn) + ge * vec3(.8, .8, .95);
+  else if (tT > 0.) {
+    vec3 p = ro + rd * tT; float e = 1.2;
+    // a slightly smoothed surface direction, so the faces read as clean planes and not as speckle
+    e = 3.;
+    float h0 = terr(p.xz, 6);
+    vec3 n = normalize(vec3(h0 - terr(p.xz + vec2(e, 0.), 6), e, h0 - terr(p.xz + vec2(0., e), 6)));
+    vec3 L = normalize(vec3(-.5, .66, -.5));
+    float sh = 1., t = 2.5;
+    for (int i = 0; i < 70; i++) { vec3 s = p + n * 1.5 + L * t; float hh = s.y - terr(s.xz, 6); sh = min(sh, 5. * hh / t); t += clamp(hh, 2., 28.); if (sh < .01 || t > 700.) break; }
+    sh = clamp(sh, 0., 1.);
+    float diff = max(dot(n, L), 0.) * sh;
+    float fill = pow(max(dot(n, normalize(vec3(.35, .75, .55))), 0.), 6.) * .07;
+    // a weaker light from behind on the right, so the shaded side still shows its crests
+    vec3 L2 = normalize(vec3(.62, .5, -.6));
+    float sh2 = 1., t2 = 2.5;
+    for (int i = 0; i < 40; i++) { vec3 s = p + n * 1.5 + L2 * t2; float hh = s.y - terr(s.xz, 6); sh2 = min(sh2, 5. * hh / t2); t2 += clamp(hh, 2., 28.); if (sh2 < .01 || t2 > 500.) break; }
+    float rim2 = max(dot(n, L2), 0.) * clamp(sh2, 0., 1.);
+    float spec = pow(max(dot(reflect(-L, n), -rd), 0.), 9.) * sh;
+    float grain = .92 + .16 * vn(p.xz * .25);
+    // the top line of every hill catches the light
+    // the top line of every hill catches the light: found where the rock is thin behind the surface
+    vec3 pb = p + rd * 42.;
+    float crest = smoothstep(16., 0., terr(pb.xz, 5) - pb.y) * (.45 + .8 * vn(p.xz * vec2(.02, .0)));
+    if (uMode == 2) {
+      // the plain rock before any light arrives: the same light, weaker, and no shine
+      col = vec3(.2) * grain * (pow(diff, 1.6) * 1.5 + fill * .4 + rim2 * .5 + crest * .6);
+    } else
+    {
+      // Lit, the stone is polished and dark, like the glass beside it: its broad faces mirror the studio lights,
+      // which is what gives the hills their depth. The fine layers only show faintly.
+      float eb = 9.;
+      float hb = terr(p.xz, 3);
+      vec3 nb = normalize(vec3(hb - terr(p.xz + vec2(eb, 0.), 3), eb, hb - terr(p.xz + vec2(0., eb), 3)));
+      vec3 ns = normalize(mix(nb, n, .14));
+      float fres = .05 + .4 * pow(1. - max(dot(-rd, ns), 0.), 3.);
+      // only the lights themselves show as highlights; the dark studio leaves the stone dark
+      vec3 mirror = max(env(reflect(rd, ns)) - .45, 0.) * fres * 1.5 * (.3 + .7 * sh);
+      col = vec3(.2, .2, .225) * grain * (pow(diff, 1.6) * .8 + fill * .6 + rim2 * .15 * vec3(.8, .8, 1.1)) + mirror * vec3(.86, .84, 1.) + crest * vec3(.17, .165, .23);
+    }
+  }
+  outColor = vec4(pow(col, vec3(1. / 2.2)), 1.);
+}`;
+
+const glc = document.getElementById('gl');
+const gl = glc.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false });
+const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { window.err = gl.getShaderInfoLog(s); console.error(window.err); } return s; };
+const prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
+gl.linkProgram(prog); gl.useProgram(prog);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+gl.uniform4fv(gl.getUniformLocation(prog, 'uPl'), new Float32Array(planes));
+gl.uniform2fv(gl.getUniformLocation(prog, 'uSky'), new Float32Array(SKY.flat()));
+gl.uniform4fv(gl.getUniformLocation(prog, 'uHillA'), new Float32Array(HILLS.flatMap((h) => [h[0], (H - h[1] + h[2] * Math.sin(A)) / Math.cos(A), h[2], h[3]])));
+gl.uniform4fv(gl.getUniformLocation(prog, 'uHillB'), new Float32Array(HILLS.flatMap((h) => [h[4], h[5], h[6], 0])));
+gl.uniform1i(gl.getUniformLocation(prog, 'uMode'), MODE);
+const out = document.getElementById('out').getContext('2d');
+let i = 0;
+function step() {
+  const jx = MODE === 1 ? 0 : ((i * 0.618034) % 1) - 0.5, jy = MODE === 1 ? 0 : ((i * 0.754878) % 1) - 0.5;
+  gl.uniform2f(gl.getUniformLocation(prog, 'uJit'), jx, jy);
+  gl.enable(gl.SCISSOR_TEST);
+  for (let s = 0; s < 8; s++) { gl.scissor(0, Math.floor(s * H / 8), W, Math.ceil(H / 8) + 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.finish(); }
+  out.globalAlpha = 1 / (i + 1);
+  out.drawImage(glc, 0, 0);
+  i++;
+  document.title = 'sample ' + i;
+  if (i < SAMPLES) setTimeout(step, 0); else window.done = true;
+}
+step();
+</script>
