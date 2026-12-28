@@ -2,6 +2,7 @@
 
 Newest at the top. One line each: date, what changed, why.
 
+- 2026-12-29: The skill is also on GitHub, in its own branch. The guide says how to upload changes.
 - 2026-12-29: New rule in `rules/my-rules.md`: each finished daily practice design gets its own page and a row in the table on `/design-challange`.
 - 2026-12-29: Full review of the structure. One place for the order of work (SKILL.md), a start routine, job notes in `clone-notes/`, the upkeep steps moved to `references/improving-this-skill.md`, missing reasons added to mistakes, new rule P10.
 - 2026-12-29: Added the `diff` command: lists differences between reference and build element by element, including the drawn size of icons.
