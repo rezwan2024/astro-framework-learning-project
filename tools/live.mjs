@@ -67,6 +67,7 @@ async function screen(url, selector, piece) {
   const cdp = await page.context().newCDPSession(page), shots = [];
   cdp.on('Page.screencastFrame', (f) => { shots.push([f.metadata.timestamp, f.data]); cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); });
   await cdp.send('Page.startScreencast', { format: 'png', everyNthFrame: 1 }); await page.goto(url, { waitUntil: 'load', timeout: 45000 }); await into(page, selector); await page.waitForTimeout(time); await cdp.send('Page.stopScreencast');
+  const long = await page.evaluate((q) => { const root = document.querySelector(q), v = root?.matches('video') ? root : root?.querySelector('video'); return v?.duration || null; }, selector);
   const b = await page.locator(selector).first().boundingBox(), began = (await page.evaluate(() => window.__began)) ?? shots[0][0]; await shut(page);
   // Time 0 = the moment the film starts. The last picture before it is kept, so a jump from the opening picture to the film shows too.
   const first = Math.max(0, shots.findLastIndex((f) => f[0] < began)); shots.splice(0, first);
@@ -75,7 +76,7 @@ async function screen(url, selector, piece) {
     const i = new Image(); i.src = 'data:image/png;base64,' + data; await i.decode(); const k = i.naturalWidth / wide, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(i, x * k, y * k, w * k, h * k, 0, 0, W, H);
     const d = g.getImageData(0, 0, W, H).data; let q = ''; for (let p = 0; p < W * H; p++) q += String.fromCharCode(Math.round(0.299 * d[p * 4] + 0.587 * d[p * 4 + 1] + 0.114 * d[p * 4 + 2])); return btoa(q);
   }, [data, b.x + x, b.y + y, w, h, W, H, size.viewport.width]), 'base64')));
-  await desk.context().close(); return { times: shots.map((s) => s[0] - began), frames, w: W, h: H };
+  await desk.context().close(); return { times: shots.map((s) => s[0] - began), stop: long, frames, w: W, h: H };
 }
 
 /* Outer edges of the drawn thing, finer than one pixel, along the middle of the piece. */
@@ -102,6 +103,10 @@ async function report(name, A, B) {
     for (const [S, e] of [['A', p], ['B', q]]) for (const k in e) if (e[k] !== null) { const r = (spread[S][k] ??= [e[k], e[k]]); r[0] = Math.min(r[0], e[k]); r[1] = Math.max(r[1], e[k]); }
     lines.push(`${t.toFixed(3).padStart(7)} | ${show(p.bottom)}${show(p.left)}${show(p.right)}${show(change(a, before[0]))} | ${show(q.bottom)}${show(q.left)}${show(q.right)}${show(change(b, before[1]))}`); before = [a, b]; }
   const text = ['bottom', 'left', 'right'].map((k) => { const m = (r) => (r ? r[1] - r[0] : 0), a = m(spread.A[k]), b = m(spread.B[k]); return `  ${k}: moves ${a.toFixed(2)}px on the reference, ${b.toFixed(2)}px on the build${b > a + 0.25 ? '   <-- LOOK HERE' : ''}`; });
+  if (name === 'screen') {   // after the film has ended nothing should move or change any more
+    const rest = (S) => { if (!S.stop) return null; let i = S.times.findLastIndex((t) => t < S.stop - 0.05); if (i < 0) return null; const z = { x: 0, y: 0, light: 0 }; for (let k = i + 1; k < S.frames.length; k++) { const d = moved(S, S.frames[i], S.frames[k]); z.x = Math.max(z.x, Math.abs(d.x)); z.y = Math.max(z.y, Math.abs(d.y)); z.light = Math.max(z.light, change(S.frames[i], S.frames[k])); } return z; }, a = rest(A), b = rest(B), say = (m) => (m ? `${m.x.toFixed(3)}px sideways, ${m.y.toFixed(3)}px up or down, difference ${m.light.toFixed(1)}` : 'no film found');
+    text.push(`  after the film ended: reference ${say(a)}`, `                        build     ${say(b)}${b && (b.x > 0.02 || b.y > 0.02 || b.light > 0.5) ? '   <-- LOOK HERE' : ''}`);
+  }
   if (name === 'screen') {   // the moment when the film takes over from the opening picture
     const upTo = Number(opt.start ?? 0.45), jump = (S) => { let m = { x: 0, y: 0, contrast: 1, light: 0 }; S.frames.forEach((f, i) => { if (S.times[i] > upTo) return; const d = moved(S, S.frames[0], f); m = { x: Math.max(m.x, Math.abs(d.x)), y: Math.max(m.y, Math.abs(d.y)), contrast: Math.abs(d.contrast - 1) > Math.abs(m.contrast - 1) ? d.contrast : m.contrast, light: Math.max(m.light, change(S.frames[0], f)) }; }); return m; }, a = jump(A), b = jump(B);
     const say = (m) => `${m.x.toFixed(3)}px sideways, ${m.y.toFixed(3)}px up or down, contrast x${m.contrast.toFixed(3)}, difference ${m.light.toFixed(1)}`; text.push(`  jump in the first ${upTo}s: reference ${say(a)}`, `                          build     ${say(b)}${b.y > a.y + 0.05 || b.x > a.x + 0.05 || b.light > a.light + 2 ? '   <-- LOOK HERE' : ''}`);
