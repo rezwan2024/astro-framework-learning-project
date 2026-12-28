@@ -24,3 +24,4 @@ Example: `- 2026-12-29: Buttons must always have the same height as the referenc
 ## New rules (add below)
 
 - 2026-12-29: I practice a section, an animation or a full page every day. In `~/Projects/astro-practice`, each finished practice design gets its own page and a new entry at the top of `src/data/practice.ts` (name, url, short summary), so it shows in the table on `/design-challange`. Why: all practice work should be found in one place. This does not replace the rule about pushing: still wait for my word.
+- 2026-12-29: When the design work for the day is fully done, close the isolated Playwright browser by yourself. Do not ask me, and do not wait for me to say it. Why: I should not have to remind you, and a forgotten browser keeps running on my Mac.

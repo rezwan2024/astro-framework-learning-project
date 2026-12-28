@@ -43,6 +43,17 @@ async (page) => {
 
 Keep one run under about a minute. Split longer work into several runs. Write pictures to `clone-notes/checks/` in the project, never into a folder that is published.
 
+## Closing the browser
+
+When the day's design work is fully done, close it yourself, without asking the user:
+
+1. Close every tab you opened, then call `browser_close` on the server named `playwright`.
+2. Close only this browser. Never close `playwright-chrome`, `playwright-ticket-desk` or `playwright-ticket-agent`, because the user or support work may be using them.
+3. If another session is using the same `playwright` browser, close only your own tabs.
+4. If closing fails, say so in the report.
+
+Between sections of the same day it may stay open.
+
 ## When it is used
 
 Three times for each section. The details of each round are in `SKILL.md`, steps 3 and 4.

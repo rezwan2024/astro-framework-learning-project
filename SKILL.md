@@ -88,7 +88,11 @@ A pair you did not open and look at does not count as checked.
 
 Use `templates/report.md` and update the section's status in the clone notes. Say what still differs before the user finds it. Then stop for the user's review, unless they asked for several sections in a row. When they approve, start the next section with step 3.
 
-### 6. Learn from every correction
+### 6. Close the browser when the day's work is done
+
+The day's work is done when the design the user asked for is finished, its last check has passed, and the report is written. Then close the isolated Playwright browser in the same turn, without asking (`references/playwright.md`, "Closing the browser"). If the user sends corrections later, open it again and close it again after the last check.
+
+### 7. Learn from every correction
 
 When the user corrects something, fix it, then in the same turn:
 
