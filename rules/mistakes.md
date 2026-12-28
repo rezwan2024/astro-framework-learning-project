@@ -10,6 +10,12 @@ Newest at the top. Copy the first block to add one. "Rule" is the rule in `quali
 - Rule:
 -->
 
+## Icons were right but the wrong size
+- What happened: in a finished footer, the LinkedIn and Instagram icons were smaller than the reference and the Perplexity icon was larger. It was found only later, with an overlay.
+- Why: the check looked at the shape and color, not the size inside the icon box. Icon sets leave different empty space around an icon.
+- Do this instead: compare the drawn part of each icon by number or overlay.
+- Rule: I3, V1
+
 ## A gradient was rebuilt in one color
 - What happened: the ad picture had a violet background with a peach corner. Ours was only violet.
 - Why: the color was judged from one point.

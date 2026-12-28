@@ -26,7 +26,7 @@ Collected from the user's reviews of the first clone project. Letters are topics
 
 - **I1.** Known services: real icons in original, full colors. One color only if the reference shows it so.
 - **I2.** Take them from open libraries, never from the reference's files. Good sources: "logos" by Gil Barbara (CC0, `@iconify-json/logos`, `-2020` names for the classic Google icons), Simple Icons (CC0), Phosphor (MIT), LobeHub (MIT), selfh.st (check each licence).
-- **I3.** Interface icons: the same set, weight and size as the reference. Check arrow tips, line ends and thickness enlarged.
+- **I3.** Interface icons: the same set, weight and size as the reference. Check arrow tips, line ends and thickness enlarged. Compare the size of the drawn part, not of its box, because icon sets leave different empty space around an icon.
 - **I4.** Own logo and invented company marks: same size, weight, color and letter style as the reference.
 - **I5.** List every source and licence in a `CREDITS.md`.
 
