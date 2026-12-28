@@ -84,8 +84,9 @@ Write the date, project and section, what happened, and the kind (wish, mistake 
 1. Read all new notes and all rule files. Put notes about the same thing together.
 2. Decide for each: a wish goes to `my-rules.md`, a mistake to `mistakes.md` and, if it holds for every project, `quality-rules.md`, a trick to the fitting file in `references/`. A fact about one website goes to that project's notes. If a rule already covers it, make that rule clearer and do not add a second one.
 3. Follow "Changing this skill" below. Ask only when two rules disagree.
-4. Move each note to "Sorted notes" with the place it went to, for example `-> quality-rules I3`. No note disappears without a line there.
-5. Report in a short list: new rules, changed rules, notes left open.
+4. Remove each note from `daily-notes.md` as soon as its rule is saved, without asking. First read the rule file again and check that the whole meaning of the note is there. A note that is unclear, or waits for the user's answer, stays.
+5. In the `CHANGELOG.md` line, say which rules came from notes.
+6. Report in a short list: each removed note and the rule it became, and the notes that stay and why.
 
 ## Changing this skill
 
