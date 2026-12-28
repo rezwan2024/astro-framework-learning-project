@@ -10,6 +10,12 @@ Newest at the top. Copy the first block to add one. "Rule" is the rule in `quali
 - Rule:
 -->
 
+## The light on 3D objects was judged too quickly
+- What happened: the devices had the right shape and position, but their edges were flat grey where the reference glows almost white. The user saw it at once.
+- Why: the check looked at shape and place. Brightness was measured at a few points only, and partly on saved pictures.
+- Do this instead: on both live pages, enlarge each object and measure brightness across it: the outer edge, the middle, the shaded side and every rim. Differences above about 8 of 255 are visible on smooth surfaces.
+- Rule: V1, V4, P3, `my-rules.md` (live pages, same light)
+
 ## The user could not see the page for a long time
 - What happened: the 3D devices and the film were made first, and the page was created only near the end. The user had to ask for the local link.
 - Why: the page was seen as the last step, after the pictures.

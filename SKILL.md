@@ -96,6 +96,8 @@ A pair you did not open and look at does not count as checked.
 
 Use `templates/report.md` and update the section's status in the clone notes. Say what still differs before the user finds it. Then stop for the user's review, unless they asked for several sections in a row. When they approve, start the next section with step 3.
 
+**The user's own check is a step of every section.** They look at the local page and send corrections one at a time. For each one: open both live pages in the isolated Playwright browser, find the cause enlarged and by number, fix it, reload, compare again, and show the live pair. The section stays "waiting for review" in the clone notes until the user approves it.
+
 ### 6. Close the browser when the day's work is done
 
 The day's work is done when the design the user asked for is finished, its last check has passed, and the report is written. Then close the isolated Playwright browser in the same turn, without asking (`references/playwright.md`, "Closing the browser"). If the user sends corrections later, open it again and close it again after the last check.

@@ -2,6 +2,7 @@
 
 Newest at the top. One line each: date, what changed, why.
 
+- 2026-12-29: New rules from the user: always check from both live pages in the isolated browser, the user's own check after each section with one correction at a time, and the same light on 3D objects.
 - 2026-12-29: Lessons from the first run on a new site: a guide for films of 3D objects, careful photo searches, two measuring traps, one new mistake, and where a slim menu bar belongs.
 - 2026-12-29: Two new rules from the user: the local link is sent before the design work starts, and the local page is compared with the reference in the isolated Playwright browser all through the work. Added to `rules/my-rules.md`, `SKILL.md` step 3 and `templates/report.md`.
 - 2026-12-29: Made the publishing rule clearer: the user says it in any normal words, there is no fixed command.
