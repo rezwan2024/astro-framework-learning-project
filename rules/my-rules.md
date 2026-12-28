@@ -23,3 +23,4 @@ Example: `- 2026-12-29: Buttons must always have the same height as the referenc
 
 ## New rules (add below)
 
+- 2026-12-29: I practice a section, an animation or a full page every day. In `~/Projects/astro-practice`, each finished practice design gets its own page and a new entry at the top of `src/data/practice.ts` (name, url, short summary), so it shows in the table on `/design-challange`. Why: all practice work should be found in one place. This does not replace the rule about pushing: still wait for my word.
