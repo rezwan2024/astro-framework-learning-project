@@ -1,6 +1,6 @@
 # The measuring tool
 
-One script, `clone.mjs`, with seven commands. The first five look at one site, the last two compare the reference with the build.
+Two scripts. `clone.mjs` has seven commands. `live.mjs` watches animations and pictures on both sites at once, see below. The first five look at one site, the last two compare the reference with the build.
 
 First time on a computer: `cd ~/Projects/clone-design-skill/tools && npm install`. It uses the installed Google Chrome in a clean window.
 
