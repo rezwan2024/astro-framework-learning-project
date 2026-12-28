@@ -14,6 +14,7 @@ const HELP = `node clone.mjs <command> ...
   motion  <url> <selector> [--every 150] [--for 20000]   how much changes between frames
   shot    <url> <selector> [--scale 4] [--hover <selector>]
   compare <refUrl> <refSelector> <myUrl> <mySelector> [--scale 2] [--hover <refSel> --myhover <mySel>]
+  diff    <refUrl> <refSelector> <myUrl> <mySelector> [--tolerance 1] [--ignore weight,spacing]   lists what differs, element by element
 Options for all: --phone   --out <folder>   --click <selector> (for example a cookie button)   --hide <selector>   --wait <ms>`;
 
 const args = process.argv.slice(2), opt = {}, pos = [];
@@ -23,7 +24,7 @@ for (let i = 0; i < args.length; i++) {
   opt[name] = args[i + 1] !== undefined && !args[i + 1].startsWith('--') ? args[++i] : true;
 }
 const [cmd, ...rest] = pos;
-const need = { measure: 2, rules: 2, colors: 2, motion: 2, shot: 2, compare: 4 }[cmd];
+const need = { measure: 2, rules: 2, colors: 2, motion: 2, shot: 2, compare: 4, diff: 4 }[cmd];
 if (!need || rest.length < need) { console.log(HELP); process.exit(cmd ? 1 : 0); }
 const number = (name, fallback) => {
   const n = Number(opt[name] ?? fallback);
@@ -105,6 +106,90 @@ const readRules = (root) => {
   return { found, used, blocked };
 };
 
+/*
+  For "diff": every text block, picture and visible box of a section, in numbers.
+  A text block is the nearest ancestor that is not inline, so a heading split into letter spans counts as one text.
+*/
+const readItems = (root) => {
+  const base = root.getBoundingClientRect(), r = (n) => Math.round(n * 100) / 100, items = [];
+  const seen = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  const box = (b) => ({ x: r(b.left - base.left), y: r(b.top - base.top), w: r(b.width), h: r(b.height) });
+  const union = (rects) => {
+    rects = rects.filter((q) => q.width && q.height);
+    if (!rects.length) return null;
+    const left = Math.min(...rects.map((q) => q.left)), top = Math.min(...rects.map((q) => q.top));
+    return { left, top, width: Math.max(...rects.map((q) => q.right)) - left, height: Math.max(...rects.map((q) => q.bottom)) - top };
+  };
+  const ctx = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
+  const hex = (value) => {
+    if (value.startsWith('url(')) return 'gradient';
+    ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = '#000'; ctx.fillStyle = value; ctx.fillRect(0, 0, 1, 1);
+    const d = [...ctx.getImageData(0, 0, 1, 1).data];
+    return '#' + (d[3] === 255 ? d.slice(0, 3) : d).map((v) => v.toString(16).padStart(2, '0')).join('');
+  };
+  const cut = (t) => t.replace(/\s+/g, ' ').trim().slice(0, 60);
+
+  for (const e of root.querySelectorAll('*')) {
+    const tag = e.tagName.toLowerCase();
+    if (e.ownerSVGElement) continue;
+    const b = e.getBoundingClientRect();
+    if (!b.width || !b.height || !seen(e)) continue;
+    const c = getComputedStyle(e);
+    if (['svg', 'img', 'canvas', 'video'].includes(tag)) {
+      const item = { kind: 'picture', tag, name: cut(e.getAttribute('aria-label') || e.getAttribute('alt') || ''), ...box(b) };
+      if (tag === 'svg') {
+        const shapes = [...e.querySelectorAll('path,circle,rect,line,polygon,polyline,ellipse,use,text')].filter((s) => {
+          const k = getComputedStyle(s);
+          return !s.closest('defs,clipPath,mask,symbol,pattern') && (k.fill !== 'none' || k.stroke !== 'none') && k.visibility !== 'hidden' && k.display !== 'none';
+        });
+        const drawn = union(shapes.map((s) => s.getBoundingClientRect()));
+        if (drawn) { item.drawnW = r(drawn.width); item.drawnH = r(drawn.height); }
+        item.colors = [...new Set(shapes.flatMap((s) => { const k = getComputedStyle(s); return [k.fill, k.stroke]; }).filter((v) => v !== 'none').map(hex))].filter((v) => v.length < 9 || !v.endsWith('00')).sort().slice(0, 8).join(' ');
+      }
+      items.push(item);
+      continue;
+    }
+    const bg = hex(c.backgroundColor), edge = parseFloat(c.borderTopWidth) > 0 && c.borderTopStyle !== 'none';
+    if (c.backgroundImage !== 'none' || !(bg.length === 9 && bg.endsWith('00')) || edge) {
+      items.push({ kind: 'box', name: cut(e.innerText || ''), ...box(b), bg: c.backgroundImage !== 'none' ? 'picture or gradient' : bg, radius: c.borderTopLeftRadius, border: edge ? `${c.borderTopWidth} ${hex(c.borderTopColor)}` : 'none' });
+    }
+  }
+
+  const blocks = new Map(), walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (!n.data.trim() || n.parentElement.closest('svg,script,style,noscript') || !seen(n.parentElement)) continue;
+    let block = n.parentElement;
+    while (block !== root && /^(inline|contents)/.test(getComputedStyle(block).display)) block = block.parentElement;
+    if (!blocks.has(block)) blocks.set(block, []);
+    blocks.get(block).push(n);
+  }
+  for (const nodes of blocks.values()) {
+    const range = document.createRange(), rects = [];
+    for (const n of nodes) { range.selectNodeContents(n); rects.push(...range.getClientRects()); }
+    const drawn = union(rects);
+    if (!drawn) continue;
+    // Style of the longest piece, so one small coloured word does not speak for the whole text.
+    const c = getComputedStyle(nodes.reduce((m, n) => (n.data.trim().length > m.data.trim().length ? n : m)).parentElement);
+    const tops = [...new Set(rects.filter((q) => q.width).map((q) => Math.round(q.top + q.height / 2)))].sort((p, q) => p - q);
+    items.push({ kind: 'text', name: cut(nodes.map((n) => n.data).join('')), ...box(drawn), lines: tops.filter((t, i) => !i || t - tops[i - 1] > parseFloat(c.fontSize) / 2).length,
+      size: r(parseFloat(c.fontSize)), weight: +c.fontWeight, lineHeight: c.lineHeight === 'normal' ? 'normal' : r(parseFloat(c.lineHeight)), spacing: c.letterSpacing === 'normal' ? 0 : r(parseFloat(c.letterSpacing)), color: hex(c.color), case: c.textTransform });
+  }
+  return items;
+};
+
+/* Pairs each item of A with the nearest free item of B that passes "same" and lies within "limit". */
+function pairUp(A, B, same, limit) {
+  const found = [], usedA = new Set(), usedB = new Set(), pairs = [];
+  A.forEach((p, i) => B.forEach((q, j) => {
+    if (!same(p, q)) return;
+    const d = Math.min(Math.hypot(p.x - q.x, p.y - q.y), Math.hypot(p.x + p.w / 2 - q.x - q.w / 2, p.y + p.h / 2 - q.y - q.h / 2));
+    if (d <= limit(p, q)) found.push([d, i, j]);
+  }));
+  found.sort((p, q) => p[0] - q[0]);
+  for (const [, i, j] of found) if (!usedA.has(i) && !usedB.has(j)) { usedA.add(i); usedB.add(j); pairs.push([A[i], B[j]]); }
+  return { pairs, restA: A.filter((_, i) => !usedA.has(i)), restB: B.filter((_, j) => !usedB.has(j)) };
+}
+
 try {
   if (cmd === 'measure') {
     const { section } = await open(...rest);
@@ -185,6 +270,64 @@ try {
     }, [src(imgA), src(imgB)]);
     for (const [name, url] of Object.entries(made)) save(`${name}.png`, Buffer.from(url.split(',')[1], 'base64'));
     console.log('pair.png: reference first (top or left), build second. overlay.png: reference red, build green, equal parts yellow.\nOpen the pictures and look at them. A pair nobody looked at is not checked.');
+  } else if (cmd === 'diff') {
+    const tol = number('tolerance', 1), ignore = new Set(typeof opt.ignore === 'string' ? opt.ignore.split(',') : []);
+    const [a, b] = await Promise.all([open(rest[0], rest[1]), open(rest[2], rest[3])]);
+    const [A, B] = await Promise.all([a, b].map((s) => s.section.evaluate(readItems)));
+    const LIMIT = { x: tol, y: tol, w: tol, h: tol, drawnW: tol, drawnH: tol, size: 0.25, lineHeight: 0.5, spacing: 0.1, weight: 0, lines: 0 };
+    const WORD = { x: 'left', y: 'top', w: 'width', h: 'height', drawnW: 'drawn width', drawnH: 'drawn height', size: 'font size', weight: 'font weight', lineHeight: 'line height', spacing: 'letter spacing', lines: 'lines', color: 'color', case: 'letter case', colors: 'colors', bg: 'background', radius: 'corners', border: 'border' };
+    const round = (n) => Math.round(n * 100) / 100;
+    const channels = (h) => (h.length === 7 ? h + 'ff' : h).slice(1).match(/../g).map((v) => parseInt(v, 16));
+    const closeColor = (p, q) => /^#/.test(p) && /^#/.test(q) ? channels(p).every((v, i) => Math.abs(v - channels(q)[i]) <= 8) : p === q;
+    const closeText = (p, q) => { const x = String(p).split(' '), y = String(q).split(' '); return x.length === y.length && x.every((v, i) => closeColor(v, y[i]) || parseFloat(v) === parseFloat(y[i]) && /px$/.test(v) && /px$/.test(y[i])); };
+    const kinds = (list, kind) => list.filter((i) => i.kind === kind);
+    const key = (t) => t.name.toLowerCase();
+    const label = (item, all) => {
+      if (item.kind === 'text') return `text "${item.name}"`;
+      let name = item.name;
+      if (!name) {
+        const texts = kinds(all, 'text').map((t) => [Math.hypot(t.x + t.w / 2 - item.x - item.w / 2, t.y + t.h / 2 - item.y - item.h / 2), t.name]).sort((p, q) => p[0] - q[0])[0];
+        name = texts ? `near "${texts[1]}"` : '';
+      } else name = `"${name}"`;
+      return `${item.kind === 'picture' ? item.tag : 'box'} ${name}`.trim();
+    };
+
+    const groups = [
+      [pairUp(kinds(A, 'text'), kinds(B, 'text'), (p, q) => key(p) === key(q), () => Infinity), ['x', 'y', 'w', 'h', 'lines', 'size', 'weight', 'lineHeight', 'spacing', 'color', 'case']],
+    ];
+    // Texts with other words (own sentences) are paired by place. Their width may differ, so it is not compared.
+    groups.push([pairUp(groups[0][0].restA, groups[0][0].restB, () => true, () => 40), ['x', 'y', 'h', 'lines', 'size', 'weight', 'lineHeight', 'spacing', 'color', 'case']]);
+    groups.push([pairUp(kinds(A, 'picture'), kinds(B, 'picture'), () => true, (p, q) => Math.max(16, Math.max(p.w, p.h, q.w, q.h) / 2)), ['x', 'y', 'w', 'h', 'drawnW', 'drawnH', 'colors']]);
+    groups.push([pairUp(kinds(A, 'box'), kinds(B, 'box'), () => true, (p, q) => Math.max(16, Math.max(p.w, p.h, q.w, q.h) / 4)), ['x', 'y', 'w', 'h', 'bg', 'radius', 'border']]);
+
+    const lines = []; let compared = 0;
+    for (const [{ pairs }, keys] of groups) for (const [p, q] of pairs) {
+      compared++;
+      const out = []; let score = 0;
+      for (const k of keys) {
+        if (ignore.has(k) || p[k] === undefined || q[k] === undefined) continue;
+        if (typeof p[k] === 'number' && typeof q[k] === 'number') {
+          const d = q[k] - p[k];
+          if (Math.abs(d) > LIMIT[k]) { out.push(`${WORD[k]} ${p[k]} -> ${q[k]} (${d > 0 ? '+' : ''}${round(d)})`); score = Math.max(score, k === 'lines' ? 50 : Math.abs(d)); }
+        } else if (!closeText(p[k], q[k])) { out.push(`${WORD[k]} ${p[k] || 'none'} -> ${q[k] || 'none'}`); score = Math.max(score, 5); }
+      }
+      if (out.length) lines.push([score, `${label(p, A)}${p.kind === 'text' && key(p) !== key(q) ? ` (build: "${q.name}")` : ''}  at ${Math.round(p.x)},${Math.round(p.y)}\n    ${out.join('\n    ')}`]);
+    }
+    lines.sort((p, q) => q[0] - p[0]);
+    const restA = [...groups[1][0].restA, ...groups[2][0].restA, ...groups[3][0].restA], restB = [...groups[1][0].restB, ...groups[2][0].restB, ...groups[3][0].restB];
+    const list = (items, all) => items.map((i) => `  ${label(i, all)}  at ${Math.round(i.x)},${Math.round(i.y)}, ${i.w} x ${i.h}`);
+    const text = [
+      `Values are: reference -> build. Places are measured from the top left corner of the section.`,
+      `${compared} pairs compared, ${lines.length} differ. Without a partner: ${restA.length} on the reference, ${restB.length} on the build.`,
+      '', ...lines.map((l) => l[1]),
+      '', `Only on the reference (missing, moved far, or paired wrongly):`, ...list(restA, A),
+      '', `Only on the build:`, ...list(restB, B),
+    ].join('\n');
+    save(`diff${opt.phone ? '-phone' : ''}.txt`, text);
+    console.log(text.split('\n').slice(0, 2).join('\n'));
+    console.log(lines.slice(0, 12).map((l) => l[1]).join('\n'));
+    if (lines.length > 12) console.log(`... and ${lines.length - 12} more in the file`);
+    console.log('Read the whole file. The command pairs elements by text and place, so check a surprising line by eye before changing code.');
   }
 } catch (error) {
   console.error('Failed:', error.message.split('\n')[0]);
