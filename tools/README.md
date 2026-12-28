@@ -57,6 +57,8 @@ It writes two reports. `film` reads a `<video>` frame by frame. `screen` records
 - `film.txt` and `screen.txt`: for every moment, where the bottom, left and right edge of the piece are (parts of a pixel) and how much the piece changed since the moment before.
 - "LOOK HERE" appears when an edge moves more on the build than on the reference.
 - `film-map.png` and `screen-map.png`, five fields: reference, build, what changes on the reference, what changes on the build, and in **red what changes only on the build**. Red on a part that should be calm is a mistake, also when its edges stand still: then it is light or color that jumps. Moving parts with other content (an own photo) are red by nature.
+- "jump in the first 0.45s" says how far the piece moves, and how its brightness changes, when the film takes over from the opening picture. It must be as small as on the reference.
+- **Run it at the user's own window size first**, and with `--scale 1` as well as `--scale 2`. A jump can be invisible at 1440 on a sharp screen and a full pixel at 1920 on a normal one. The size of a screenshot from the user tells the size of their window.
 - `--part x,y,w,h` is counted from the top left corner of the selector. Give both selectors the same thing, usually the video itself, because the section around it can be larger. Look at the first two fields of the map: they must show the same piece.
 - `--until 1.4` stops judging before another object covers the piece. `--phone`, `--width`, `--height` for other sizes.
 - `--still` compares a picture without motion: brightness and color in a net of fields, and a map (red = lighter, blue = darker on the build).

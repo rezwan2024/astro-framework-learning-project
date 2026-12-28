@@ -39,6 +39,11 @@ This worked well for a product film of 3 to 4 seconds:
 6. Texts on a tilted screen: compare their places too, not only the outline of the device.
 7. Check the parts that must stand still. Measure their edges (left, right, top, bottom) in 20 or more film moments on both live pages: where the reference stays the same to the pixel, ours must too. A camera that comes closer for one part must not carry the still parts along, so give those their own fixed camera.
 8. Check the light of the still parts over time too. A shade that jumps looks like a size that grows. `tools/live.mjs` shows it in red. After moving a part of a 3D object, measure its light again, because light fitted at the old place lands on the wrong part.
+9. The change from opening picture to film must not be visible:
+   - Cut the opening picture out of the finished film (its first frame), at the film's own size. Do not render a sharper one.
+   - Give picture and film the same whole-pixel box in CSS: `round(..., 1px)` for size and place, `object-fit: fill` on both, no `scale` or `translate`.
+   - Label the film's colors: `setparams=colorspace=bt709:color_primaries=bt709:color_trc=iec61966-2-1`, and check with ffprobe that `color_transfer` is not "unknown". Without it the browser shows the film lighter than the picture.
+   - Normal (1x) screens get their own film and pictures, close to the shown size.
 
 ## Looking for free photos
 

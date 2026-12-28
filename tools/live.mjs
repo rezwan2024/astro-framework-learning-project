@@ -16,6 +16,7 @@ const HELP = `node live.mjs <refUrl> <refSelector> <myUrl> <mySelector> [options
   --for 6000         how long to record, in ms after the page has loaded
   --until 1.4        judge only the first seconds, for example until another object covers the piece
   --width 1440 --height 900 --scale 2     the window. --phone = 375 x 812 at scale 3
+  --start 0.45       how long the opening picture and the film take to change over, for the jump measurement
   --mypart x,y,w,h   when the piece sits elsewhere on the build
   --still            for a picture that does not move: compares its brightness and color, point by point, once the page has settled
   --out <folder>`;
@@ -83,6 +84,13 @@ function edges({ w, h }, f) {
   const find = (at, from, step, count) => { const back = at(from); let a = back; for (let i = 1; i < count; i++) { const b = at(from + step * i); if (Math.abs(b - back) > 26) { const t = (26 - Math.abs(a - back)) / (Math.abs(b - back) - Math.abs(a - back)); return (from + step * (i - 1 + t)) / GRID; } a = b; } return null; };
   return { bottom: find(row, h - 1, -1, h), left: find(col, 0, 1, w), right: find(col, w - 1, -1, w) };
 }
+/* How far a whole frame moved against the first one, in parts of a pixel, and how its contrast changed. Finds a jump that edges alone do not show. */
+function moved({ w, h }, a, b) {
+  const M = Array.from({ length: 4 }, () => new Float64Array(5));
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x, r = [(a[i + 1] - a[i - 1]) / 2, (a[i + w] - a[i - w]) / 2, 1, a[i], b[i] - a[i]]; for (let p = 0; p < 4; p++) for (let q = 0; q < 5; q++) M[p][q] += r[p] * r[q]; }
+  for (let p = 0; p < 4; p++) { let k = p; for (let q = p + 1; q < 4; q++) if (Math.abs(M[q][p]) > Math.abs(M[k][p])) k = q; [M[p], M[k]] = [M[k], M[p]]; if (Math.abs(M[p][p]) < 1e-6) return { x: 0, y: 0, contrast: 1 }; for (let q = 0; q < 4; q++) if (q !== p) { const f = M[q][p] / M[p][p]; for (let c = p; c < 5; c++) M[q][c] -= f * M[p][c]; } }
+  return { x: -M[0][4] / M[0][0] / GRID, y: -M[1][4] / M[1][1] / GRID, contrast: 1 + M[3][4] / M[3][3] };
+}
 const change = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return s / a.length; };
 const show = (v) => (v === null || v === undefined ? '-' : v.toFixed(2)).padStart(8);
 
@@ -94,6 +102,10 @@ async function report(name, A, B) {
     for (const [S, e] of [['A', p], ['B', q]]) for (const k in e) if (e[k] !== null) { const r = (spread[S][k] ??= [e[k], e[k]]); r[0] = Math.min(r[0], e[k]); r[1] = Math.max(r[1], e[k]); }
     lines.push(`${t.toFixed(3).padStart(7)} | ${show(p.bottom)}${show(p.left)}${show(p.right)}${show(change(a, before[0]))} | ${show(q.bottom)}${show(q.left)}${show(q.right)}${show(change(b, before[1]))}`); before = [a, b]; }
   const text = ['bottom', 'left', 'right'].map((k) => { const m = (r) => (r ? r[1] - r[0] : 0), a = m(spread.A[k]), b = m(spread.B[k]); return `  ${k}: moves ${a.toFixed(2)}px on the reference, ${b.toFixed(2)}px on the build${b > a + 0.25 ? '   <-- LOOK HERE' : ''}`; });
+  if (name === 'screen') {   // the moment when the film takes over from the opening picture
+    const upTo = Number(opt.start ?? 0.45), jump = (S) => { let m = { x: 0, y: 0, contrast: 1, light: 0 }; S.frames.forEach((f, i) => { if (S.times[i] > upTo) return; const d = moved(S, S.frames[0], f); m = { x: Math.max(m.x, Math.abs(d.x)), y: Math.max(m.y, Math.abs(d.y)), contrast: Math.abs(d.contrast - 1) > Math.abs(m.contrast - 1) ? d.contrast : m.contrast, light: Math.max(m.light, change(S.frames[0], f)) }; }); return m; }, a = jump(A), b = jump(B);
+    const say = (m) => `${m.x.toFixed(3)}px sideways, ${m.y.toFixed(3)}px up or down, contrast x${m.contrast.toFixed(3)}, difference ${m.light.toFixed(1)}`; text.push(`  jump in the first ${upTo}s: reference ${say(a)}`, `                          build     ${say(b)}${b.y > a.y + 0.05 || b.x > a.x + 0.05 || b.light > a.light + 2 ? '   <-- LOOK HERE' : ''}`);
+  }
   writeFileSync(join(out, `${name}.txt`), lines.join('\n') + '\n'); console.log(`\n${lines[0]}\n${text.join('\n')}\n  every frame: ${join(out, name + '.txt')}`);
   // Map of change: how much each point changes over the whole time. Dark = changes. Left reference, right build, then only what changes more on the build (red).
   const map = (S) => { const lo = new Uint8Array(S.w * S.h).fill(255), hi = new Uint8Array(S.w * S.h); S.frames.forEach((f, i) => { if (S.times[i] <= until) for (let p = 0; p < f.length; p++) { if (f[p] < lo[p]) lo[p] = f[p]; if (f[p] > hi[p]) hi[p] = f[p]; } }); return Array.from(hi, (v, i) => Math.max(0, v - lo[i])); };
