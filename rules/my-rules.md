@@ -1,0 +1,23 @@
+# My rules
+
+This is your file. Write here in your own words, in any order. Claude reads it before every section, and these rules win over the other rule files.
+
+**How to add a rule:** copy the example line, change the words, save. You can also tell Claude "add this to clone design: ...".
+
+Example: `- 2026-12-29: Buttons must always have the same height as the reference. Why: small buttons look cheap.`
+
+## Rules for every project
+
+- 2026-12-27: Read all rules at the start of every section. Why: the same kinds of mistakes came back.
+- 2026-12-27: Compare every small part, enlarged, before telling me it is done. I should not have to find it.
+- 2026-12-27: Match the reference's colors closely, with every tone of a gradient. Colors have no copyright.
+- 2026-12-27: Icons of known services (Gmail, Drive, Sheets, Calendar, Google Ads, Analytics, Meta, Slack and others) must be the real icons in their original colors, also inside pictures.
+- 2026-12-27: Short labels such as buttons, menu items and status texts use the same words as the reference.
+- 2026-12-27: No placeholder pictures, no flat color boxes. Pictures must look 90 to 95% like the reference.
+- 2026-12-27: Animation must match too: the same start, the same speed, and the part that repeats afterwards.
+- 2026-12-27: Match gaps, button sizes and text widths by measuring.
+- 2026-12-27: Build one section, then stop for my review, unless I say to do several in a row.
+- 2026-12-27: Do not push or publish until I say so. Show me on the local server first.
+
+## New rules (add below)
+

@@ -1,0 +1,93 @@
+# Mistakes and lessons
+
+Newest at the top. Copy the first block to add one. "Rule" is the rule in `quality-rules.md` that prevents it.
+
+<!--
+## Short name of the mistake
+- What happened:
+- Why:
+- Do this instead:
+- Rule:
+-->
+
+## A gradient was rebuilt in one color
+- What happened: the ad picture had a violet background with a peach corner. Ours was only violet.
+- Why: the color was judged from one point.
+- Do this instead: sample about 25 points and rebuild every tone.
+- Rule: M5
+
+## Service icons in the wrong color
+- What happened: Gmail, Drive and Sheets were shown in one color, and the Meta and Analytics icons had the wrong shape. The user had to say it more than once.
+- Why: the overall picture was compared, not each small icon.
+- Do this instead: use the full-color set and check each icon enlarged.
+- Rule: I1, V1, V4
+
+## Placeholder pictures and flat strips
+- What happened: drawn people and plain color strips stood where the reference had photos.
+- Why: pictures were left for later.
+- Do this instead: find or make real pictures while building the section.
+- Rule: P2, P3
+
+## The hero picture needed about 14 rounds
+- What happened: photo collages, then a low-poly 3D scene, were rejected. Crystals looked like boxes standing on the rock.
+- Why: work started before finding out that the reference was one realistic 3D render with a pixel effect on top.
+- Do this instead: look at the canvas, image files and script first. Settle one still picture with the user in small drafts. Animate only after that.
+- Rule: P1, P4, P5
+
+## The repeating animation was missed
+- What happened: the intro was built, but not the soft pulse every 7 seconds and the slightly moving dots.
+- Why: the recording was too short, and the picture looked still.
+- Do this instead: record 20 seconds or more and measure changed pixels.
+- Rule: A1, A3
+
+## A correct part was broken while fixing another
+- What happened: the middle crystal had the right height and was changed by accident.
+- Why: no overlay check after the fix.
+- Do this instead: change only what was asked, then overlay again.
+- Rule: P9, P4
+
+## Timings were guessed
+- What happened: menu changes and the status dot did not feel the same.
+- Why: times and easing were judged by eye.
+- Do this instead: read the page's own CSS rules and sample frame by frame.
+- Rule: M1, M4
+
+## Different words on short labels
+- What happened: buttons and status texts used replacement words the user found weaker.
+- Do this instead: same words for short labels.
+- Rule: T1
+
+## Gaps between neighbours did not match
+- What happened: single parts were right, but the space between them was not.
+- Do this instead: measure gaps between neighbours on both sites.
+- Rule: B5, M2
+
+## Wrong phone numbers
+- What happened: phone sizes were read from a desktop page that was made narrow.
+- Do this instead: open a new page at phone size.
+- Rule: M3
+
+## Two parts used the same class name
+- What happened: `.story` was used in the menu and in the cards, so styles leaked.
+- Do this instead: search for the name first.
+- Rule: B2
+
+## A shader broke without a message
+- What happened: a text replace changed the wrong line and the gradient disappeared.
+- Do this instead: look at the console after each edit, and print a warning on failure.
+- Rule: B3
+
+## The comparison itself was wrong
+- What happened: the reference was captured before its pictures had loaded.
+- Do this instead: wait for all pictures on both sites.
+- Rule: V3
+
+## Text was one line shorter
+- What happened: an own quote had 6 lines, the reference 7, so the box was lower.
+- Do this instead: match the line count, not only the word count.
+- Rule: T1, V5
+
+## Large 3D renders came out black
+- What happened: rendering in big strips crashed the graphics chip.
+- Do this instead: render in small tiles and look at the saved file before using it.
+- Rule: P1
