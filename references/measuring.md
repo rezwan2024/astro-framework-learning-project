@@ -28,3 +28,8 @@ Style files from another domain cannot be read through `document.styleSheets`. F
 - A scrollbar makes the page 1425 px wide in a 1440 px window. Compare with the same setting on both sites.
 - An element that floats is "not stable" for the browser tool's hover. Move the mouse to its position instead.
 - A dev server reloads the page when a file changes. Do not measure while saving files.
+
+## Two small traps
+
+- Playwright saves screenshots at normal size unless `scale: 'device'` is given. For enlarged pairs, use it together with `deviceScaleFactor: 4`.
+- A replacement font with larger letters: draw it smaller with `size-adjust` in `@font-face` (Inter for SF Pro: 97%). The font size in the styles then stays equal to the reference, and only letter spacing is left to tune.

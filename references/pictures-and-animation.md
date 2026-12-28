@@ -26,6 +26,21 @@ This is where most time is lost. Follow the order.
 
 Draw it in a file under the project's `tools/` folder, fill in real service icons from an open icon set, open it on the local server and save each block as a picture. Remove any helper page from `public/` afterwards, or it goes online.
 
+## A film of a 3D object
+
+This worked well for a product film of 3 to 4 seconds:
+
+1. Save the reference film's frames at fixed times, to measure only. Open a blank page on the same address and move the film's time there.
+2. Read the outline of one clear part in each frame, for example the black glass. Fit position, turn and tilt to it by calculation, and store them as keyframes. A side view may need a longer lens than the rest.
+3. Measure the brightness on a round surface and fit a formula to it. This matches better than setting up lamps by eye.
+4. Render own stills and film from the same scene, so the last frame and the still are equal.
+5. Compare frame by frame: reference and own film at the same times, side by side. Look for blur too, and add none if the reference has none.
+6. Texts on a tilted screen: compare their places too, not only the outline of the device.
+
+## Looking for free photos
+
+Send one request at a time and wait between them. Several at once made two photo libraries refuse further searches. When a site refuses, stop and use what was already found. Never pretend to be another program to get around it.
+
 ## Before showing it
 
 - Overlay in two colors: reference red, own picture green. Yellow means they agree.

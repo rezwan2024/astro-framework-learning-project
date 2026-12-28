@@ -10,6 +10,12 @@ Newest at the top. Copy the first block to add one. "Rule" is the rule in `quali
 - Rule:
 -->
 
+## The user could not see the page for a long time
+- What happened: the 3D devices and the film were made first, and the page was created only near the end. The user had to ask for the local link.
+- Why: the page was seen as the last step, after the pictures.
+- Do this instead: create the page and send its local address before any design work. Put drafts on it, and compare it with the reference after each part.
+- Rule: SKILL.md step 3, `my-rules.md` (local link first)
+
 ## Icons were right but the wrong size
 - What happened: in a finished footer, the LinkedIn and Instagram icons were smaller than the reference and the Perplexity icon was larger. It was found only later, with an overlay.
 - Why: the check looked at the shape and color, not the size inside the icon box. Icon sets leave different empty space around an icon.
