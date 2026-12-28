@@ -86,7 +86,7 @@ Save what the checks produce in `clone-notes/checks/<section>/`.
 1. **Numbers.** Run the tool's `diff` command on desktop and again with `--phone`. It lists every text, icon and box whose place, size, text style or color differs. Deal with every line: fix it, or write in the clone notes why it stays.
 2. **Enlarged pairs.** List every visible element of the section, down to each icon, label, gap and gradient, also inside pictures. With Playwright MCP, capture each one about 4 times enlarged on both sites and look at each pair: shape, color, background, gap, text. The `diff` command cannot judge photos, drawings or motion and can pair up the wrong elements, so a short diff list does not replace this.
 3. **States.** Each hover, tab, slide, open and closed state, keyboard focus, and the phone layout.
-4. **Motion.** Record it on both sites the same way and compare the numbers.
+4. **Motion and pictures.** Always run `tools/live.mjs` on both live pages, at desktop and phone size, once for each part of an animation, and with `--still` for each picture. It compares every frame while the animation really plays. Open its map: red on a part that should be calm is a mistake (`tools/README.md`). Screenshots alone do not count as a motion check.
 5. **Fix, then compare again,** including the parts next to each fix. Repeat until every row passes. A row that cannot pass is named in the report.
 6. **Build.** Run the project's build and type check after the last change.
 

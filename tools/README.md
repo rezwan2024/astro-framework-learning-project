@@ -42,6 +42,25 @@ It reads every text, icon, picture and visible box in the section on both sites,
 - Before changing code for a surprising line, look at that element on both sites. The pairing can be wrong.
 - It cannot judge what a photo, drawing or canvas shows, and it sees one moment only. Pairs and `motion` stay necessary.
 
+## Watching an animation live: `live.mjs`
+
+Single screenshots miss small jumps. This script opens both pages at the same time, lets the animation really play, and reads every frame.
+
+```bash
+L=~/.claude/skills/clone-design/tools/live.mjs
+node $L https://example.com ".hero video" http://localhost:4321 ".film video" --part 540,230,190,160 --out clone-notes/checks/hero/live
+node $L https://example.com ".hero" http://localhost:4321 ".hero" --still --out clone-notes/checks/hero/still
+```
+
+It writes two reports. `film` reads a `<video>` frame by frame. `screen` records what the page shows, with opening pictures and fades, and also works for canvas and CSS animation.
+
+- `film.txt` and `screen.txt`: for every moment, where the bottom, left and right edge of the piece are (parts of a pixel) and how much the piece changed since the moment before.
+- "LOOK HERE" appears when an edge moves more on the build than on the reference.
+- `film-map.png` and `screen-map.png`, five fields: reference, build, what changes on the reference, what changes on the build, and in **red what changes only on the build**. Red on a part that should be calm is a mistake, also when its edges stand still: then it is light or color that jumps. Moving parts with other content (an own photo) are red by nature.
+- `--part x,y,w,h` is counted from the top left corner of the selector. Give both selectors the same thing, usually the video itself, because the section around it can be larger. Look at the first two fields of the map: they must show the same piece.
+- `--until 1.4` stops judging before another object covers the piece. `--phone`, `--width`, `--height` for other sizes.
+- `--still` compares a picture without motion: brightness and color in a net of fields, and a map (red = lighter, blue = darker on the build).
+
 ## Limits
 
 - `measure`, `colors` and `compare` look at the settled state after scrolling. Record intros separately, frame by frame.

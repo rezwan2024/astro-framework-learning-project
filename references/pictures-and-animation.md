@@ -38,6 +38,7 @@ This worked well for a product film of 3 to 4 seconds:
 5. Compare frame by frame: reference and own film at the same times, side by side. Look for blur too, and add none if the reference has none.
 6. Texts on a tilted screen: compare their places too, not only the outline of the device.
 7. Check the parts that must stand still. Measure their edges (left, right, top, bottom) in 20 or more film moments on both live pages: where the reference stays the same to the pixel, ours must too. A camera that comes closer for one part must not carry the still parts along, so give those their own fixed camera.
+8. Check the light of the still parts over time too. A shade that jumps looks like a size that grows. `tools/live.mjs` shows it in red. After moving a part of a 3D object, measure its light again, because light fitted at the old place lands on the wrong part.
 
 ## Looking for free photos
 

@@ -17,6 +17,7 @@ const HELP = `node live.mjs <refUrl> <refSelector> <myUrl> <mySelector> [options
   --until 1.4        judge only the first seconds, for example until another object covers the piece
   --width 1440 --height 900 --scale 2     the window. --phone = 375 x 812 at scale 3
   --mypart x,y,w,h   when the piece sits elsewhere on the build
+  --still            for a picture that does not move: compares its brightness and color, point by point, once the page has settled
   --out <folder>`;
 const args = process.argv.slice(2), opt = {}, pos = [];
 for (let i = 0; i < args.length; i++) { if (!args[i].startsWith('--')) { pos.push(args[i]); continue; } const n = args[i].slice(2); opt[n] = args[i + 1] !== undefined && !args[i + 1].startsWith('--') ? args[++i] : true; }
@@ -104,7 +105,27 @@ async function report(name, A, B) {
   writeFileSync(join(out, `${name}-map.png`), Buffer.from(url.split(',')[1], 'base64')); await page.context().close(); console.log(`  map of change: ${join(out, name + '-map.png')}  (reference, build, change on reference, change on build, only on the build)`);
 }
 
+/* A picture that does not move: real screenshots of both pages after they have settled, compared in a net of small fields. */
+async function still() {
+  const shot = async (url, selector, piece) => {
+    const page = await (await browser.newContext(size)).newPage(); await page.goto(url, { waitUntil: 'load', timeout: 45000 }); await into(page, selector); await page.waitForTimeout(time);
+    const b = await page.locator(selector).first().boundingBox(), [x, y, w, h] = piece ?? [0, 0, b.width, b.height], data = await page.screenshot({ clip: { x: b.x + x, y: b.y + y, width: w, height: h }, scale: 'device' }); await shut(page); return { data: data.toString('base64'), w, h };
+  };
+  const [a, b] = await Promise.all([shot(pos[0], pos[1], part), shot(pos[2], pos[3], mine)]); if (Math.abs(a.w - b.w) > 1 || Math.abs(a.h - b.h) > 1) console.log(`size differs: ${a.w.toFixed(1)} x ${a.h.toFixed(1)} on the reference, ${b.w.toFixed(1)} x ${b.h.toFixed(1)} on the build`);
+  const page = await (await browser.newContext()).newPage(), r = await page.evaluate(async ([p, q, w, h]) => {
+    const c = document.createElement('canvas'), k = Math.min(2, 1200 / w), W = (c.width = Math.round(w * k)), H = Math.round(h * k); c.width = W * 3 + 16; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#f0f'; g.fillRect(0, 0, c.width, H);
+    for (const [i, s] of [[0, p], [1, q]]) { const m = new Image(); m.src = 'data:image/png;base64,' + s; await m.decode(); g.drawImage(m, i * (W + 8), 0, W, H); }
+    const A = g.getImageData(0, 0, W, H).data, B = g.getImageData(W + 8, 0, W, H).data, D = g.createImageData(W, H), l = (d, i) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    for (let i = 0; i < A.length; i += 4) { const d = l(B, i) - l(A, i), v = Math.min(255, Math.abs(d) * 5); D.data.set(d > 0 ? [255, 255 - v, 255 - v, 255] : [255 - v, 255 - v, 255, 255], i); } g.putImageData(D, 2 * (W + 8), 0);
+    const X = 16, Y = Math.max(4, Math.round((16 * H) / W)), rows = []; for (let y = 0; y < Y; y++) for (let x = 0; x < X; x++) { const s = [0, 0, 0, 0, 0, 0]; let n = 0; for (let j = Math.floor((y * H) / Y); j < Math.floor(((y + 1) * H) / Y); j++) for (let i = Math.floor((x * W) / X); i < Math.floor(((x + 1) * W) / X); i++, n++) { const o = (j * W + i) * 4; for (let c = 0; c < 3; c++) { s[c] += A[o + c]; s[c + 3] += B[o + c]; } } rows.push({ x: Math.round(((x + 0.5) * w) / X), y: Math.round(((y + 0.5) * h) / Y), a: s.slice(0, 3).map((v) => Math.round(v / n)), b: s.slice(3).map((v) => Math.round(v / n)) }); }
+    return { rows, url: c.toDataURL('image/png') }; }, [a.data, b.data, a.w, a.h]);
+  await page.context().close(); const l = (c) => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2], list = r.rows.map((f) => ({ ...f, light: l(f.b) - l(f.a), color: Math.max(...f.a.map((v, i) => Math.abs(v - f.b[i]))) })).sort((p, q) => q.color - p.color);
+  const line = (f) => `  at ${f.x},${f.y}: reference rgb ${f.a.join(' ')}, build rgb ${f.b.join(' ')}, ${f.light >= 0 ? 'lighter' : 'darker'} by ${Math.abs(f.light).toFixed(0)}`; writeFileSync(join(out, 'still.txt'), list.map(line).join('\n') + '\n'); writeFileSync(join(out, 'still-map.png'), Buffer.from(r.url.split(',')[1], 'base64'));
+  console.log(`picture: ${list.length} fields, average difference ${(list.reduce((s, f) => s + f.color, 0) / list.length).toFixed(1)} of 255. Largest:\n${list.slice(0, 8).map(line).join('\n')}\n  all fields: ${join(out, 'still.txt')}\n  map: ${join(out, 'still-map.png')}  (reference, build, difference: red = lighter on the build, blue = darker)`);
+}
+
 try {
+  if (opt.still) await still(); else {
   const [rf, mf] = await Promise.all([film(pos[0], pos[1], part), film(pos[2], pos[3], mine)]); await report('film', rf, mf);
-  const rs = await screen(pos[0], pos[1], part), ms = await screen(pos[2], pos[3], mine); await report('screen', rs, ms);
+  const rs = await screen(pos[0], pos[1], part), ms = await screen(pos[2], pos[3], mine); await report('screen', rs, ms); }
 } catch (e) { console.error('stopped:', e.message); process.exitCode = 1; } finally { await browser.close(); }
