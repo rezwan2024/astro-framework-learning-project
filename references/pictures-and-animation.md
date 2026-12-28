@@ -46,6 +46,14 @@ This worked well for a product film of 3 to 4 seconds:
    - Label the film's colors: `setparams=colorspace=bt709:color_primaries=bt709:color_trc=iec61966-2-1`, and check with ffprobe that `color_transfer` is not "unknown". Without it the browser shows the film lighter than the picture.
    - Normal (1x) screens get their own film and pictures, at exactly the size shown on a large screen (1:1), so the browser shrinks neither of them.
 
+## Choosing a photo
+
+1. Write down first what the reference photo does: light (sun, soft, shade), brightness, colors, face and feeling, pose, how large the head is, what is behind.
+2. Open at least 8 candidates, and rate them with `tools/flat.mjs photos`. Drop everything marked too dark or too pale, and everything smaller than twice the shown size.
+3. Look at the rest next to the reference, large and at the real size. Choose for feeling first: a clear, happy face, real light on the skin, bright clothes.
+4. Straighten light and color to the reference's numbers, then look at the skin again. It must still look natural.
+5. Put it on the device and compare on the live page. A photo that is good alone can still look dull beside the others.
+
 ## Looking for free photos
 
 Send one request at a time and wait between them. Several at once made two photo libraries refuse further searches. When a site refuses, stop and use what was already found. Never pretend to be another program to get around it.

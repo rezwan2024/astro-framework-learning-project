@@ -2,6 +2,11 @@
 
 Collected from the user's reviews of the first clone project. Letters are topics, so new rules can be added at the end of a topic without changing the other numbers.
 
+## Corners inside pictures and screens
+
+- Tiles near a round screen edge do not have one corner size. The corner beside the screen's own corner is larger, so the gap stays even around the bend. The other corners are smaller. Measure each corner on its own.
+- Straighten a tilted display before comparing it. Tilted, a wrong corner or a text that is 7% too large looks almost right.
+
 ## S. Start of a section
 
 - **S1.** Read all rule files and the section's checklist lines again. Memory of the rules is not enough.

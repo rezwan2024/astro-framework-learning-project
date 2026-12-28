@@ -1,6 +1,6 @@
 # The measuring tool
 
-Two scripts. `clone.mjs` has seven commands. `live.mjs` watches animations and pictures on both sites at once, see below. The first five look at one site, the last two compare the reference with the build.
+Three scripts. `clone.mjs` has seven commands. `live.mjs` watches animations and pictures on both sites at once, and `flat.mjs` compares corners, colors and photos, see below. The first five look at one site, the last two compare the reference with the build.
 
 First time on a computer: `cd ~/Projects/clone-design-skill/tools && npm install`. It uses the installed Google Chrome in a clean window.
 
@@ -71,3 +71,19 @@ It writes two reports. `film` reads a `<video>` frame by frame. `screen` records
 - Moving parts differ between two pictures by nature. Check them with `motion` on both sites.
 - Use smaller selectors for enlarged pairs. A whole page at scale 4 is too large.
 - Sites that block automated browsers need the Playwright browser tools instead.
+
+## Corners, colors and photos: `flat.mjs`
+
+A display that is turned in 3D hides wrong corners and wrong sizes. This script opens both live pages, straightens the piece into a flat square, and puts both next to each other.
+
+```bash
+F=~/.claude/skills/clone-design/tools/flat.mjs
+node $F https://example.com ".hero video" http://localhost:4321 ".film video" --corners "310,95 520,60 505,330 290,350" --mycorners "..." --out clone-notes/checks/hero/flat-home
+node $F photos https://example.com ".hero video" --corners "..." --files "a.jpg b.jpg c.jpg" --out clone-notes/checks/hero/photos
+```
+
+- `pair.png`: reference and build, straightened. Compare round corners, the gap between tile and screen edge, text size, icon size, line thickness.
+- `corners.png`: the four corners enlarged. First row reference, second row build.
+- `flat.txt`: brightness, color strength, contrast, sharpness, and the color distance in an 8 x 8 net. Under 3 the eye sees no difference.
+- `photos` rates candidate photos against the reference picture: too dark, too pale, too flat. The numbers only sort out bad ones. The choice needs eyes: feeling, face, pose, clean cut-out.
+- The four corners are the points where the straight sides would meet. With an own 3D scene, calculate them from the scene instead of reading them off.
