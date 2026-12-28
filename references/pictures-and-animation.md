@@ -37,6 +37,7 @@ This worked well for a product film of 3 to 4 seconds:
 4. Render own stills and film from the same scene, so the last frame and the still are equal.
 5. Compare frame by frame: reference and own film at the same times, side by side. Look for blur too, and add none if the reference has none.
 6. Texts on a tilted screen: compare their places too, not only the outline of the device.
+7. Check the parts that must stand still. Measure their edges (left, right, top, bottom) in 20 or more film moments on both live pages: where the reference stays the same to the pixel, ours must too. A camera that comes closer for one part must not carry the still parts along, so give those their own fixed camera.
 
 ## Looking for free photos
 
