@@ -10,6 +10,14 @@ Open Claude Code in your project and write, for example:
 
 Claude then reads the rules, measures the page, builds one section, compares it enlarged, reports, and waits for your review.
 
+## Add notes while you work
+
+1. **During work** say, for example, "note: the button text was too bold". Claude writes one line in `rules/daily-notes.md` and goes on working. When you correct a section, Claude adds the note without being asked.
+2. The note counts from the next section on, even before it is sorted.
+3. **At the end of the day, or once a week,** say "sort my design notes". Claude turns the notes into rules, joins the ones that repeat, and shows you what changed.
+
+You can also write in `rules/daily-notes.md` yourself.
+
 ## Change it
 
 **Easy way:** tell Claude. For example: "add this to clone design: all cards need the same shadow as the reference".
@@ -20,6 +28,7 @@ Both ways, the change is installed by itself after about 5 to 10 seconds. A Clau
 
 | You want to | Open |
 |---|---|
+| Write a quick note while working | `rules/daily-notes.md` |
 | Add or change your own rule | `rules/my-rules.md` |
 | See or change the general quality rules | `rules/quality-rules.md` |
 | Write down a mistake, so it does not come back | `rules/mistakes.md` |

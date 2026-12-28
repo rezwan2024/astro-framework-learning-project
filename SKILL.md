@@ -1,6 +1,6 @@
 ---
 name: clone-design
-description: Rebuilds the design of an existing website, page or section as closely as possible (layout, spacing, colors, type, hover effects, animation, phone layout) by measuring the real page, building one section at a time and comparing enlarged pairs before reporting. Use this skill whenever the user says clone design, clone this site, copy this design, rebuild this page, make it look the same as this website, match this reference, or sends a link or screenshot of a site and wants the same look, in Astro or any other stack. Also use it when the user says "add a rule to clone design", "update the clone skill", or corrects a cloned section, so the correction is saved as a rule.
+description: Rebuilds the design of an existing website, page or section as closely as possible (layout, spacing, colors, type, hover effects, animation, phone layout) by measuring the real page, building one section at a time and comparing enlarged pairs before reporting. Use this skill whenever the user says clone design, clone this site, copy this design, rebuild this page, make it look the same as this website, match this reference, or sends a link or screenshot of a site and wants the same look, in Astro or any other stack. Also use it when the user says "add a rule to clone design", "update the clone skill", "note: ..." or "add a design note" during design work, "sort my design notes", or corrects a cloned section, so the correction is saved as a rule.
 ---
 
 # Clone design
@@ -15,6 +15,7 @@ At the start of the job, and again at the start of **every section**, read these
 2. `rules/quality-rules.md`: all quality rules, by topic.
 3. `rules/mistakes.md`: what went wrong before and how to avoid it.
 4. `rules/what-may-be-copied.md`: which parts may match exactly and which must be your own.
+5. `rules/daily-notes.md`: new notes that are not sorted yet. They already count.
 
 Read when needed:
 
@@ -37,7 +38,7 @@ Order of work: colors, type and spacing tokens first, then header, hero and the 
 
 ### 3. Build one section
 
-1. Read the four rule files again, and the section's lines in the checklist.
+1. Read the five rule files again, and the section's lines in the checklist.
 2. Measure the section: boxes, styles, CSS rules, keyframes, colors on a grid, and motion over time.
 3. Find out how each picture or animated part is really made before making your own.
 4. Build from the numbers. Put texts in one data file and tokens in one style file.
@@ -62,9 +63,29 @@ Use `templates/report.md`. Say what still differs before the user finds it. Then
 When the user corrects something, fix it, then in the same turn:
 
 1. Look for the same mistake in all other finished sections and fix it there too.
-2. Save it as described in "Changing this skill" below.
+2. Save it at once as a daily note (see below), so it is not lost if the session ends. Do not wait for the user to ask.
 
 If the user has to say the same thing twice, the rule was missing, unclear or not read. Find out which and repair that.
+
+## Daily notes: how this skill improves
+
+Work gives small lessons all day. Stopping to write a perfect rule each time would slow the work, so notes are caught first and sorted later.
+
+**While working,** add one line under "New notes" in `~/Projects/clone-design-skill/rules/daily-notes.md` when:
+
+- the user says "note: ..." or similar. Keep their meaning and do not argue with it
+- the user corrects something or asks for the same thing again
+- you find your own mistake, or a method that clearly worked better
+
+Write the date, project and section, what happened, and the kind (wish, mistake or trick). Then go on with the work and mention the note in one short line. Leave out passwords, client names and anything private.
+
+**Sorting:** do it when the user says "sort my design notes". When a section is approved and notes are waiting, say how many and offer to sort them. To sort:
+
+1. Read all new notes and all rule files. Put notes about the same thing together.
+2. Decide for each: a wish goes to `my-rules.md`, a mistake to `mistakes.md` and, if it holds for every project, `quality-rules.md`, a trick to the fitting file in `references/`. A fact about one website goes to that project's notes. If a rule already covers it, make that rule clearer and do not add a second one.
+3. Follow "Changing this skill" below. Ask only when two rules disagree.
+4. Move each note to "Sorted notes" with the place it went to, for example `-> quality-rules I3`. No note disappears without a line there.
+5. Report in a short list: new rules, changed rules, notes left open.
 
 ## Changing this skill
 
