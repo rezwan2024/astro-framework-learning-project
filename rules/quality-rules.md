@@ -64,13 +64,14 @@ Collected from the user's reviews of the first clone project. Letters are topics
 
 ## V. Checking
 
-- **V1.** List every visible element, then check each one enlarged about 4 times as a pair.
+- **V1.** List every visible element, then check each one enlarged as a pair: about 4 times for layout and text, and to single pixels (16 times) for pictures and 3D objects.
 - **V2.** Check every state: still, each hover, each slide or tab, open and closed, keyboard focus, phone.
 - **V3.** Wait until all pictures are loaded on both sites before a screenshot.
 - **V4.** Zoom into every small part of a picture, not only the layout.
 - **V5.** Compare section height and element positions as numbers. Aim for a difference under 1 pixel. Use the `diff` command, on desktop and phone, and deal with every line it prints.
 - **V6.** Run the project's build and type check after the last change, not before it.
-- **V7.** When one mistake is found, search all other sections for the same one.
+- **V7.** While the user may have the page open, never leave it broken: create a new picture before its import, and write files elsewhere and move them into place when complete.
+- **V8.** When one mistake is found, search all other sections for the same one.
 
 ## R. Reporting
 

@@ -31,5 +31,6 @@ Style files from another domain cannot be read through `document.styleSheets`. F
 
 ## Two small traps
 
+- To zoom a live page without losing sharpness or place: window with `deviceScaleFactor: 2`, hide the scrollbar and keep the page width, then set `transform: scale(8) translate(-x px, -y px)` with origin `0 0` on the body and take a screenshot with `scale: 'device'`. That is 16 times. Use the same x and y on both pages.
 - Playwright saves screenshots at normal size unless `scale: 'device'` is given. For enlarged pairs, use it together with `deviceScaleFactor: 4`.
 - A replacement font with larger letters: draw it smaller with `size-adjust` in `@font-face` (Inter for SF Pro: 97%). The font size in the styles then stays equal to the reference, and only letter spacing is left to tune.

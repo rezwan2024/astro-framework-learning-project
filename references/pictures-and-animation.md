@@ -32,7 +32,8 @@ This worked well for a product film of 3 to 4 seconds:
 
 1. Save the reference film's frames at fixed times, to measure only. Open a blank page on the same address and move the film's time there.
 2. Read the outline of one clear part in each frame, for example the black glass. Fit position, turn and tilt to it by calculation, and store them as keyframes. A side view may need a longer lens than the rest.
-3. Measure the brightness on a round surface and fit a formula to it. This matches better than setting up lamps by eye.
+3. Measure the brightness around every edge and across every round surface, and fit a small smooth table per object to it (rows around the object, columns across). This matches better than lamps set up by eye or one formula for all, which leaves a bright spot in one place. Measure a second table when the object is first seen from the side.
+   Corners: fit the curve too. Modern devices use an even curve (superellipse, exponent about 2.3 to 2.5), not a quarter circle. A miss of 0.2 px is visible.
 4. Render own stills and film from the same scene, so the last frame and the still are equal.
 5. Compare frame by frame: reference and own film at the same times, side by side. Look for blur too, and add none if the reference has none.
 6. Texts on a tilted screen: compare their places too, not only the outline of the device.
@@ -44,5 +45,5 @@ Send one request at a time and wait between them. Several at once made two photo
 ## Before showing it
 
 - Overlay in two colors: reference red, own picture green. Yellow means they agree.
-- Look at each object enlarged.
+- Look at each object enlarged to single pixels on both live pages: every corner, fine edge lines, holes, foot, floor shadow, and the pictures on its screens.
 - Compare the first frame, the middle, the end and the idle state.

@@ -11,3 +11,4 @@ Check the current Astro docs for details: https://docs.astro.build
 - Before a report: `npm run build` and `npx astro check`.
 - Load heavy scripts with `await import()` when the section comes near the screen.
 - Add `<meta name="robots" content="noindex, nofollow">` and a `robots.txt` that blocks everything.
+- An imported picture that is missing for a moment stops the page (`ImageNotFound`), and the running dev server can keep showing the error after the file is there. Save the file that imports it again, and the page loads.
