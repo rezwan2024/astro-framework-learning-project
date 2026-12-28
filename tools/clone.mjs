@@ -173,13 +173,23 @@ const readItems = (root) => {
   }
   for (const nodes of blocks.values()) {
     const range = document.createRange(), rects = [];
-    for (const n of nodes) { range.selectNodeContents(n); rects.push(...range.getClientRects()); }
+    let words = '', last = null;
+    for (const n of nodes) {
+      range.selectNodeContents(n);
+      const own = [...range.getClientRects()].filter((q) => q.width);
+      // Letters or words in separate spans: a visible gap or a new line between two pieces is a space.
+      const em = parseFloat(getComputedStyle(n.parentElement).fontSize);
+      if (last && own[0] && (own[0].left - last.right > em * 0.15 || Math.abs(own[0].top - last.top) > em / 2)) words += ' ';
+      words += n.data;
+      if (own.length) last = own[own.length - 1];
+      rects.push(...own);
+    }
     const drawn = union(rects);
     if (!drawn) continue;
     // Style of the longest piece, so one small coloured word does not speak for the whole text.
     const c = getComputedStyle(nodes.reduce((m, n) => (n.data.trim().length > m.data.trim().length ? n : m)).parentElement);
     const tops = [...new Set(rects.filter((q) => q.width).map((q) => Math.round(q.top + q.height / 2)))].sort((p, q) => p - q);
-    items.push({ kind: 'text', name: cut(nodes.map((n) => n.data).join('')), ...box(drawn), lines: tops.filter((t, i) => !i || t - tops[i - 1] > parseFloat(c.fontSize) / 2).length,
+    items.push({ kind: 'text', name: cut(words), ...box(drawn), lines: tops.filter((t, i) => !i || t - tops[i - 1] > parseFloat(c.fontSize) / 2).length,
       size: r(parseFloat(c.fontSize)), weight: +c.fontWeight, lineHeight: c.lineHeight === 'normal' ? 'normal' : r(parseFloat(c.lineHeight)), spacing: c.letterSpacing === 'normal' ? 0 : r(parseFloat(c.letterSpacing)), color: hex(c.color), case: c.textTransform });
   }
   return items;
@@ -346,7 +356,9 @@ try {
     ];
     // Texts with other words (own sentences) are paired by place. Their width may differ, so it is not compared.
     groups.push([pairUp(groups[0][0].restA, groups[0][0].restB, () => true, () => 40), ['x', 'y', 'h', 'lines', 'size', 'weight', 'lineHeight', 'spacing', 'color', 'case']]);
-    groups.push([pairUp(kinds(A, 'picture'), kinds(B, 'picture'), () => true, (p, q) => Math.max(16, Math.max(p.w, p.h, q.w, q.h) / 2)), ['x', 'y', 'w', 'h', 'drawnW', 'drawnH', 'colors']]);
+    // A picture is only paired with one of a similar size, so a wide logo is never compared with a small icon beside it.
+    const alike = (p, q) => { const f = (p.w * p.h) / (q.w * q.h); return f > 0.4 && f < 2.5; };
+    groups.push([pairUp(kinds(A, 'picture'), kinds(B, 'picture'), alike, (p, q) => Math.max(16, Math.max(p.w, p.h, q.w, q.h) / 2)), ['x', 'y', 'w', 'h', 'drawnW', 'drawnH', 'colors']]);
     groups.push([pairUp(kinds(A, 'box'), kinds(B, 'box'), () => true, (p, q) => Math.max(16, Math.max(p.w, p.h, q.w, q.h) / 4)), ['x', 'y', 'w', 'h', 'bg', 'radius', 'border']]);
 
     const lines = []; let compared = 0;
