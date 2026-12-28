@@ -18,6 +18,13 @@ Claude then reads the rules, measures the page, builds one section, compares it 
 
 You can also write in `rules/daily-notes.md` yourself.
 
+## The checking tools
+
+Claude uses two tools together, and both are already on this Mac:
+
+- **Playwright MCP** opens both sites in a clean browser to look, hover, click and measure.
+- **The skill's own script** (`tools/clone.mjs`) makes side by side pictures and, with its `diff` command, a list of everything that differs in numbers, for example an icon that is 3 pixels too small.
+
 ## Change it
 
 **Easy way:** tell Claude. For example: "add this to clone design: all cards need the same shadow as the reference".

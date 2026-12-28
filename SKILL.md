@@ -56,7 +56,7 @@ These are rounds 2 and 3 in `references/playwright.md`.
 
 1. Write a list of every visible element in the section, down to each icon, label, gap and gradient, including those inside pictures.
 2. Capture each one enlarged about 4 times on both sites, as a pair, and look at each pair: shape, color, background, gap, text, hover.
-3. Compare heights and positions as numbers, on desktop and phone.
+3. Run the `diff` command of `tools/clone.mjs` on desktop and again with `--phone` (see `tools/README.md`). It lists every text, icon and box whose place, size, text style or color differs. Go through every line: fix it, or write down why it stays. A short list does not replace looking at the pairs, because the command cannot judge photos, drawings or motion, and it can pair up the wrong elements.
 4. Record the motion on both sites the same way and compare the numbers.
 5. Fix every difference, then compare again with Playwright MCP, including the parts next to the fix. Repeat until all rows pass. A row that cannot pass is named in the report.
 

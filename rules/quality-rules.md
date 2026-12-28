@@ -67,7 +67,7 @@ Collected from the user's reviews of the first clone project. Letters are topics
 - **V2.** Check every state: still, each hover, each slide or tab, open and closed, phone.
 - **V3.** Wait until all pictures are loaded on both sites before a screenshot.
 - **V4.** Zoom into every small part of a picture, not only the layout.
-- **V5.** Compare section height and element positions as numbers. Aim for a difference under 1 pixel.
+- **V5.** Compare section height and element positions as numbers. Aim for a difference under 1 pixel. Use the `diff` command, on desktop and phone, and deal with every line it prints.
 - **V6.** Run the project's build and type check after the last change, not before it.
 - **V7.** When one mistake is found, search all other sections for the same one.
 

@@ -51,6 +51,7 @@ Keep one run under about a minute. Split longer work into several runs. Write pi
 - Read boxes, styles, CSS rules, keyframes and colors. Record motion over time.
 
 **2. After building: compare**
+- Run the `diff` command of `tools/clone.mjs` for the list of differences in numbers.
 - Run the same script on both sites. Compare numbers, then enlarged pairs of every element, then hovers, tabs, motion and phone.
 - Open each pair picture and look at it.
 - Write each difference in a list.

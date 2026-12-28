@@ -2,6 +2,7 @@
 
 Newest at the top. One line each: date, what changed, why.
 
+- 2026-12-29: Added the `diff` command: lists differences between reference and build element by element, including the drawn size of icons.
 - 2026-12-29: Playwright MCP is required in three rounds (study, compare, compare after fixing). A link alone means section by section.
 - 2026-12-29: Notes are sorted without the user asking.
 - 2026-12-29: A daily note is removed as soon as its rule is saved.
