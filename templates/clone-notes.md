@@ -4,6 +4,12 @@
 - Who owns the reference, and what may be used: [answer]
 - Local address of the build: [address]
 
+## Sections
+
+| No. | Section | Status | Open differences |
+|---|---|---|---|
+| 1 | | not started / built, waiting for review / approved | |
+
 ## Tokens (measured)
 
 - Colors:
@@ -14,10 +20,9 @@
 
 ## Section 1: [name]
 
-Status: not started / built, waiting for review / approved
 Height, reference / build: desktop [ ] / [ ]   phone [ ] / [ ]
 
-| Element | What it does (still, hover, click) | Pair checked |
+| Element | What it does (still, hover, click, focus) | Pair checked |
 |---|---|---|
 | | | |
 
@@ -25,6 +30,7 @@ Height, reference / build: desktop [ ] / [ ]   phone [ ] / [ ]
 - Idle animation (what repeats, how often):
 - Phone changes:
 - Pictures and how the reference makes them:
+- Diff lines left open, and why:
 - Still different, and why:
 
 ## Sources and licences

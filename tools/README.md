@@ -1,18 +1,20 @@
 # The measuring tool
 
+One script, `clone.mjs`, with seven commands. The first five look at one site, the last two compare the reference with the build.
+
 First time on a computer: `cd ~/Projects/clone-design-skill/tools && npm install`. It uses the installed Google Chrome in a clean window.
 
-Always give `--out` a folder outside the website, so pictures of the reference do not end up online.
+Always give `--out` a folder that is not published, so pictures of the reference do not end up online. The usual place is `clone-notes/checks/<section>` in the project.
 
 ```bash
 T=~/.claude/skills/clone-design/tools/clone.mjs
-node $T measure https://example.com ".pricing" --out /tmp/clone
-node $T rules   https://example.com ".pricing" --out /tmp/clone
+node $T measure https://example.com ".pricing" --out clone-notes/checks/pricing
+node $T rules   https://example.com ".pricing" --out clone-notes/checks/pricing
 node $T colors  https://example.com ".pricing .card" --grid 5
-node $T motion  https://example.com ".hero canvas" --every 150 --for 20000 --out /tmp/clone
-node $T shot    https://example.com ".pricing .icon" --scale 4 --out /tmp/clone
-node $T compare https://example.com ".pricing" http://localhost:4321 ".pricing" --out /tmp/clone
-node $T diff    https://example.com ".pricing" http://localhost:4321 ".pricing" --out /tmp/clone
+node $T motion  https://example.com ".hero canvas" --every 150 --for 20000 --out clone-notes/checks/pricing
+node $T shot    https://example.com ".pricing .icon" --scale 4 --out clone-notes/checks/pricing
+node $T compare https://example.com ".pricing" http://localhost:4321 ".pricing" --out clone-notes/checks/pricing
+node $T diff    https://example.com ".pricing" http://localhost:4321 ".pricing" --out clone-notes/checks/pricing
 ```
 
 | Option | Use |
@@ -40,7 +42,7 @@ It reads every text, icon, picture and visible box in the section on both sites,
 - Before changing code for a surprising line, look at that element on both sites. The pairing can be wrong.
 - It cannot judge what a photo, drawing or canvas shows, and it sees one moment only. Pairs and `motion` stay necessary.
 
-**Limits**
+## Limits
 
 - `measure`, `colors` and `compare` look at the settled state after scrolling. Record intros separately, frame by frame.
 - `rules` cannot read style files from another domain. It prints their addresses.

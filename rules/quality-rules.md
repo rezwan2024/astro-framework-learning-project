@@ -41,6 +41,7 @@ Collected from the user's reviews of the first clone project. Letters are topics
 - **P7.** Save a picture for a small pixel canvas at that canvas's exact size. Letting the browser shrink it gives speckles.
 - **P8.** For a tilted object (phone, laptop), read the corners from a two-color overlay, not by eye.
 - **P9.** Do not change a part the user did not mention while fixing another.
+- **P10.** Open every saved picture file and look at it before using it. Render large pictures in small tiles, because big ones can come out black.
 
 ## A. Animation
 
@@ -64,7 +65,7 @@ Collected from the user's reviews of the first clone project. Letters are topics
 ## V. Checking
 
 - **V1.** List every visible element, then check each one enlarged about 4 times as a pair.
-- **V2.** Check every state: still, each hover, each slide or tab, open and closed, phone.
+- **V2.** Check every state: still, each hover, each slide or tab, open and closed, keyboard focus, phone.
 - **V3.** Wait until all pictures are loaded on both sites before a screenshot.
 - **V4.** Zoom into every small part of a picture, not only the layout.
 - **V5.** Compare section height and element positions as numbers. Aim for a difference under 1 pixel. Use the `diff` command, on desktop and phone, and deal with every line it prints.

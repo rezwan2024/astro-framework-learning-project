@@ -7,111 +7,102 @@ description: Rebuilds the design of an existing website, page or section as clos
 
 The goal is a rebuild that looks and moves like the reference when both are seen side by side. This comes from measuring, never from looking and guessing. Most past complaints had one cause: something was estimated, or a small part was not checked.
 
-## Read first, every time
+## Where things are
 
-At the start of the job, and again at the start of **every section**, read these files in full. Do not rely on memory of them, because skipping this is how old mistakes came back.
+| Place | Use |
+|---|---|
+| This skill's folder (where this file is) | Read the rules, guides and templates, and run the tool from here |
+| `~/Projects/clone-design-skill` | The only place to change the skill. Auto sync installs every change within seconds |
+| `clone-notes/` in the project being built | This job's notes, measurements, diff files and pair pictures |
 
-1. `rules/my-rules.md`: the user's own rules. **These win over everything else in this skill**, except the limits in `rules/what-may-be-copied.md`.
+## Start of every job
+
+1. If `rules/daily-notes.md` holds notes under "New notes", sort them into rules first (`references/improving-this-skill.md`).
+2. Read the five rule files below.
+3. Read `references/playwright.md` and make sure the Playwright MCP tools are loaded. Run `node tools/clone.mjs` from this folder once. It should print its commands. If a package is missing, run `npm install` in `~/Projects/clone-design-skill/tools`.
+4. Look for `clone-notes/` in the project. If it is there, read it and go on with the first section that is not approved. Do not review the page again. If it is not there, begin with step 1.
+
+## The files
+
+**Read in full at the start of the job, and again at the start of every section.** Do not rely on memory of them, because skipping this is how old mistakes came back.
+
+1. `rules/my-rules.md`: the user's own rules. They win over everything else in this skill, except the limits in `rules/what-may-be-copied.md`.
 2. `rules/quality-rules.md`: all quality rules, by topic.
 3. `rules/mistakes.md`: what went wrong before and how to avoid it.
-4. `rules/what-may-be-copied.md`: which parts may match exactly and which must be your own.
-5. `rules/daily-notes.md`: new notes that are not sorted yet. They already count. At the start of a job, sort them first (see "Daily notes").
+4. `rules/what-may-be-copied.md`: which parts may match exactly and which must be own work.
+5. `rules/daily-notes.md`: new notes that are not rules yet. They already count.
 
-Read before the first look at the reference: `references/playwright.md`. **Playwright MCP in an isolated browser is required** for studying the reference, for checking the build, and for checking again after every fix.
+**Read when the work needs them:**
 
-Read when needed:
-
-- `references/measuring.md`: how to read sizes, CSS rules, colors and motion from a page
-- `references/pictures-and-animation.md`: before any picture, 3D object, canvas or animated part
-- `references/astro-notes.md`: when building with Astro
-- `tools/README.md`: the commands that measure and compare
+| File | When |
+|---|---|
+| `references/playwright.md` | Before the first look at the reference: which browser, and how to work isolated |
+| `references/measuring.md` | Before measuring a section |
+| `references/pictures-and-animation.md` | Before any picture, 3D object, canvas or animated part |
+| `references/astro-notes.md` | When building with Astro |
+| `references/improving-this-skill.md` | When adding a note, sorting notes, or changing a rule |
+| `tools/README.md` | Before running the tool |
+| `templates/clone-notes.md`, `templates/report.md` | When starting the notes, and when reporting |
 
 ## The steps
 
 ### 1. Agree on the job
 
-**A link alone is enough to start.** It means: review the whole page, then build it one section at a time with the user's review after each. It never means building the full page at once, because small mistakes then pile up unseen. Do that only when the user clearly asks for it.
+**A link alone is enough to start.** It means: review the whole page, then build it one section at a time, with the user's review after each. It never means building the full page at once, because small mistakes then pile up unseen. Do that only when the user clearly asks for it.
 
-Find out from the message, and ask only what is missing: the reference link, which page or sections, the stack, where the project lives, and who owns the reference design. If the user says nothing about the stack, use the project's own. Read `rules/what-may-be-copied.md` and tell the user in two or three lines what will be your own work.
+Take from the message what it says, and ask only for what is missing and cannot be assumed:
+
+- **Which page or sections:** the linked page, all sections, unless the user names some.
+- **Stack and project:** the project the session is in. With no project yet, ask.
+- **Who owns the reference:** if nothing is said, someone else does. Follow `rules/what-may-be-copied.md` and tell the user in two or three lines what will be own work.
 
 ### 2. Review the whole reference
 
-With Playwright MCP, go through the page at desktop (1440 x 900) and phone size (375 x 812, fresh load). Hover and click every element. Then copy `templates/section-checklist.md` into the project's notes folder and fill it in: one part per section, one line per element, hover, animation and phone change. Keep these notes outside the published site.
+With Playwright MCP, go through the page at desktop (1440 x 900) and phone size (375 x 812, fresh load). Hover and click every element.
 
-Show the user a short list of the sections and start with the first one.
+Copy `templates/clone-notes.md` to `clone-notes/<site>.md` in the project and fill it in: the tokens, then one part per section with one line per element, hover, animation and phone change. Add `clone-notes/` to the project's `.gitignore`, because it will hold pictures of someone else's site.
 
-Order of work: colors, type and spacing tokens first, then header, hero and the rest from top to bottom, unless the user names a section.
+Show the user the short list of sections. Order of work: colors, type and spacing tokens first, then header, hero and the rest from top to bottom, unless the user names a section.
 
 ### 3. Build one section
 
-1. Read the five rule files again, and the section's lines in the checklist.
-2. Study the section on the reference with Playwright MCP (round 1 in `references/playwright.md`): hover and click everything, and measure boxes, styles, CSS rules, keyframes, colors on a grid, and motion over time.
+1. Read the five rule files again, and the section's part in the clone notes.
+2. Study the section on the reference with Playwright MCP: hover and click everything, and measure boxes, styles, CSS rules, keyframes, colors on a grid, and motion over time.
 3. Find out how each picture or animated part is really made before making your own.
 4. Build from the numbers. Put texts in one data file and tokens in one style file.
-5. Check the build and types.
 
-### 4. Check it with Playwright MCP, fix, and check again
+### 4. Check, fix, and check again
 
-These are rounds 2 and 3 in `references/playwright.md`.
+Save what the checks produce in `clone-notes/checks/<section>/`.
 
-1. Write a list of every visible element in the section, down to each icon, label, gap and gradient, including those inside pictures.
-2. Capture each one enlarged about 4 times on both sites, as a pair, and look at each pair: shape, color, background, gap, text, hover.
-3. Run the `diff` command of `tools/clone.mjs` on desktop and again with `--phone` (see `tools/README.md`). It lists every text, icon and box whose place, size, text style or color differs. Go through every line: fix it, or write down why it stays. A short list does not replace looking at the pairs, because the command cannot judge photos, drawings or motion, and it can pair up the wrong elements.
-4. Record the motion on both sites the same way and compare the numbers.
-5. Fix every difference, then compare again with Playwright MCP, including the parts next to the fix. Repeat until all rows pass. A row that cannot pass is named in the report.
+1. **Numbers.** Run the tool's `diff` command on desktop and again with `--phone`. It lists every text, icon and box whose place, size, text style or color differs. Deal with every line: fix it, or write in the clone notes why it stays.
+2. **Enlarged pairs.** List every visible element of the section, down to each icon, label, gap and gradient, also inside pictures. With Playwright MCP, capture each one about 4 times enlarged on both sites and look at each pair: shape, color, background, gap, text. The `diff` command cannot judge photos, drawings or motion and can pair up the wrong elements, so a short diff list does not replace this.
+3. **States.** Each hover, tab, slide, open and closed state, keyboard focus, and the phone layout.
+4. **Motion.** Record it on both sites the same way and compare the numbers.
+5. **Fix, then compare again,** including the parts next to each fix. Repeat until every row passes. A row that cannot pass is named in the report.
+6. **Build.** Run the project's build and type check after the last change.
 
 A pair you did not open and look at does not count as checked.
 
 ### 5. Report, then stop
 
-Use `templates/report.md`. Say what still differs before the user finds it. Then stop for the user's review, unless they asked for several sections in a row. When they approve, start the next section with step 3.
+Use `templates/report.md` and update the section's status in the clone notes. Say what still differs before the user finds it. Then stop for the user's review, unless they asked for several sections in a row. When they approve, start the next section with step 3.
 
 ### 6. Learn from every correction
 
 When the user corrects something, fix it, then in the same turn:
 
 1. Look for the same mistake in all other finished sections and fix it there too.
-2. Save it at once as a daily note (see below), so it is not lost if the session ends. Do not wait for the user to ask.
+2. Save it as a daily note (see below), so it is not lost if the session ends.
 
 If the user has to say the same thing twice, the rule was missing, unclear or not read. Find out which and repair that.
 
-## Daily notes: how this skill improves
+## Keeping this skill improving
 
-Work gives small lessons all day. Stopping to write a perfect rule each time would slow the work, so notes are caught first and sorted later.
+The user improves this skill through daily work and should never have to manage it. The how is in `references/improving-this-skill.md`. The when is here:
 
-**While working,** add one line under "New notes" in `~/Projects/clone-design-skill/rules/daily-notes.md` when:
+- **Add a daily note** the moment the user says "note this" or similar, corrects something, or asks for the same thing twice, and when you find your own mistake or a method that clearly worked better. One line, then go on working.
+- **Sort the notes into rules, and remove the sorted ones, by yourself:** at the start of every job, when the user approves a section, and before the last report of the job. Never wait to be asked.
+- **Change a rule** when the user asks for it, in their words.
 
-- the user says "note: ..." or similar. Keep their meaning and do not argue with it
-- the user corrects something or asks for the same thing again
-- you find your own mistake, or a method that clearly worked better
-
-Write the date, project and section, what happened, and the kind (wish, mistake or trick). Then go on with the work and mention the note in one short line. Leave out passwords, client names and anything private.
-
-**Sorting is your job, not the user's.** They should never have to remember or ask for it. If "New notes" holds any note, sort by yourself, without asking first:
-
-- at the start of every job, before reading the rules. This catches notes left by an earlier session or written by hand
-- when the user approves a section, or moves on to the next one
-- before your last report of the job
-
-Also do it whenever the user asks. To sort:
-
-1. Read all new notes and all rule files. Put notes about the same thing together.
-2. Decide for each: a wish goes to `my-rules.md`, a mistake to `mistakes.md` and, if it holds for every project, `quality-rules.md`, a trick to the fitting file in `references/`. A fact about one website goes to that project's notes. If a rule already covers it, make that rule clearer and do not add a second one.
-3. Follow "Changing this skill" below. Ask only when two rules disagree.
-4. Remove each note from `daily-notes.md` as soon as its rule is saved, without asking. First read the rule file again and check that the whole meaning of the note is there. A note that is unclear, or waits for the user's answer, stays.
-5. In the `CHANGELOG.md` line, say which rules came from notes.
-6. Tell the user in one or two lines inside your normal report: which rules are new or changed, and which notes stay and why.
-
-## Changing this skill
-
-**Edit in `~/Projects/clone-design-skill`, never in `~/.claude/skills/clone-design`.** The second folder is the installed copy, and auto sync replaces it a few seconds after every change in the first. If the edit folder is missing, say so instead of editing the installed copy.
-
-The user improves this skill over time, by hand or by asking. When they ask to add or change a rule, or correct a section:
-
-1. Read `rules/my-rules.md` and `rules/quality-rules.md` to see if a rule already covers it. Change that rule rather than adding a second one.
-2. A wish or preference of the user goes in `rules/my-rules.md`, close to their own words. A lesson from a mistake goes in `rules/mistakes.md`, and if it applies to every project, also as a rule in `rules/quality-rules.md`.
-3. Write the reason with the rule. A rule with a reason is followed better.
-4. Never delete or weaken a user's rule without their word. If two rules disagree, show both and ask.
-5. Keep facts about one project (its colors, file names, section heights) in that project's notes, not here.
-6. Add one line to `CHANGELOG.md`, then save a version: `git -C ~/Projects/clone-design-skill add -A && git -C ~/Projects/clone-design-skill commit -m "what changed"`. If there is nothing to commit, auto sync has already saved it. Last, check that `diff ~/Projects/clone-design-skill/SKILL.md ~/.claude/skills/clone-design/SKILL.md` (or the file you changed) shows no difference after about 10 seconds.
-7. Tell the user which file and which rule changed.
+All changes go to `~/Projects/clone-design-skill`, never to the installed copy.

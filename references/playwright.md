@@ -1,6 +1,6 @@
 # Playwright MCP: required for every clone
 
-Playwright MCP is used three times for each section: to study the reference before building, to check the build after it, and to check again after every fix. A section without all three is not finished.
+Playwright MCP is how the reference is studied and how the build is checked. A section that was not compared with it, after building and again after the last fix, is not finished.
 
 ## Which browser
 
@@ -32,7 +32,7 @@ async (page) => {
       await section.scrollIntoViewIfNeeded();
       await tab.waitForTimeout(2500);
       result[name] = await section.evaluate((e) => ({ height: e.getBoundingClientRect().height, notLoaded: [...e.querySelectorAll('img')].filter((i) => !i.naturalWidth).length }));
-      await section.screenshot({ path: `/tmp/clone/${name}.png` });
+      await section.screenshot({ path: `clone-notes/checks/pricing/${name}.png` });
     } finally {
       await context.close();
     }
@@ -41,23 +41,14 @@ async (page) => {
 }
 ```
 
-Keep one run under about a minute. Split longer work into several runs. Write pictures to a folder outside the website.
+Keep one run under about a minute. Split longer work into several runs. Write pictures to `clone-notes/checks/` in the project, never into a folder that is published.
 
-## The three rounds
+## When it is used
 
-**1. Before building: study the reference**
-- Look at the section still, while scrolling in, and after it settles, on desktop and on a fresh phone load.
-- Hover and click every element, one by one. Note the ones that do nothing too.
-- Read boxes, styles, CSS rules, keyframes and colors. Record motion over time.
+Three times for each section. The details of each round are in `SKILL.md`, steps 3 and 4.
 
-**2. After building: compare**
-- Run the `diff` command of `tools/clone.mjs` for the list of differences in numbers.
-- Run the same script on both sites. Compare numbers, then enlarged pairs of every element, then hovers, tabs, motion and phone.
-- Open each pair picture and look at it.
-- Write each difference in a list.
+1. **Before building:** study the section on the reference.
+2. **After building:** compare both sites.
+3. **After every fix:** compare again, including the parts next to the fix.
 
-**3. After fixing: compare again**
-- Repeat the pair of every item on the list, and look at its neighbours, because a fix can move them.
-- Go on until the list is empty, or only holds items you will name in the report.
-
-`tools/clone.mjs` is a helper for the same numbers and overlay pictures. It does not replace the rounds above.
+The skill's own tool (`tools/clone.mjs`) uses the same kind of clean browser for its numbers, overlays and diff list. It works beside Playwright MCP and does not replace it.

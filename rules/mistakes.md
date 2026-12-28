@@ -13,8 +13,8 @@ Newest at the top. Copy the first block to add one. "Rule" is the rule in `quali
 ## Icons were right but the wrong size
 - What happened: in a finished footer, the LinkedIn and Instagram icons were smaller than the reference and the Perplexity icon was larger. It was found only later, with an overlay.
 - Why: the check looked at the shape and color, not the size inside the icon box. Icon sets leave different empty space around an icon.
-- Do this instead: compare the drawn part of each icon by number or overlay.
-- Rule: I3, V1
+- Do this instead: compare the drawn part of each icon by number. The tool's `diff` command does this.
+- Rule: I3, V1, V5
 
 ## A gradient was rebuilt in one color
 - What happened: the ad picture had a violet background with a peach corner. Ours was only violet.
@@ -60,40 +60,48 @@ Newest at the top. Copy the first block to add one. "Rule" is the rule in `quali
 
 ## Different words on short labels
 - What happened: buttons and status texts used replacement words the user found weaker.
+- Why: all texts were treated as sentences that must be reworded.
 - Do this instead: same words for short labels.
 - Rule: T1
 
 ## Gaps between neighbours did not match
 - What happened: single parts were right, but the space between them was not.
+- Why: each element was measured alone, not against its neighbour.
 - Do this instead: measure gaps between neighbours on both sites.
 - Rule: B5, M2
 
 ## Wrong phone numbers
 - What happened: phone sizes were read from a desktop page that was made narrow.
+- Why: a script on the page had set widths at desktop size, and they stayed.
 - Do this instead: open a new page at phone size.
 - Rule: M3
 
 ## Two parts used the same class name
 - What happened: `.story` was used in the menu and in the cards, so styles leaked.
+- Why: the name was not searched for before it was used.
 - Do this instead: search for the name first.
 - Rule: B2
 
 ## A shader broke without a message
 - What happened: a text replace changed the wrong line and the gradient disappeared.
+- Why: the same line stood twice in the file, and a failed shader gives no error by itself.
 - Do this instead: look at the console after each edit, and print a warning on failure.
 - Rule: B3
 
 ## The comparison itself was wrong
 - What happened: the reference was captured before its pictures had loaded.
+- Why: the screenshot was taken right after the page opened.
 - Do this instead: wait for all pictures on both sites.
 - Rule: V3
 
 ## Text was one line shorter
 - What happened: an own quote had 6 lines, the reference 7, so the box was lower.
+- Why: the words were counted, not the lines.
 - Do this instead: match the line count, not only the word count.
 - Rule: T1, V5
 
 ## Large 3D renders came out black
 - What happened: rendering in big strips crashed the graphics chip.
+- Why: the saved file was used without looking at it.
 - Do this instead: render in small tiles and look at the saved file before using it.
-- Rule: P1
+- Rule: P10

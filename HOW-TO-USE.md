@@ -1,5 +1,24 @@
 # Clone design: how to use and improve it
 
+## What is in the folder
+
+```
+clone-design-skill/
+  SKILL.md              the order of work Claude follows
+  HOW-TO-USE.md         this guide
+  CHANGELOG.md          what changed and when
+  rules/
+    my-rules.md         your own rules (they win)
+    daily-notes.md      quick notes, waiting to become rules
+    quality-rules.md    all quality rules, by topic
+    mistakes.md         what went wrong before
+    what-may-be-copied.md
+  references/           guides Claude reads when the work needs them
+  templates/            the notes file and the report Claude fills in
+  tools/                the measuring and comparing script
+  sync/                 auto sync to the installed copy
+```
+
 ## Use it
 
 Open Claude Code in your project and write, for example:
@@ -41,7 +60,8 @@ Both ways, the change is installed by itself after about 5 to 10 seconds. A Clau
 | Write down a mistake, so it does not come back | `rules/mistakes.md` |
 | See what may match exactly and what must be own work | `rules/what-may-be-copied.md` |
 | Change the order of work | `SKILL.md` |
-| Change the checklist or the report | `templates/` |
+| Change the notes file or the report Claude fills in | `templates/` |
+| Change how notes become rules | `references/improving-this-skill.md` |
 | See what changed and when | `CHANGELOG.md` |
 
 Your file `my-rules.md` wins over the others.

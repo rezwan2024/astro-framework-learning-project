@@ -4,16 +4,21 @@ Measure with Playwright MCP in an isolated context (see `playwright.md`). `tools
 
 ## What to read
 
-1. **Boxes:** `getBoundingClientRect()` for every visible element in the section.
-2. **Styles:** computed styles of each element and its `::before` and `::after`.
-3. **Rules:** walk `document.styleSheets`, including nested `@media`, `@layer` and `@supports`. Hover rules, transitions and keyframes only show up here. Style files from another domain cannot be read this way: fetch them by their address instead.
-4. **Animations now running:** `element.getAnimations({ subtree: true })` gives duration, easing and keyframes.
-5. **Colors:** sample a screenshot on a grid.
+| What | How | Tool command |
+|---|---|---|
+| Boxes | `getBoundingClientRect()` for every visible element in the section | `measure` |
+| Styles | Computed styles of each element and its `::before` and `::after` | `measure` |
+| Rules | Walk `document.styleSheets`, including nested `@media`, `@layer` and `@supports`. Hover rules, transitions and keyframes only show up here | `rules` |
+| Running animations | `element.getAnimations({ subtree: true })` gives duration, easing and keyframes | by hand |
+| Colors | Sample a screenshot on a grid | `colors` |
+| Small parts, enlarged | Screenshot of one element at scale 4 | `shot` |
+
+Style files from another domain cannot be read through `document.styleSheets`. Fetch them by their address instead.
 
 ## Motion over time
 
 - For DOM elements: read `getBoundingClientRect()`, `opacity`, `transform`, `filter` and `clip-path` in every `requestAnimationFrame`, and write down the time.
-- For canvas and WebGL: take pictures at fixed times and count changed pixels.
+- For canvas and WebGL: take pictures at fixed times and count changed pixels (tool command `motion`).
 - For scroll stories: set the scroll position in small steps and note at which part of the scroll each element starts and ends.
 - For autoplay: note the time of each change for at least two full rounds, once with the mouse away and once on it.
 
