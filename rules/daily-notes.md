@@ -10,3 +10,4 @@ The last word is optional: `wish` (how I want it), `mistake` (what went wrong), 
 
 ## New notes
 
+- 2026-12-29 | roomview, hero | The picture box had the right size at every width, but the devices inside it were 1.6% too small on wide screens. Measure what is drawn inside a picture at every width, not only its box | mistake
