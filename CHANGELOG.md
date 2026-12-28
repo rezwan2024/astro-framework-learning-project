@@ -2,6 +2,7 @@
 
 Newest at the top. One line each: date, what changed, why.
 
+- 2026-12-29: Made the publishing rule clearer: the user says it in any normal words, there is no fixed command.
 - 2026-12-29: New rule: the isolated Playwright browser is closed automatically when the day's design work is done. Added to `rules/my-rules.md`, `SKILL.md` step 6 and `references/playwright.md`.
 - 2026-12-29: The skill is also on GitHub, in its own branch. The guide says how to upload changes.
 - 2026-12-29: New rule in `rules/my-rules.md`: each finished daily practice design gets its own page and a row in the table on `/design-challange`.
