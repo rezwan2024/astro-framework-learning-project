@@ -90,7 +90,7 @@ Save what the checks produce in `clone-notes/checks/<section>/`.
 5. **Fix, then compare again,** including the parts next to each fix. Repeat until every row passes. A row that cannot pass is named in the report.
 6. **Build.** Run the project's build and type check after the last change.
 
-A pair you did not open and look at does not count as checked.
+A pair you did not open and look at does not count as checked. Neither does a quick look: take the time for each part, enlarge it, and measure its brightness on both live pages, because the eye misses soft light.
 
 ### 5. Report, then stop
 
