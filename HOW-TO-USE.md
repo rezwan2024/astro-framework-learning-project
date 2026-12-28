@@ -14,7 +14,9 @@ Claude then reads the rules, measures the page, builds one section, compares it 
 
 **Easy way:** tell Claude. For example: "add this to clone design: all cards need the same shadow as the reference".
 
-**By hand:** open the file, change it, save. It works from the next time the skill is used.
+**By hand:** open the folder `/Users/shiblu/Projects/clone-design-skill`, change a file, save.
+
+Both ways, the change is installed by itself after about 5 to 10 seconds. A Claude Code session that is already using the skill may still remember the old text. Start a new session, or say "read the clone design rules again".
 
 | You want to | Open |
 |---|---|
@@ -32,20 +34,35 @@ Your file `my-rules.md` wins over the others.
 
 In `SKILL.md`, be careful with the first lines between the two `---` marks. They tell Claude when to use the skill.
 
-## Go back to an older version
+## The two folders
 
-The folder keeps its own history on this Mac. Nothing is uploaded.
+| Folder | Use |
+|---|---|
+| `/Users/shiblu/Projects/clone-design-skill` | **Edit here** |
+| `~/.claude/skills/clone-design` | The installed copy Claude Code uses. Do not edit it |
 
-- Ask Claude: "show the last changes of the clone design skill and undo the last one".
-- Or see them yourself:
+Auto sync runs in the background and starts by itself when you log in. If the top of `SKILL.md` is broken, it does not copy, so the working version stays installed.
+
+See what it did:
 
 ```bash
-git -C ~/.claude/skills/clone-design log --oneline
+tail -20 ~/Library/Application\ Support/clone-design-sync/sync.log
 ```
 
-## Where it is
+Turn it on again if it was stopped:
 
-- Real folder: `~/.claude/skills/clone-design` (hidden in Finder)
-- Shortcut to the same folder: `/Users/shiblu/Projects/clone-design-skill`
+```bash
+bash ~/Projects/clone-design-skill/sync/sync.sh start
+```
 
-Move it to another computer by copying the folder to the same place, then run `npm install` inside `tools`.
+## Go back to an older version
+
+Every synced change is saved in the folder's own history on this Mac. Nothing is uploaded. Ask Claude: "show the last changes of the clone design skill and undo the last one". Or see them yourself:
+
+```bash
+git -C ~/Projects/clone-design-skill log --oneline
+```
+
+## Another computer
+
+Copy the folder `clone-design-skill`, run `npm install` inside `tools`, then the start command above. It needs `fswatch` (`brew install fswatch`).

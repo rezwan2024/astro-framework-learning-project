@@ -68,6 +68,8 @@ If the user has to say the same thing twice, the rule was missing, unclear or no
 
 ## Changing this skill
 
+**Edit in `~/Projects/clone-design-skill`, never in `~/.claude/skills/clone-design`.** The second folder is the installed copy, and auto sync replaces it a few seconds after every change in the first. If the edit folder is missing, say so instead of editing the installed copy.
+
 The user improves this skill over time, by hand or by asking. When they ask to add or change a rule, or correct a section:
 
 1. Read `rules/my-rules.md` and `rules/quality-rules.md` to see if a rule already covers it. Change that rule rather than adding a second one.
@@ -75,5 +77,5 @@ The user improves this skill over time, by hand or by asking. When they ask to a
 3. Write the reason with the rule. A rule with a reason is followed better.
 4. Never delete or weaken a user's rule without their word. If two rules disagree, show both and ask.
 5. Keep facts about one project (its colors, file names, section heights) in that project's notes, not here.
-6. Add one line to `CHANGELOG.md`, then save a version: `git -C ~/.claude/skills/clone-design commit -am "what changed"`.
+6. Add one line to `CHANGELOG.md`, then save a version: `git -C ~/Projects/clone-design-skill add -A && git -C ~/Projects/clone-design-skill commit -m "what changed"`. If there is nothing to commit, auto sync has already saved it. Last, check that `diff ~/Projects/clone-design-skill/SKILL.md ~/.claude/skills/clone-design/SKILL.md` (or the file you changed) shows no difference after about 10 seconds.
 7. Tell the user which file and which rule changed.

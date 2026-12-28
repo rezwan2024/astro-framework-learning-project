@@ -1,6 +1,6 @@
 # The measuring tool
 
-First time on a computer: `cd ~/.claude/skills/clone-design/tools && npm install`. It uses the installed Google Chrome in a clean window.
+First time on a computer: `cd ~/Projects/clone-design-skill/tools && npm install`. It uses the installed Google Chrome in a clean window.
 
 Always give `--out` a folder outside the website, so pictures of the reference do not end up online.
 

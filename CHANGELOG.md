@@ -2,5 +2,6 @@
 
 Newest at the top. One line each: date, what changed, why.
 
+- 2026-12-29: Moved the edit folder to Projects and added auto sync to the installed copy.
 - 2026-12-29: Added the icon size mistake and extended rule I3, found while testing the tool on our footer.
 - 2026-12-29: First version, made from the notes, rules and corrections of the Astro landing page clone.
