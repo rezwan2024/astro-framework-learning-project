@@ -24,6 +24,8 @@ valid() {
   head="$(awk 'NR > 1 && /^---[[:space:]]*$/ { ok = 1; exit } NR > 1 { t = t $0 "\n" } END { if (ok) printf "%s", t }' "$f")"
   printf '%s\n' "$head" | grep -qE "^name:[[:space:]]*$NAME[[:space:]]*$" || { echo "the top of SKILL.md needs the line name: $NAME, and a closing ---"; return 1; }
   printf '%s\n' "$head" | grep -qE '^description:[[:space:]]*[^[:space:]]' || { echo "the top of SKILL.md needs a description"; return 1; }
+  # A colon and a space inside an unquoted description makes the top of the file unreadable.
+  if printf '%s\n' "$head" | grep -qE '^description:[[:space:]]*[^"'"'"'[:space:]>|].*:[[:space:]]'; then echo "the description in SKILL.md has a colon followed by a space, please reword it"; return 1; fi
 }
 copy() { rsync -a --delete --exclude '/.git/' --exclude '/.gitignore' --exclude '/sync/' --exclude '.DS_Store' "$@"; }
 print() { [ -d "$DEST" ] && (cd "$DEST" && find . -type f ! -name .DS_Store ! -path '*/node_modules/*' -exec shasum {} + | sort | shasum); }
