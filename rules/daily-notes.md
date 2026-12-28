@@ -1,6 +1,6 @@
 # Daily notes
 
-Quick notes while working. Short and rough is fine. Claude reads this file before every section, so a note works from the moment it is saved. Later the notes are sorted into the right rule files, and each note is removed from here once its rule is saved. So this file only holds notes that are still waiting.
+Quick notes while working. Short and rough is fine. Claude reads this file before every section, so a note works from the moment it is saved. Claude sorts the notes into the right rule files by itself, and each note is removed from here once its rule is saved. So this file only holds notes that are still waiting.
 
 **How to add one:** say "note: ..." to Claude while working, or write a line under "New notes" yourself.
 

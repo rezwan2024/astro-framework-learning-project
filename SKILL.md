@@ -15,7 +15,7 @@ At the start of the job, and again at the start of **every section**, read these
 2. `rules/quality-rules.md`: all quality rules, by topic.
 3. `rules/mistakes.md`: what went wrong before and how to avoid it.
 4. `rules/what-may-be-copied.md`: which parts may match exactly and which must be your own.
-5. `rules/daily-notes.md`: new notes that are not sorted yet. They already count.
+5. `rules/daily-notes.md`: new notes that are not sorted yet. They already count. At the start of a job, sort them first (see "Daily notes").
 
 Read when needed:
 
@@ -79,14 +79,20 @@ Work gives small lessons all day. Stopping to write a perfect rule each time wou
 
 Write the date, project and section, what happened, and the kind (wish, mistake or trick). Then go on with the work and mention the note in one short line. Leave out passwords, client names and anything private.
 
-**Sorting:** do it when the user says "sort my design notes". When a section is approved and notes are waiting, say how many and offer to sort them. To sort:
+**Sorting is your job, not the user's.** They should never have to remember or ask for it. If "New notes" holds any note, sort by yourself, without asking first:
+
+- at the start of every job, before reading the rules. This catches notes left by an earlier session or written by hand
+- when the user approves a section, or moves on to the next one
+- before your last report of the job
+
+Also do it whenever the user asks. To sort:
 
 1. Read all new notes and all rule files. Put notes about the same thing together.
 2. Decide for each: a wish goes to `my-rules.md`, a mistake to `mistakes.md` and, if it holds for every project, `quality-rules.md`, a trick to the fitting file in `references/`. A fact about one website goes to that project's notes. If a rule already covers it, make that rule clearer and do not add a second one.
 3. Follow "Changing this skill" below. Ask only when two rules disagree.
 4. Remove each note from `daily-notes.md` as soon as its rule is saved, without asking. First read the rule file again and check that the whole meaning of the note is there. A note that is unclear, or waits for the user's answer, stays.
 5. In the `CHANGELOG.md` line, say which rules came from notes.
-6. Report in a short list: each removed note and the rule it became, and the notes that stay and why.
+6. Tell the user in one or two lines inside your normal report: which rules are new or changed, and which notes stay and why.
 
 ## Changing this skill
 

@@ -14,7 +14,7 @@ Claude then reads the rules, measures the page, builds one section, compares it 
 
 1. **During work** say, for example, "note: the button text was too bold". Claude writes one line in `rules/daily-notes.md` and goes on working. When you correct a section, Claude adds the note without being asked.
 2. The note counts from the next section on, even before it is sorted.
-3. **At the end of the day, or once a week,** say "sort my design notes". Claude turns the notes into rules, joins the ones that repeat, removes each note once its rule is saved, and shows you what changed. Notes that are still unclear stay in the file.
+3. **You do not have to ask for anything else.** Claude sorts the notes by itself at the start of each clone design job, when you approve a section, and before its last report. It turns the notes into rules, joins the ones that repeat, removes each note once its rule is saved, and shows you what changed. Notes that are still unclear stay in the file.
 
 You can also write in `rules/daily-notes.md` yourself.
 

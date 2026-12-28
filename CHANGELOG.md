@@ -2,6 +2,7 @@
 
 Newest at the top. One line each: date, what changed, why.
 
+- 2026-12-29: Notes are sorted without the user asking.
 - 2026-12-29: A daily note is removed as soon as its rule is saved.
 - 2026-12-29: Added daily notes: caught during work, read before every section, sorted into rules later.
 - 2026-12-29: Moved the edit folder to Projects and added auto sync to the installed copy.
