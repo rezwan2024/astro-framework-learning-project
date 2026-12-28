@@ -21,4 +21,3 @@ Example: `- 2026-12-29: Buttons must always have the same height as the referenc
 
 ## New rules (add below)
 
-- TEST LINE
