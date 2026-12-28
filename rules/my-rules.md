@@ -18,6 +18,8 @@ Example: `- 2026-12-29: Buttons must always have the same height as the referenc
 - 2026-12-27: Match gaps, button sizes and text widths by measuring.
 - 2026-12-27: Build one section, then stop for my review, unless I say to do several in a row.
 - 2026-12-27: Do not push or publish until I say so. Show me on the local server first.
+- 2026-12-29: Always use Playwright MCP in an isolated browser: study the reference first, compare after the work, fix, then compare again.
+- 2026-12-29: When I give only a link, do not build the full page at once. Review it, then go section by section.
 
 ## New rules (add below)
 

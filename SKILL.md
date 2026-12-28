@@ -17,6 +17,8 @@ At the start of the job, and again at the start of **every section**, read these
 4. `rules/what-may-be-copied.md`: which parts may match exactly and which must be your own.
 5. `rules/daily-notes.md`: new notes that are not sorted yet. They already count. At the start of a job, sort them first (see "Daily notes").
 
+Read before the first look at the reference: `references/playwright.md`. **Playwright MCP in an isolated browser is required** for studying the reference, for checking the build, and for checking again after every fix.
+
 Read when needed:
 
 - `references/measuring.md`: how to read sizes, CSS rules, colors and motion from a page
@@ -28,35 +30,41 @@ Read when needed:
 
 ### 1. Agree on the job
 
+**A link alone is enough to start.** It means: review the whole page, then build it one section at a time with the user's review after each. It never means building the full page at once, because small mistakes then pile up unseen. Do that only when the user clearly asks for it.
+
 Find out from the message, and ask only what is missing: the reference link, which page or sections, the stack, where the project lives, and who owns the reference design. If the user says nothing about the stack, use the project's own. Read `rules/what-may-be-copied.md` and tell the user in two or three lines what will be your own work.
 
 ### 2. Review the whole reference
 
-Go through the page at desktop (1440 x 900) and phone size (375 x 812, fresh load). Hover and click every element. Then copy `templates/section-checklist.md` into the project's notes folder and fill it in: one part per section, one line per element, hover, animation and phone change. Keep these notes outside the published site.
+With Playwright MCP, go through the page at desktop (1440 x 900) and phone size (375 x 812, fresh load). Hover and click every element. Then copy `templates/section-checklist.md` into the project's notes folder and fill it in: one part per section, one line per element, hover, animation and phone change. Keep these notes outside the published site.
+
+Show the user a short list of the sections and start with the first one.
 
 Order of work: colors, type and spacing tokens first, then header, hero and the rest from top to bottom, unless the user names a section.
 
 ### 3. Build one section
 
 1. Read the five rule files again, and the section's lines in the checklist.
-2. Measure the section: boxes, styles, CSS rules, keyframes, colors on a grid, and motion over time.
+2. Study the section on the reference with Playwright MCP (round 1 in `references/playwright.md`): hover and click everything, and measure boxes, styles, CSS rules, keyframes, colors on a grid, and motion over time.
 3. Find out how each picture or animated part is really made before making your own.
 4. Build from the numbers. Put texts in one data file and tokens in one style file.
 5. Check the build and types.
 
-### 4. Check it before saying it is done
+### 4. Check it with Playwright MCP, fix, and check again
+
+These are rounds 2 and 3 in `references/playwright.md`.
 
 1. Write a list of every visible element in the section, down to each icon, label, gap and gradient, including those inside pictures.
 2. Capture each one enlarged about 4 times on both sites, as a pair, and look at each pair: shape, color, background, gap, text, hover.
 3. Compare heights and positions as numbers, on desktop and phone.
 4. Record the motion on both sites the same way and compare the numbers.
-5. Fix and repeat. A row that cannot pass is named in the report.
+5. Fix every difference, then compare again with Playwright MCP, including the parts next to the fix. Repeat until all rows pass. A row that cannot pass is named in the report.
 
 A pair you did not open and look at does not count as checked.
 
 ### 5. Report, then stop
 
-Use `templates/report.md`. Say what still differs before the user finds it. Then stop for the user's review, unless they asked for several sections in a row.
+Use `templates/report.md`. Say what still differs before the user finds it. Then stop for the user's review, unless they asked for several sections in a row. When they approve, start the next section with step 3.
 
 ### 6. Learn from every correction
 

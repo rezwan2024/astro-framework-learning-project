@@ -1,6 +1,6 @@
 # Measuring a page
 
-Use `tools/clone.mjs` (see `tools/README.md`) for the common work. For anything else, use the Playwright browser tools in a fresh, isolated context, so cookies and sign-ins do not mix in. Choose the most private option on cookie banners. Do not submit forms on the reference.
+Measure with Playwright MCP in an isolated context (see `playwright.md`). `tools/clone.mjs` gives the common numbers and overlay pictures faster and can be used beside it. Choose the most private option on cookie banners. Do not submit forms on the reference.
 
 ## What to read
 
