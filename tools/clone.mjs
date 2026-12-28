@@ -146,12 +146,20 @@ const readItems = (root) => {
         if (drawn) { item.drawnW = r(drawn.width); item.drawnH = r(drawn.height); }
         item.colors = [...new Set(shapes.flatMap((s) => { const k = getComputedStyle(s); return [k.fill, k.stroke]; }).filter((v) => v !== 'none').map(hex))].filter((v) => v.length < 9 || !v.endsWith('00')).sort().slice(0, 8).join(' ');
       }
+      if (tag === 'img') { item.src = e.currentSrc || e.src; item.fit = c.objectFit; item.filtered = c.filter !== 'none'; }
       items.push(item);
+      continue;
+    }
+    // Icons that are not pictures in the code: a mask on a coloured element, or a letter of an icon font in ::before or ::after.
+    const masked = (c.maskImage || c.webkitMaskImage || 'none') !== 'none';
+    const glyph = !e.children.length && !e.textContent.trim() && ['::before', '::after'].some((q) => !['none', 'normal', '""'].includes(getComputedStyle(e, q).content));
+    if (masked || glyph) {
+      items.push({ kind: 'picture', tag: 'icon', name: cut(e.getAttribute('aria-label') || ''), ...box(b), colors: hex(masked ? c.backgroundColor : c.color) });
       continue;
     }
     const bg = hex(c.backgroundColor), edge = parseFloat(c.borderTopWidth) > 0 && c.borderTopStyle !== 'none';
     if (c.backgroundImage !== 'none' || !(bg.length === 9 && bg.endsWith('00')) || edge) {
-      items.push({ kind: 'box', name: cut(e.innerText || ''), ...box(b), bg: c.backgroundImage !== 'none' ? 'picture or gradient' : bg, radius: c.borderTopLeftRadius, border: edge ? `${c.borderTopWidth} ${hex(c.borderTopColor)}` : 'none' });
+      items.push({ kind: 'box', name: cut(e.innerText || ''), ...box(b), bg: c.backgroundImage !== 'none' ? 'picture or gradient' : bg, radius: (c.borderTopLeftRadius.endsWith('%') ? parseFloat(c.borderTopLeftRadius) / 100 * b.width : parseFloat(c.borderTopLeftRadius)) >= Math.min(b.width, b.height) / 2 - 0.5 ? 'fully round' : c.borderTopLeftRadius, border: edge ? `${c.borderTopWidth} ${hex(c.borderTopColor)}` : 'none' });
     }
   }
 
@@ -274,6 +282,47 @@ try {
     const tol = number('tolerance', 1), ignore = new Set(typeof opt.ignore === 'string' ? opt.ignore.split(',') : []);
     const [a, b] = await Promise.all([open(rest[0], rest[1]), open(rest[2], rest[3])]);
     const [A, B] = await Promise.all([a, b].map((s) => s.section.evaluate(readItems)));
+    // Small pictures in <img> (icons): the file is fetched and its drawn part measured by the see-through edge.
+    const work = await studio(), measured = new Map();
+    const measure = async (site, items) => Promise.all(items.filter((i) => i.tag === 'img' && i.src && Math.max(i.w, i.h) <= 96).map(async (item) => {
+      const id = `${item.src}|${item.w}x${item.h}|${item.fit}`;
+      if (!measured.has(id)) measured.set(id, (async () => {
+        try {
+          let url = item.src;
+          if (!url.startsWith('data:')) {
+            const answer = await site.page.context().request.get(url, { timeout: 8000 });
+            url = `data:${(answer.headers()['content-type'] || 'image/png').split(';')[0]};base64,${(await answer.body()).toString('base64')}`;
+          }
+          return await work.evaluate(async ({ url, w, h, fit }) => {
+            const img = new Image(); img.src = url; await img.decode();
+            const k = 8, cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+            const c = new OffscreenCanvas(cw, ch).getContext('2d');
+            let dw = cw, dh = ch;
+            if (fit !== 'fill' && img.naturalWidth && img.naturalHeight) {
+              const f = (fit === 'cover' ? Math.max : Math.min)(cw / img.naturalWidth, ch / img.naturalHeight);
+              dw = img.naturalWidth * f; dh = img.naturalHeight * f;
+            }
+            c.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+            const d = c.getImageData(0, 0, cw, ch).data, bins = new Map();
+            let x0 = cw, y0 = ch, x1 = -1, y1 = -1, solid = 0;
+            for (let p = 0; p < d.length; p += 4) {
+              if (d[p + 3] > 24) { const x = p / 4 % cw, y = Math.floor(p / 4 / cw); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+              if (d[p + 3] > 200) {
+                solid++;
+                const key = d[p] >> 4 << 8 | d[p + 1] >> 4 << 4 | d[p + 2] >> 4, bin = bins.get(key) || bins.set(key, [0, 0, 0, 0]).get(key);
+                bin[0]++; bin[1] += d[p]; bin[2] += d[p + 1]; bin[3] += d[p + 2];
+              }
+            }
+            if (x1 < 0) return null;
+            const colors = [...bins.values()].filter((bin) => bin[0] / solid >= 0.1).map((bin) => '#' + [1, 2, 3].map((i) => Math.round(bin[i] / bin[0]).toString(16).padStart(2, '0')).join('')).sort().join(' ');
+            return { drawnW: Math.round((x1 - x0 + 1) / k * 100) / 100, drawnH: Math.round((y1 - y0 + 1) / k * 100) / 100, colors };
+          }, { url, w: item.w, h: item.h, fit: item.fit });
+        } catch { return null; }
+      })());
+      const drawn = await measured.get(id);
+      if (drawn) { item.drawnW = drawn.drawnW; item.drawnH = drawn.drawnH; if (!item.filtered) item.colors = drawn.colors; }
+    }));
+    await Promise.all([measure(a, A), measure(b, B)]);
     const LIMIT = { x: tol, y: tol, w: tol, h: tol, drawnW: tol, drawnH: tol, size: 0.25, lineHeight: 0.5, spacing: 0.1, weight: 0, lines: 0 };
     const WORD = { x: 'left', y: 'top', w: 'width', h: 'height', drawnW: 'drawn width', drawnH: 'drawn height', size: 'font size', weight: 'font weight', lineHeight: 'line height', spacing: 'letter spacing', lines: 'lines', color: 'color', case: 'letter case', colors: 'colors', bg: 'background', radius: 'corners', border: 'border' };
     const round = (n) => Math.round(n * 100) / 100;
@@ -308,23 +357,25 @@ try {
         if (ignore.has(k) || p[k] === undefined || q[k] === undefined) continue;
         if (typeof p[k] === 'number' && typeof q[k] === 'number') {
           const d = q[k] - p[k];
-          if (Math.abs(d) > LIMIT[k]) { out.push(`${WORD[k]} ${p[k]} -> ${q[k]} (${d > 0 ? '+' : ''}${round(d)})`); score = Math.max(score, k === 'lines' ? 50 : Math.abs(d)); }
+          if (Math.abs(d) > LIMIT[k]) { out.push(`${WORD[k]} ${p[k]} -> ${q[k]} (${d > 0 ? '+' : ''}${round(d)})`); score = Math.max(score, k === 'lines' ? 50 : k === 'weight' ? 0.5 : Math.abs(d)); }
         } else if (!closeText(p[k], q[k])) { out.push(`${WORD[k]} ${p[k] || 'none'} -> ${q[k] || 'none'}`); score = Math.max(score, 5); }
       }
       if (out.length) lines.push([score, `${label(p, A)}${p.kind === 'text' && key(p) !== key(q) ? ` (build: "${q.name}")` : ''}  at ${Math.round(p.x)},${Math.round(p.y)}\n    ${out.join('\n    ')}`]);
     }
     lines.sort((p, q) => q[0] - p[0]);
+    const texts = groups[0][0].pairs.length + groups[1][0].pairs.length, fontOnly = lines.filter((l) => /font weight|letter spacing/.test(l[1])).length;
+    const tip = texts > 4 && fontOnly > texts * 0.6 && !ignore.has('weight') ? ['Most texts differ in font weight or letter spacing. With a replacement font that is expected, when widths and darkness were tuned: add --ignore weight,spacing to see the rest more clearly.'] : [];
     const restA = [...groups[1][0].restA, ...groups[2][0].restA, ...groups[3][0].restA], restB = [...groups[1][0].restB, ...groups[2][0].restB, ...groups[3][0].restB];
     const list = (items, all) => items.map((i) => `  ${label(i, all)}  at ${Math.round(i.x)},${Math.round(i.y)}, ${i.w} x ${i.h}`);
     const text = [
       `Values are: reference -> build. Places are measured from the top left corner of the section.`,
       `${compared} pairs compared, ${lines.length} differ. Without a partner: ${restA.length} on the reference, ${restB.length} on the build.`,
-      '', ...lines.map((l) => l[1]),
+      ...tip, '', ...lines.map((l) => l[1]),
       '', `Only on the reference (missing, moved far, or paired wrongly):`, ...list(restA, A),
       '', `Only on the build:`, ...list(restB, B),
     ].join('\n');
     save(`diff${opt.phone ? '-phone' : ''}.txt`, text);
-    console.log(text.split('\n').slice(0, 2).join('\n'));
+    console.log(text.split('\n').slice(0, 2 + tip.length).join('\n'));
     console.log(lines.slice(0, 12).map((l) => l[1]).join('\n'));
     if (lines.length > 12) console.log(`... and ${lines.length - 12} more in the file`);
     console.log('Read the whole file. The command pairs elements by text and place, so check a surprising line by eye before changing code.');
