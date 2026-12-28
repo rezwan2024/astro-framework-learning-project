@@ -62,9 +62,17 @@ With Playwright MCP, go through the page at desktop (1440 x 900) and phone size 
 
 Copy `templates/clone-notes.md` to `clone-notes/<site>.md` in the project and fill it in: the tokens, then one part per section with one line per element, hover, animation and phone change. Add `clone-notes/` to the project's `.gitignore`, because it will hold pictures of someone else's site.
 
-Show the user the short list of sections. Order of work: colors, type and spacing tokens first, then header, hero and the rest from top to bottom, unless the user names a section.
+Show the user the short list of sections. Order of work: colors, type and spacing tokens first, then header, hero and the rest from top to bottom, unless the user names a section. A slim menu bar that belongs to the whole website is built together with the hero, because they are seen as one screen. Its drop-down menus are a section of their own.
 
 ### 3. Build one section
+
+**The local link comes first.** Before the design work of the job starts, even before pictures or 3D objects are made:
+
+- Make sure the local server runs. Create the page with its own address, even if it only holds the title, and open it once in the isolated Playwright browser.
+- Send the user the full address, for example `http://localhost:4322/my-page`, in a message of its own, and say that the page will fill up while you work.
+- Put unfinished work on that page as soon as it can be seen, so the user can follow it. Pictures that still need work go on the page as real drafts.
+
+**Check while building, not only at the end.** After each part (bar, headline, picture, button), capture the local page and the reference in the isolated Playwright browser at the same size, compare them, fix, and look again. Then build the next part. Step 4 is the full check after that, not the first one.
 
 1. Read the five rule files again, and the section's part in the clone notes.
 2. Study the section on the reference with Playwright MCP: hover and click everything, and measure boxes, styles, CSS rules, keyframes, colors on a grid, and motion over time.
