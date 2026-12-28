@@ -63,11 +63,11 @@ const into = (page, selector) => page.locator(selector).first().evaluate((e) => 
 
 /* Records what the screen itself shows: opening picture, film, fades and end picture together. */
 async function screen(url, selector, piece) {
-  const page = await (await browser.newContext(size)).newPage(); await page.addInitScript((q) => { window.__began = null; const wait = setInterval(() => { const root = document.querySelector(q), v = root?.matches('video') ? root : root?.querySelector('video'); if (!v) return; clearInterval(wait); v.addEventListener('playing', () => { window.__began ??= (performance.timeOrigin + performance.now()) / 1000; }); if (!v.paused && v.readyState > 2) window.__began ??= (performance.timeOrigin + performance.now()) / 1000; }, 2); }, selector);
+  const page = await (await browser.newContext(size)).newPage(); await page.addInitScript((q) => { window.__began = null; const wait = setInterval(() => { const root = document.querySelector(q), v = root?.matches('video') ? root : root?.querySelector('video'); if (!v) return; clearInterval(wait); v.addEventListener('durationchange', () => { if (v.duration > 0 && v.duration < 1e5) window.__long = v.duration; }); if (v.duration > 0) window.__long = v.duration; v.addEventListener('playing', () => { window.__began ??= (performance.timeOrigin + performance.now()) / 1000; }); if (!v.paused && v.readyState > 2) window.__began ??= (performance.timeOrigin + performance.now()) / 1000; }, 2); }, selector);
   const cdp = await page.context().newCDPSession(page), shots = [];
   cdp.on('Page.screencastFrame', (f) => { shots.push([f.metadata.timestamp, f.data]); cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); });
   await cdp.send('Page.startScreencast', { format: 'png', everyNthFrame: 1 }); await page.goto(url, { waitUntil: 'load', timeout: 45000 }); await into(page, selector); await page.waitForTimeout(time); await cdp.send('Page.stopScreencast');
-  const long = await page.evaluate((q) => { const root = document.querySelector(q), v = root?.matches('video') ? root : root?.querySelector('video'); return v?.duration || null; }, selector);
+  const long = await page.evaluate(() => window.__long ?? null);   // some pages remove the film when it is over
   const b = await page.locator(selector).first().boundingBox(), began = (await page.evaluate(() => window.__began)) ?? shots[0][0]; await shut(page);
   // Time 0 = the moment the film starts. The last picture before it is kept, so a jump from the opening picture to the film shows too.
   const first = Math.max(0, shots.findLastIndex((f) => f[0] < began)); shots.splice(0, first);
@@ -109,7 +109,7 @@ async function report(name, A, B) {
   }
   if (name === 'screen') {   // the moment when the film takes over from the opening picture
     const upTo = Number(opt.start ?? 0.45), jump = (S) => { let m = { x: 0, y: 0, contrast: 1, light: 0 }; S.frames.forEach((f, i) => { if (S.times[i] > upTo) return; const d = moved(S, S.frames[0], f); m = { x: Math.max(m.x, Math.abs(d.x)), y: Math.max(m.y, Math.abs(d.y)), contrast: Math.abs(d.contrast - 1) > Math.abs(m.contrast - 1) ? d.contrast : m.contrast, light: Math.max(m.light, change(S.frames[0], f)) }; }); return m; }, a = jump(A), b = jump(B);
-    const say = (m) => `${m.x.toFixed(3)}px sideways, ${m.y.toFixed(3)}px up or down, contrast x${m.contrast.toFixed(3)}, difference ${m.light.toFixed(1)}`; text.push(`  jump in the first ${upTo}s: reference ${say(a)}`, `                          build     ${say(b)}${b.y > a.y + 0.05 || b.x > a.x + 0.05 || b.light > a.light + 2 ? '   <-- LOOK HERE' : ''}`);
+    const say = (m) => `${m.x.toFixed(3)}px sideways, ${m.y.toFixed(3)}px up or down, contrast x${m.contrast.toFixed(3)}, difference ${m.light.toFixed(1)}`; text.push(`  jump in the first ${upTo}s: reference ${say(a)}`, `                          build     ${say(b)}${b.light > 0.3 && (b.y > a.y + 0.05 || b.x > a.x + 0.05 || b.light > a.light + 2) ? '   <-- LOOK HERE' : ''}`);
   }
   writeFileSync(join(out, `${name}.txt`), lines.join('\n') + '\n'); console.log(`\n${lines[0]}\n${text.join('\n')}\n  every frame: ${join(out, name + '.txt')}`);
   // Map of change: how much each point changes over the whole time. Dark = changes. Left reference, right build, then only what changes more on the build (red).
