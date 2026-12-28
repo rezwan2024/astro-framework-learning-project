@@ -14,6 +14,8 @@ Where things are:
 - `src/pages/animation.astro` is a separate practice page (`/animation`) for a made-up studio, "Stillstack", with its own artwork:
   - `tools/cairn/` renders the glass stones as separate light layers and saves them in `src/assets/animation/`.
   - `src/components/animation/CairnHero.astro` makes the phone and desktop files, and `src/scripts/cairn.ts` moves the light.
+- `src/pages/design-challange.astro` is the list of all practice designs (`/design-challange`).
+  Its rows come from `src/data/practice.ts`. Every new design gets its own page and one entry at the top of that list.
 - `src/layouts/Base.astro` is the page shell with the header.
 - `src/components/header/` is the header and mega menu (a React island).
 - `src/data/site.ts` holds the text. `public/images/` holds the pictures.

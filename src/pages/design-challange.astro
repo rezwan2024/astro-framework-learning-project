@@ -1,0 +1,50 @@
+---
+/*
+  /design-challange: a table of every practice design, each linked to its own page.
+  The rows come from src/data/practice.ts, so a new design only needs a new entry there.
+
+  It is a list of separate designs, so it does not use the Base layout (that is the Praxis header and footer).
+  It is plain Astro: no JavaScript is sent to the browser.
+*/
+import '../styles/global.css';
+import '../styles/design-challange.css';
+import { practiceDesigns } from '../data/practice';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Practice site: ask search engines not to list it. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="A list of practice designs built with Astro, each on its own page." />
+    <title>Design challenge</title>
+  </head>
+  <body class="challenge">
+    <main class="challenge__page">
+      <h1>Design challenge</h1>
+      <p class="challenge__intro">Daily design practice: a section, an animation or a full page, each built with Astro on its own page. Newest first.</p>
+
+      {/* The roles repeat what a table already is. They are needed because the phone layout
+          changes "display", and some browsers then stop telling screen readers it is a table. */}
+      <table role="table" aria-label="Practice designs">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Name</th>
+            <th role="columnheader" scope="col">URL</th>
+            <th role="columnheader" scope="col">Summary</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {practiceDesigns.map((design) => (
+            <tr role="row">
+              <th role="rowheader" scope="row">{design.name}</th>
+              <td role="cell" class="challenge__url"><a href={design.url}>{design.url === '/' ? '/ (home page)' : design.url}</a></td>
+              <td role="cell">{design.summary}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </main>
+  </body>
+</html>
