@@ -15,6 +15,11 @@ export type PracticeDesign = {
 
 export const practiceDesigns: PracticeDesign[] = [
   {
+    name: 'Olive RoomView home display',
+    url: '/roomview',
+    summary: 'Opening section of a product page for a made-up home display. Five 3D devices that turn in a short film, with custom light and shadows.',
+  },
+  {
     name: 'Stillstack glass stones',
     url: '/animation',
     summary: 'Animation for a made-up web studio. A stack of glass stones with light that moves across it, made with custom artwork.',

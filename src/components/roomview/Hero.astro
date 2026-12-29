@@ -1,0 +1,62 @@
+---
+/*
+  "Welcome" part of /roomview: headline with logo, the opening film, a button and two prices.
+
+  The film is made of three layers in the same place:
+    start picture   the film's own first frame, shown while the film loads. It must be exactly that frame, or the devices jump when the film starts
+    film            plays once, without sound, and stays on its last frame
+    end picture     shown instead of the film when it cannot play, or when the visitor asked for less movement
+  tools/roomview/ renders all of them. src/scripts/roomview-hero.ts starts the film.
+*/
+import { getImage } from 'astro:assets';
+import OliveMark from './OliveMark.astro';
+import { brand, hero, product } from '../../data/roomview';
+import largeEnd from '../../assets/roomview/large-end.webp';
+import wideStart from '../../assets/roomview/wide-start.webp';
+import wideEnd from '../../assets/roomview/wide-end.webp';
+import smallStart from '../../assets/roomview/small-start.webp';
+import smallEnd from '../../assets/roomview/small-end.webp';
+import tallStart from '../../assets/roomview/tall-start.webp';
+import tallEnd from '../../assets/roomview/tall-end.webp';
+
+const file = async (src: ImageMetadata) => (await getImage({ src, format: 'webp', quality: 95 })).src;
+/* tall = phones, small = normal screens (1 dot per pixel), wide = sharp screens, large = sharp screens above 1440px */
+const frames = [
+  { name: 'start', alt: '', large: await file(wideStart), wide: await file(wideStart), small: await file(smallStart), tall: await file(tallStart) },
+  { name: 'end', alt: hero.picture, large: await file(largeEnd), wide: await file(wideEnd), small: await file(smallEnd), tall: await file(tallEnd) },
+];
+---
+<section class="welcome" id="top">
+  <div class="welcome-head">
+    <h1>
+      <span class="welcome-word">{hero.greeting}</span>
+      <span class="welcome-logo" role="img" aria-label={`${brand} ${product}`}>
+        <OliveMark class="welcome-mark" />
+        <span class="welcome-name" aria-hidden="true">{product}</span>
+      </span>
+    </h1>
+  </div>
+
+  <div class="film" data-film>
+    <video muted playsinline preload="none" tabindex="-1" aria-hidden="true" data-wide="/films/roomview-wide.mp4" data-small="/films/roomview-small.mp4" data-tall="/films/roomview-tall.mp4"></video>
+    {frames.map((f) => (
+      <picture class={`film-${f.name}`}>
+        <source media="(max-width: 734px)" srcset={f.tall} width="840" height="584" />
+        <source media="(max-resolution: 1.4dppx)" srcset={f.small} width="1510" height="482" />
+        <source media="(min-width: 1441px)" srcset={f.large} width="2520" height="804" />
+        <img src={f.wide} width="2520" height="804" alt={f.alt} fetchpriority={f.name === 'start' ? 'high' : 'auto'} />
+      </picture>
+    ))}
+  </div>
+
+  <div class="welcome-buy">
+    <a class="buy" href="#prices">{hero.button}</a>
+    <ul id="prices">
+      {hero.prices.map((p) => <li>{p}</li>)}
+    </ul>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/roomview-hero';
+</script>

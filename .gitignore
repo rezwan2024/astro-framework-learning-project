@@ -4,3 +4,5 @@ dist
 .DS_Store
 .env*
 .cloudflare
+# Pictures and measurements of other sites, for own use only
+clone-notes

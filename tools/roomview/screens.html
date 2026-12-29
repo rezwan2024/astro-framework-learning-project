@@ -1,0 +1,140 @@
+<!doctype html>
+<!-- The pictures shown on the RoomView devices, each drawn as a 1000 x 1000 block. render.mjs opens this page and saves every block. -->
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: Inter; src: url(../../node_modules/@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2); font-weight: 100 900; }
+  body { margin: 0; background: #333; }
+  .s { position: relative; width: 1000px; height: 1000px; overflow: hidden; font-family: Inter; color: #fff; background: #000; margin-bottom: 20px; font-optical-sizing: auto; }
+  .s > *, .a { position: absolute; }
+  svg { overflow: visible; }
+  .full { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .card { border-radius: 74px; background: linear-gradient(150deg, #ffffff1c, #ffffff08 45%, #ffffff05); box-shadow: inset 0 0 0 2.5px #ffdf9a5c, inset 0 3px 5px #ffe9b06a, inset 0 0 30px #ffc46a40; }
+  .mid { text-align: center; white-space: nowrap; }
+</style>
+<div class="s" id="clock"></div>
+<div class="s" id="call">
+  <div class="full" id="room"></div>
+  <img class="full" src="screens/cut-call.png" style="filter:drop-shadow(0 4px 22px #2a221c44)" />
+  <div style="left:91px;top:75px;font-size:78px;letter-spacing:-1.5px;color:#fffffff0;text-shadow:0 2px 14px #0005">Nadia</div>
+  <div id="other" style="left:0;top:0"></div>
+  <div id="buttons" style="left:0;top:0"></div>
+</div>
+<div class="s" id="smile">
+  <img class="full" src="screens/wall-green.jpg" />
+  <svg class="full" viewBox="0 0 1000 1000" id="digits"></svg>
+  <img class="full" src="screens/cut-smile.png" style="filter:drop-shadow(-10px 10px 34px #1a332a66)" />
+</div>
+<div class="s" id="home"></div>
+<div class="s" id="music"></div>
+<div class="s" id="flowers">
+  <img class="full" src="screens/wall-warm.jpg" /><div class="full" style="background:linear-gradient(155deg,#c48f6000 5%,#a06c4488 55%,#8a583799),repeating-linear-gradient(38deg,#ffe2b800 0 150px,#ffe2b826 210px 260px,#ffe2b800 330px)"></div>
+  <div class="mid" style="left:0;width:1000px;top:-34px;font-size:308px;line-height:1.26;font-weight:600;letter-spacing:-4px;transform:scaleY(1.08);transform-origin:top;color:#ffc592b8;-webkit-text-stroke:4px #ffe3bcaa;text-shadow:0 0 24px #fff3">10:09</div>
+  <img class="full" src="screens/cut-flowers.png" style="filter:drop-shadow(0 6px 34px #4b2a1688) saturate(1.25) contrast(1.08);transform:scale(.93);transform-origin:50% 100%" />
+</div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const at = (x, y, html, css = '') => `<div class="a" style="left:${x}px;top:${y}px;white-space:nowrap;${css}">${html}</div>`;
+  const mid = (x, y, html, css = '') => at(x, y, html, `transform:translateX(-50%);text-align:center;${css}`);
+  const ico = (x, y, size, body, extra = '') => `<svg class="a" style="left:${x - size / 2}px;top:${y - size / 2}px" width="${size}" height="${size}" viewBox="0 0 24 24" fill="#fff" ${extra}>${body}</svg>`;
+  const face = (cx, cy, r, o) => {
+    let s = '';
+    for (let i = 0; i < 60; i++) {
+      const big = i % 5 === 0;
+      if (o.only5 && !big) continue;
+      s += `<rect x="${-(big ? o.w : o.w / 2) / 2}" y="${-r}" width="${big ? o.w : o.w / 2}" height="${big ? o.len : o.len * 0.75}" rx="${o.w / 2}" fill="#fff" opacity="${big ? 1 : 0.6}" transform="rotate(${i * 6})"/>`;
+    }
+    if (o.numbers) for (let n = 1; n <= 12; n++) { const a = (n * Math.PI) / 6; s += `<text x="${Math.sin(a) * r * 0.77}" y="${-Math.cos(a) * r * 0.77 + r * 0.075}" font-size="${r * 0.215}" font-weight="600" text-anchor="middle" fill="#fff">${n}</text>`; }
+    const hand = (deg, len, w, c) => `<g transform="rotate(${deg})"><rect x="${-w / 4}" y="${-len * 0.25}" width="${w / 2}" height="${len * 0.25}" fill="${c}"/><rect x="${-w / 2}" y="${-len}" width="${w}" height="${len * 0.78}" rx="${w / 2}" fill="${c}"/></g>`;
+    s += hand(304.5, r * 0.55, r * 0.085, '#fff') + hand(57, r * 0.945, r * 0.085, '#fff');
+    if (o.thin) s += `<rect x="-1.500" y="-22" width="3" height="${r + 20}" fill="#e2d3bd" opacity=".75"/>`;
+    s += o.second ? `<rect x="-2" y="${-r * 0.93}" width="4" height="${r * 1.15}" fill="${o.second}" transform="rotate(180)"/><circle r="11" fill="${o.second}"/><circle r="4.500" fill="#4a3000"/>` : `<circle r="7" fill="#fff"/>`;
+    return `<svg class="a" style="left:${cx}px;top:${cy}px" width="1" height="1">${s}</svg>`;
+  };
+  const note = '<path d="M9 4.2 19.2 2v13.2a2.9 2.9 0 1 1-1.7-2.6V6.3L10.700 7.700v9.800a2.900 2.900 0 1 1-1.700-2.600z"/>';
+
+  // A tile of glass. Corners in the order top left, top right, bottom right, bottom left: [size, bend]. Beside the screen's own corner it is larger.
+  const IN = [58, 2.5], OUT = [153, 2.62];
+  const shape = (x, y, w, h, c) => {
+    const turn = ([r, b], cx, cy, sx, sy, back) => { const p = Array.from({ length: 41 }, (_, i) => { const t = (i / 40) * Math.PI / 2; return [cx + sx * r * (1 - Math.cos(t) ** (2 / b)), cy + sy * r * (1 - Math.sin(t) ** (2 / b))]; }); return back ? p.reverse() : p; };
+    return 'M' + [...turn(c[0], x, y, 1, 1), ...turn(c[1], x + w, y, -1, 1, true), ...turn(c[2], x + w, y + h, -1, -1), ...turn(c[3], x, y + h, 1, -1, true)].map((q) => q.map((v) => v.toFixed(2)).join(' ')).join('L') + 'Z';
+  };
+  $('clock').innerHTML =
+    at(91, 70, '<span style="color:#ffa91f">Wed</span> <span style="color:#a6a6ab">Apr</span>', 'font-size:96px;font-weight:500;letter-spacing:-3px') +
+    at(198, 134, '1', 'font-size:345px;font-weight:600;line-height:1.1') +
+    face(733, 266, 196, { w: 6, len: 15, numbers: true, second: '#ffa91f' }) +
+    `<img class="a" src="screens/jump.jpg" style="left:63px;top:530px;width:219px;height:217px;object-fit:cover;border-radius:18px" />` +
+    ico(445, 562, 74, note.replaceAll('<path', '<path fill="#ffa91f"')) +
+    at(531, 518, 'San Francisco <svg width="30" height="30" viewBox="0 0 24 24" fill="#ffa91f"><path d="M22 2 14 22l-3-9-9-3z"/></svg>', 'font-size:47px;color:#ffa91f;font-weight:500;letter-spacing:-1px') +
+    at(533, 558, '54°', 'font-size:203px;font-weight:570;letter-spacing:-7px;line-height:1.1') +
+    `<svg class="a" style="left:530px;top:793px" width="70" height="56" viewBox="0 0 70 56"><g transform="translate(46 22)" fill="#ffd021"><circle r="11"/>${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<rect x="-2" y="-21" width="4" height="7" rx="2" transform="rotate(${a})"/>`).join('')}</g><path d="M16 54a13 13 0 0 1-1-26 18 18 0 0 1 35-3 14.500 14.500 0 0 1 1 29z" fill="#fff"/></svg>` +
+    at(531, 849, 'Partly Cloudy<br>H:57° L:49°', 'font-size:39.500px;line-height:1.2;letter-spacing:-.3px;font-weight:400;color:#dcdcdc') +
+    at(63, 760, 'PAPER KITES', 'font-size:35px;font-weight:480;letter-spacing:.6px;color:#e4e4e4') + at(63, 803, 'Ines Valero', 'font-size:36px;color:#727276') +
+    at(62, 858, '<svg width="38" height="38" viewBox="0 0 24 24" fill="#fff" style="vertical-align:-3px"><path d="M5 2v20l17-10z"/></svg> Play', 'font-size:45px;font-weight:450;color:#e8e8e8;background:#373739;border-radius:44px;padding:11px 40px');
+
+  $('other').innerHTML = `<svg class="a" width="1000" height="1000" viewBox="0 0 1000 1000" style="left:0;top:0;filter:drop-shadow(0 6px 26px #0004)"><defs><clipPath id="pip"><path d="${shape(649, 61.5, 295, 293.5, Array(4).fill([104, 2.62]))}"/></clipPath></defs><g clip-path="url(#pip)"><image href="screens/man.jpg" x="649" y="61" width="295" height="295"/><path d="${shape(649, 61.5, 295, 293.5, Array(4).fill([104, 2.62]))}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5"/></g></svg>`;
+  const round = (x, bg, icon) => `<div class="a" style="left:${x - 77}px;top:785px;width:156px;height:156px;border-radius:50%;background:${bg}"></div>` + icon;
+  $('buttons').innerHTML =
+    round(140, '#fff', ico(140, 863, 84, '<rect x="1.500" y="5.500" width="14" height="13" rx="3.500" fill="#34c759"/><path d="m17 10.500 5-3.500v10l-5-3.500z" fill="#34c759" stroke="#34c759" stroke-linejoin="round"/>')) +
+    round(379, '#fff', ico(379, 863, 72, '<rect x="8.500" y="1.500" width="7" height="13" rx="3.500" fill="#ff8a1f"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v4M8.500 22h7" fill="none" stroke="#ff8a1f" stroke-width="1.700" stroke-linecap="round"/>')) +
+    round(623, '#ffffff40;box-shadow:inset 0 0 0 2px #ffffff80;backdrop-filter:blur(5px)', ico(623, 863, 70, '<circle cx="5" cy="12" r="2.200"/><circle cx="12" cy="12" r="2.200"/><circle cx="19" cy="12" r="2.200"/>')) +
+    round(861, '#e0201c', ico(861, 863, 63, '<path d="m4 4 16 16M20 4 4 20" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/>'));
+
+  // The room behind the caller: a light wall with own abstract prints
+  const print = (x, y, w, h, body) => `<g transform="translate(${x} ${y})"><rect x="6" y="10" width="${w}" height="${h}" fill="#0003"/><rect width="${w}" height="${h}" fill="#d8b48a"/><rect x="9" y="9" width="${w - 18}" height="${h - 18}" fill="#f3efe8"/><svg x="26" y="26" width="${w - 52}" height="${h - 52}" viewBox="0 0 100 130" preserveAspectRatio="none">${body}</svg></g>`;
+  $('room').innerHTML = `<svg class="full" viewBox="0 0 1000 1000"><defs><linearGradient id="w" x2=".4" y2="1"><stop stop-color="#b0aaa4"/><stop offset=".45" stop-color="#d2cdca"/><stop offset="1" stop-color="#c3bdb9"/></linearGradient></defs><rect width="1000" height="1000" fill="url(#w)"/><path d="M0 0H1000V70L0 190Z" fill="#a59e98"/>`
+    + print(-60, 230, 250, 300, '<rect width="100" height="130" fill="#e9e4da"/>' + [8, 32, 56, 80, 104].map((y) => `<rect y="${y}" width="100" height="13" fill="#4a68a0"/>`).join('') + '<circle cx="34" cy="50" r="30" fill="#c96f35"/>')
+    + print(-50, 585, 220, 330, '<rect width="100" height="130" fill="#2f8f55"/>' + [[25, 30], [62, 22], [45, 58], [80, 55], [20, 80], [62, 92]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="#f4f0e4"/><circle cx="${x}" cy="${y}" r="4" fill="#e0b03a"/>`).join(''))
+    + print(790, 330, 280, 420, '<rect width="100" height="130" fill="#e8d9c8"/><rect width="100" height="58" fill="#3a3f86"/><path d="M12 50C20 10 40 60 48 16 58 50 74 8 84 48" fill="none" stroke="#e0483a" stroke-width="9" stroke-linecap="round"/><path d="M50 62c34 0 40 22 40 34S74 124 50 124 10 112 10 96 16 62 50 62z" fill="#ea9a86"/><path d="M30 68v50M50 62v62M70 68v50" stroke="#c4553f" stroke-width="4"/>') + '</svg>';
+
+  // Tall glass digits, own drawing: flat ends, a little rounded, lighter at the edges, and the wall shows through
+  const line = { 0: 'M27 82a55 55 0 0 1 110 0V330a55 55 0 0 1-110 0Z', 9: 'M137 206a55 55 0 0 1-110 0V82a55 55 0 0 1 110 0V330a55 55 0 0 1-110 0V287' };
+  const glyphs = (st) => `<path d="M113 128 166 66Q169 62 175 62H212Q220 62 220 70V454Q220 462 212 462H176Q168 462 168 454V134L122 172Q113 178 113 168Z" ${st.replace(/stroke-width="[^"]+"/, '').replace('stroke=', 'fill=')}/>` + [['0', 253], ['0', 534], ['9', 725]].map(([n, x]) => `<path d="${line[n]}" transform="translate(${x} 56)" fill="none" ${st}/>`).join('');
+  $('digits').innerHTML = `<defs><mask id="gl"><rect width="1000" height="1000" fill="#000"/>${glyphs('stroke="#fff" stroke-width="53"')}</mask><filter id="rim" x="-5%" y="-5%" width="110%" height="110%"><feMorphology in="SourceAlpha" operator="erode" radius="2.200" result="e"/><feGaussianBlur in="e" stdDeviation="2" result="f"/><feComposite in="SourceGraphic" in2="f" operator="out"/></filter><linearGradient id="g" x2="0" y2="1"><stop stop-color="#a9dfca" stop-opacity=".46"/><stop offset=".5" stop-color="#a6dcc8" stop-opacity=".36"/><stop offset="1" stop-color="#c4f0dc" stop-opacity=".58"/></linearGradient></defs>
+    <g mask="url(#gl)"><image href="screens/wall-green.jpg" x="-14" y="16" width="1000" height="1000"/><rect width="1000" height="1000" y="0" fill="url(#g)"/></g><g filter="url(#rim)" opacity=".85">${glyphs('stroke="#d9f7e6" stroke-width="53"')}</g>`;
+
+  const chev = (x, y, up) => ico(x, y, 70, `<path d="${up ? 'M4 16 12 8l8 8' : 'M4 8l8 8 8-8'}" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>`);
+  const card = (x, y, w, h, c, tint = '#fff') => { const d = shape(x, y, w, h, c), id = 'k' + Math.round(x + y * 7); return `<svg class="full" viewBox="0 0 1000 1000"><defs><clipPath id="${id}"><path d="${d}"/></clipPath><linearGradient id="${id}e" x2="1" y2="1"><stop stop-color="#ffe59a" stop-opacity=".85"/><stop offset=".28" stop-color="#ffd58a" stop-opacity=".5"/><stop offset=".55" stop-color="#ffcf90" stop-opacity=".2"/><stop offset=".8" stop-color="#ffbe7e" stop-opacity=".24"/><stop offset="1" stop-color="#ffc48a" stop-opacity=".42"/></linearGradient><linearGradient id="${id}f" x2=".3" y2="1"><stop stop-color="${tint}" stop-opacity=".13"/><stop offset=".5" stop-color="${tint}" stop-opacity=".045"/><stop offset="1" stop-color="${tint}" stop-opacity=".10"/></linearGradient></defs>
+      <path d="${d}" fill="none" stroke="#5a2400" stroke-opacity=".20" stroke-width="7" filter="url(#b3)"/><path d="${d}" fill="url(#${id}f)"/><g clip-path="url(#${id})"><path d="${d}" fill="none" stroke="#ffe6b0" stroke-opacity=".22" stroke-width="16" filter="url(#b3)"/><path d="${d}" fill="none" stroke="url(#${id}e)" stroke-width="5"/></g></svg>`; };
+  const tile = (x, a, b, icon) => icon + mid(x, 849, a, 'font-size:33px;font-weight:580;letter-spacing:-.55px') + mid(x, 891, b, 'font-size:33px;letter-spacing:-.35px;color:#ffc79a;opacity:.72');
+  $('home').innerHTML = `<svg class="full" viewBox="0 0 1000 1000"><defs>
+      <linearGradient id="a" x1=".25" x2=".7" y2="1"><stop stop-color="#dd9a33"/><stop offset=".3" stop-color="#d9861a"/><stop offset=".55" stop-color="#bd6409"/><stop offset=".78" stop-color="#8f3c04"/><stop offset="1" stop-color="#5e1b05"/></linearGradient>
+      <linearGradient id="disc" gradientUnits="userSpaceOnUse" x1="300" y1="-20" x2="150" y2="660"><stop stop-color="#dfa04c"/><stop offset=".3" stop-color="#cd8636"/><stop offset=".6" stop-color="#9c5617"/><stop offset="1" stop-color="#8a4508"/></linearGradient>
+      <radialGradient id="warm" gradientUnits="userSpaceOnUse" cx="400" cy="120" r="230"><stop stop-color="#dc7f22" stop-opacity=".85"/><stop offset="1" stop-color="#dc7f22" stop-opacity="0"/></radialGradient>
+      <linearGradient id="petal" gradientUnits="userSpaceOnUse" x1="330" y1="400" x2="300" y2="670"><stop stop-color="#742a07"/><stop offset=".55" stop-color="#82380d"/><stop offset="1" stop-color="#a35d2e"/></linearGradient>
+      <linearGradient id="low" gradientUnits="userSpaceOnUse" x1="140" y1="640" x2="330" y2="1000"><stop stop-color="#b9761f"/><stop offset=".22" stop-color="#8d4a1d"/><stop offset=".55" stop-color="#8d4a22"/><stop offset="1" stop-color="#a55f22"/></linearGradient>
+      <linearGradient id="low2" gradientUnits="userSpaceOnUse" x1="620" y1="780" x2="800" y2="1000"><stop stop-color="#8b4526"/><stop offset="1" stop-color="#6b2a14"/></linearGradient>
+      <filter id="b0" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="46"/></filter><filter id="b1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="22"/></filter><filter id="b2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter><filter id="b3" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+      <rect width="1000" height="1000" fill="url(#a)"/>
+      <path d="M640-60H1060V470C930 420 760 300 640-60Z" fill="#dca540" filter="url(#b0)"/>
+      <path d="M556-40C600 60 690 200 840 330 920 396 990 430 1040 446V372C930 330 800 230 700 60L650-40Z" fill="#f0d48c" opacity=".62" filter="url(#b1)"/>
+      <path d="M1040 505C960 560 800 640 660 660L700 760 1040 740Z" fill="#a04a08" opacity=".75" filter="url(#b0)"/>
+      <path d="M344 390C430 500 510 600 560 690 660 800 820 880 1040 950V1040H330C250 860 250 560 344 390Z" fill="url(#low2)" filter="url(#b2)"/>
+      <path d="M-40 690C160 650 380 640 560 690 610 790 640 900 650 1040H-40Z" fill="url(#low)" filter="url(#b2)"/>
+      <path d="M-40 800C80 700 240 690 480 650L520 690C300 720 130 730-40 850Z" fill="#c98a2c" opacity=".7" filter="url(#b1)"/>
+      <path d="M344 390C424 486 470 560 512 650 340 676 160 676 20 690L-40 660Z" fill="url(#petal)" filter="url(#b3)"/>
+      <path d="M348 396C430 494 480 570 526 660" fill="none" stroke="#e0a545" stroke-width="13" opacity=".72" filter="url(#b3)"/>
+      <path d="M540-40C534 130 486 270 344 408 220 526 90 610-40 668V-40Z" fill="url(#disc)"/><path d="M540-40C534 130 486 270 344 408 220 526 90 610-40 668V-40Z" fill="url(#warm)"/>
+      <path d="M540-40C534 130 486 270 344 408 220 526 90 610-40 668" fill="none" stroke="#f0ab3c" stroke-width="30" opacity=".45" filter="url(#b2)"/><path d="M540-40C534 130 486 270 344 408 220 526 90 610-40 668" fill="none" stroke="#f3b84c" stroke-width="13" opacity=".85" filter="url(#b3)"/></svg>` +
+    card(21.4, 19.1, 632.6, 633.6, [OUT, IN, IN, IN]) + card(673, 347, 307, 307.6, [IN, IN, IN, IN]) + card(21.4, 671.7, 307.4, 306.2, [IN, IN, IN, OUT]) + card(346.9, 671.7, 307, 306.2, [IN, IN, IN, IN]) + card(673, 671.7, 307, 306.2, [IN, IN, OUT, IN], '#ffb070') +
+    `<div class="a" style="left:672.1px;top:19.2px;width:309.2px;height:309.2px;border-radius:50%;background:#ffa92426;box-shadow:inset 0 0 0 2px #ffe07a70, inset 0 3px 5px #ffe98070, inset 0 -3px 5px #ffe56a66, 0 0 6px #5a240030"></div>` +
+    face(826.7, 173.8, 145.5, { w: 9.5, len: 39, only5: true, thin: true }) +
+    mid(342, 146, '68', 'font-size:268px;font-weight:480;letter-spacing:-3px;line-height:1.1') +
+    mid(341, 521, 'Thermostat', 'font-size:33.500px;font-weight:580;letter-spacing:-.7px') + mid(341, 563, 'Living Room', 'font-size:33.500px;letter-spacing:-.4px;color:#ffc79a;opacity:.78') + chev(112.500, 563) + chev(564, 563, true) +
+    [-34.5, -23, -11.5, 0, 11.5, 23, 34.5].map((x, i) => { const h = [35, 57, 70, 76, 70, 57, 35][i]; return `<div class="a" style="left:${823.6 + x}px;top:${447 - h / 2}px;width:6px;height:${h}px;border-radius:4px;background:#fff;opacity:.88"></div>`; }).join('') +
+    mid(829, 523, 'Intercom', 'font-size:32px;font-weight:580;letter-spacing:-.55px') + mid(829, 565, 'Everywhere', 'font-size:32px;letter-spacing:-.5px;color:#ffcf98;opacity:.78') +
+    tile(178.500, 'Good Morning', 'Scene', ico(175.500, 770, 92, '<circle cx="12" cy="12" r="4.700"/>' + [0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<rect x="11.100" y="1.600" width="1.800" height="3.600" rx=".9" transform="rotate(${a} 12 12)"/>`).join(''))) +
+    tile(500, 'Door Lock', 'Front Door', ico(501, 771, 93, '<rect x="5" y="10.500" width="14" height="11.500" rx="2.600"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="#fff" stroke-width="2"/>')) +
+    tile(828, 'Lights', 'Entryway', ico(826.500, 768, 108, '<path d="M12 1.500a6.200 6.200 0 0 0-6.200 6.300c0 3.200 2.200 4.900 2.900 8.900h6.600c.7-4 2.900-5.700 2.900-8.900A6.200 6.200 0 0 0 12 1.500z"/><path d="M8.700 18.100h6.600v1.300H8.700zM9.100 20.500h5.800c-.3 1.300-1.300 2.100-2.900 2.100s-2.600-.8-2.900-2.100z" opacity=".62"/>'));
+
+  const skip = (x, back) => ico(x, 870, 94, `<g ${back ? 'transform="matrix(-1 0 0 1 24 0)"' : ''}><path d="M2 5.500v13L12 12zM12 5.500v13L22 12z" stroke="#fff" stroke-linejoin="round"/></g>`);
+  $('music').innerHTML = `<div class="full" style="background:linear-gradient(174deg,#435b6c,#3e566a 22%,#30465a 45%,#2f3f4b 62%,#343d43 80%,#32383b)"></div>
+    <img class="a" src="screens/jump.jpg" style="left:185px;top:187px;width:626px;height:626px;border-radius:44px;box-shadow:0 26px 80px #0006" /><div class="a" style="left:185px;top:187px;width:626px;height:626px;border-radius:44px;background:linear-gradient(#e4ebf0,#dfe6ea 40%,#e6e9e3);mix-blend-mode:multiply"></div><div class="a" style="left:185px;top:187px;width:626px;height:626px;border-radius:44px;background:linear-gradient(#0000 60%,#8f999a88 74%,#9aa19fdd 88%,#9aa19f)"></div>` +
+    `<div class="a" style="left:58px;top:60px;width:88px;height:88px;border-radius:50%;background:#ffffff1f;box-shadow:inset 0 0 0 2px #ffffff18"></div>` + ico(102, 104, 50, note) +
+    `<div class="a" style="left:755px;top:60px;width:184px;height:88px;border-radius:50px;background:#ffffff1f;box-shadow:inset 0 0 0 2px #ffffff18"></div>` + ico(804, 104, 42, '<circle cx="12" cy="11" r="8.500" fill="none" stroke="#fff" stroke-width="1.800"/><path d="m12 11 6 11H6z"/>') + ico(884, 104, 44, '<path d="M3 9v6h4l5 5V4L7 9z"/><path d="M15.500 8.500a5 5 0 0 1 0 7M18.500 5.500a9 9 0 0 1 0 13" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/>') +
+    at(87, 584, 'PAPER KITES', 'font-size:62px;font-weight:550;letter-spacing:-1px;text-shadow:0 2px 14px #0006') + at(87, 655, 'Ines Valero', 'font-size:42px;opacity:.66;letter-spacing:-1px') +
+    ico(878, 637, 54, '<circle cx="12" cy="12" r="11" opacity=".85"/><g fill="#456"><circle cx="7" cy="12" r="1.500"/><circle cx="12" cy="12" r="1.500"/><circle cx="17" cy="12" r="1.500"/></g>') +
+    `<div class="a" style="left:87px;top:743px;width:822px;height:13px;border-radius:7px;background:#ffffff4d"></div><div class="a" style="left:87px;top:743px;width:553px;height:13px;border-radius:7px;background:#fff"></div>` +
+    at(87, 768, '1:42', 'font-size:31px;opacity:.6') + at(834, 768, '-0:51', 'font-size:31px;opacity:.6') + skip(283, true) + skip(712) +
+    '<div class="a" style="left:466px;top:829px;width:25px;height:82px;border-radius:7px;background:#fff"></div><div class="a" style="left:505px;top:829px;width:25px;height:82px;border-radius:7px;background:#fff"></div>' +
+    ico(117, 873, 56, '<path d="M3 3h18v14h-9l-5 5v-5H3z" fill="none" stroke="#fff" stroke-width="1.700" stroke-linejoin="round" opacity=".6"/><path d="M8 7.500h2.500V10L9 12.500M13.500 7.500H16V10l-1.500 2.500" fill="none" stroke="#fff" stroke-width="1.500" opacity=".6"/>') + ico(877, 870, 52, '<path d="M8 5h14M8 12h14M8 19h14M2.500 5h1M2.500 12h1M2.500 19h1" stroke="#fff" stroke-width="1.800" stroke-linecap="round" opacity=".6"/>');
+</script>

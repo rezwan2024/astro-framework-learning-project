@@ -1,0 +1,31 @@
+---
+/*
+  The slim bar at the very top. It scrolls away with the page.
+  Wide screens show the words, narrow screens show a menu button instead.
+*/
+import OliveMark from './OliveMark.astro';
+import { barItems, brand } from '../../data/roomview';
+---
+<header class="bar">
+  <nav aria-label="Main">
+    <ul>
+      <li class="bar-logo"><a href="#top" aria-label={brand}><OliveMark class="bar-mark" /></a></li>
+      {barItems.map((item) => <li class="bar-word"><a href="#top">{item}</a></li>)}
+      <li class="bar-search">
+        <a href="#top" aria-label="Search">
+          <svg viewBox="0 0 14.1 14.1" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" aria-hidden="true"><circle cx="5.7" cy="5.7" r="5.12" /><path stroke-width="1.6" d="m9.7 9.7 3.6 3.6" /></svg>
+        </a>
+      </li>
+      <li class="bar-bag">
+        <a href="#top" aria-label="Shopping bag">
+          <svg viewBox="0 0 13 15" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><rect x=".58" y="3.4" width="11.84" height="11" rx="1.75" /><path d="M3.55 3.4C3.75 1.6 4.95.58 6.5.58S9.25 1.6 9.45 3.4" /></svg>
+        </a>
+      </li>
+      <li class="bar-menu">
+        <button type="button" aria-label="Menu">
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M2 5h14M2 12h14" /></svg>
+        </button>
+      </li>
+    </ul>
+  </nav>
+</header>

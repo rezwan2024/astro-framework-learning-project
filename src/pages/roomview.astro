@@ -1,0 +1,35 @@
+---
+/*
+  /roomview: a design practice page for a made-up home display, the "Olive RoomView".
+  It is built one section at a time. It has its own look, so it does not use the Base layout.
+
+  The words      src/data/roomview.ts
+  The styles     src/styles/roomview.css
+  The pictures   tools/roomview/ renders the devices, the stills and the films
+*/
+import '../styles/roomview.css';
+import TopBar from '../components/roomview/TopBar.astro';
+import Hero from '../components/roomview/Hero.astro';
+import { brand, product } from '../data/roomview';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content={`A design practice page for the ${brand} ${product}, a made-up home display.`} />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 0 46 46' fill='%236b7a2f'%3E%3Cg transform='rotate(38 18.75 29)'%3E%3Cpath fill-rule='evenodd' d='M18.75 13.2c10.9 0 20 6.8 20 15.6s-9.1 15.6-20 15.6-20-6.8-20-15.6 9.1-15.6 20-15.6Zm12.9 11a4.3 4.3 0 1 0 0 8.6 4.3 4.3 0 0 0 0-8.6Z'/%3E%3C/g%3E%3Cpath d='M16.2 9.6C17.4 3.4 24.2-.6 33.6.9 31.2 8.9 23.6 12.3 16.2 9.6Z'/%3E%3C/svg%3E" />
+    <title>{brand} {product}</title>
+    <noscript><style is:inline>.film-start { opacity: 0; } .film-end { opacity: 1; }</style></noscript>
+  </head>
+  <body>
+    <TopBar />
+    <main>
+      <Hero />
+    </main>
+    <footer class="note">
+      <p>{brand} and the {product} are made up. This page is a practice project built with Astro.</p>
+    </footer>
+  </body>
+</html>

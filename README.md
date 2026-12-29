@@ -14,6 +14,10 @@ Where things are:
 - `src/pages/animation.astro` is a separate practice page (`/animation`) for a made-up studio, "Stillstack", with its own artwork:
   - `tools/cairn/` renders the glass stones as separate light layers and saves them in `src/assets/animation/`.
   - `src/components/animation/CairnHero.astro` makes the phone and desktop files, and `src/scripts/cairn.ts` moves the light.
+- `src/pages/roomview.astro` is a separate practice page (`/roomview`) for a made-up home display, "Olive RoomView". It is built one section at a time:
+  - `tools/roomview/` renders the 3D devices. The stills go to `src/assets/roomview/`, the films to `public/films/`.
+  - `src/components/roomview/` holds the sections, `src/data/roomview.ts` the words, `src/styles/roomview.css` the styles.
+  - `src/scripts/roomview-hero.ts` plays the opening film once.
 - `src/pages/design-challange.astro` is the list of all practice designs (`/design-challange`).
   Its rows come from `src/data/practice.ts`. Every new design gets its own page and one entry at the top of that list.
 - `src/layouts/Base.astro` is the page shell with the header.

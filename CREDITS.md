@@ -56,3 +56,18 @@ The five website pictures in `public/images/services/` are my own made-up design
 - PostHog and Claude marks: Logos by Gil Barbara (CC0 licence). Sanity mark: Simple Icons (CC0 licence).
 - The 3D objects of the approach section are built from Phosphor icon outlines (MIT licence, package `@phosphor-icons/core`) and drawn with three.js (MIT licence).
 - Portraits in the testimonials are team photos p7, p9 and p10, credited above.
+
+## Olive RoomView (/roomview)
+
+- "Olive" and "RoomView", the olive mark, the song and the names on the screens are made up.
+- The devices are my own 3D models, drawn with three.js (MIT licence) in `tools/roomview/`. The pictures and films of them are my own renders. The screen contents and wall prints are my own drawings.
+- Font: Inter (SIL Open Font License, package `@fontsource-variable/inter`).
+- Photos on the device screens, all from Unsplash (https://unsplash.com/license). The people were cut out, and their backgrounds replaced:
+
+| File | Unsplash photo page |
+| --- | --- |
+| tools/roomview/screens/cut-smile.png | https://unsplash.com/photos/a-woman-with-her-arms-crossed-Xbd8zINW96I (sweater recolored) |
+| tools/roomview/screens/cut-call.png | https://unsplash.com/photos/young-woman-in-yellow-jacket-waves-hello-outdoors-mtHi9vmcfx0 |
+| tools/roomview/screens/cut-flowers.png | https://unsplash.com/photos/a-woman-holding-a-bunch-of-flowers-in-her-hands-1f10JMJiY-c |
+| tools/roomview/screens/man.jpg | https://unsplash.com/photos/a-man-standing-in-front-of-a-green-wall-_KdTBHZ4fXs (sweater recolored) |
+| tools/roomview/screens/jump.jpg | https://unsplash.com/photos/man-wearing-red-pullover-jacket-pI0sNexmMyQ |
