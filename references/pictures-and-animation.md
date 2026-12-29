@@ -62,4 +62,5 @@ Send one request at a time and wait between them. Several at once made two photo
 
 - Overlay in two colors: reference red, own picture green. Yellow means they agree.
 - Look at each object enlarged to single pixels on both live pages: every corner, fine edge lines, holes, foot, floor shadow, and the pictures on its screens.
+- A floor shadow has at least two layers: a short dark one where the object touches the floor, and a long faint one to the sides. Measure both with `tools/shade.mjs` and fit a formula per object. Its darkest line lies exactly at the foot, never a few pixels below it.
 - Compare the first frame, the middle, the end and the idle state.

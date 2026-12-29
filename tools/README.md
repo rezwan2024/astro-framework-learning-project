@@ -1,6 +1,6 @@
 # The measuring tool
 
-Three scripts. `clone.mjs` has seven commands. `live.mjs` watches animations and pictures on both sites at once, and `flat.mjs` compares corners, colors and photos, see below. The first five look at one site, the last two compare the reference with the build.
+Four scripts. `clone.mjs` has seven commands. `live.mjs` watches animations and pictures on both sites at once, and `flat.mjs` compares corners, colors and photos. `shade.mjs` finds soft shadows. See below. The first five look at one site, the last two compare the reference with the build.
 
 First time on a computer: `cd ~/Projects/clone-design-skill/tools && npm install`. It uses the installed Google Chrome in a clean window.
 
@@ -73,6 +73,21 @@ It writes two reports. `film` reads a `<video>` frame by frame. `screen` records
 - Moving parts differ between two pictures by nature. Check them with `motion` on both sites.
 - Use smaller selectors for enlarged pairs. A whole page at scale 4 is too large.
 - Sites that block automated browsers need the Playwright browser tools instead.
+
+## Soft shadows: `shade.mjs`
+
+A soft shadow is often only 2 to 30 steps darker than a white page (of 255). The eye and normal screenshots miss a wrong one. This script opens both live pages and stretches these few steps over the full range from white to black.
+
+```bash
+H=~/.claude/skills/clone-design/tools/shade.mjs
+node $H https://example.com ".hero" http://localhost:4321 ".film" --page --part 230,690,1425,60 --cell 5 --at 0.1,1,2 --out clone-notes/checks/hero/shade
+```
+
+- `shade-end.png`, three fields: reference, build, difference. Red = shadow missing on the build, blue = too much, gray = objects.
+- `shade.txt`: the average depth on both sites, and the fields with the largest difference. "LOOK HERE" appears above 1 step on average. A thin line along an object's edge comes from different edge pixels and counts too, so open the picture before you decide.
+- `--page` counts the piece from the page's corner. Use it when the two sections do not begin at the same place. Look at the picture first: both sites must show the same piece.
+- `--at` also stops the film at these seconds. Shadows must be right during the movement too.
+- Run it at every window size of the user and with `--phone`.
 
 ## Corners, colors and photos: `flat.mjs`
 
