@@ -93,7 +93,7 @@ bash ~/Projects/clone-design-skill/sync/sync.sh start
 
 ## Go back to an older version
 
-Every synced change is saved in the folder's own history on this Mac. A copy is on GitHub, in the branch `clone-design-skill` of `rezwan2024/astro-framework-learning-project`. That repository is public. Auto sync does not upload, so new changes go there only when you tell Claude "push the clone design skill". Ask Claude: "show the last changes of the clone design skill and undo the last one". Or see them yourself:
+Every synced change is saved in the folder's own history on this Mac. A copy is on GitHub, in the branch `clone-design-skill` of `rezwan2024/astro-framework-learning-project`. That repository is public. Auto sync does not upload, so new changes go there only when you tell Claude to push the skill, in any words. Ask Claude: "show the last changes of the clone design skill and undo the last one". Or see them yourself:
 
 ```bash
 git -C ~/Projects/clone-design-skill log --oneline
