@@ -118,7 +118,7 @@ Newest at the top. Copy the first block to add one. "Rule" is the rule in `quali
 - Do this instead: render in small tiles and look at the saved file before using it.
 - Rule: P10
 
-### Floor shadows were too weak
+## Floor shadows were too weak
 - What happened: the shadow under each device was 2 to 3 times too light and too short. The user found it after seven earlier corrections.
 - Why: it was drawn as one soft spot by eye, and only checked at normal contrast, where a few steps of gray do not show.
 - Do this instead: run `tools/shade.mjs` at every size and moment, measure the depth, and build two layers from the numbers. Then enlarge every foot, also with the shadow made stronger: small gaps at the corners only show there.
