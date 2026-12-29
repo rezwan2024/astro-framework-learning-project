@@ -13,6 +13,7 @@ import { chromium } from 'playwright-core';
 
 const HELP = `node shade.mjs <refUrl> <refSelector> <myUrl> <mySelector> [options]
   --part x,y,w,h     the piece to look at, in page pixels from the section's top left corner (default: the whole section)
+  --page             count --part from the page's top left corner. Use it when the two sections do not begin at the same place
   --mypart x,y,w,h   when the piece sits elsewhere on the build
   --range 40         how many steps from the background count as shadow. Everything further away is an object
   --cell 12          size of one field in the net, in page pixels
@@ -35,7 +36,7 @@ async function look(url, selector, p) {
   await page.goto(url, { waitUntil: 'load' }); const el = page.locator(selector).first(); await el.scrollIntoViewIfNeeded();
   // The films are kept by hand: some pages take the <video> away when it has ended
   if (times.length) await page.waitForFunction((s) => { const r = document.querySelector(s), v = r?.matches('video') ? r : r?.querySelector('video'); if (v && v.readyState >= 2) { window.__film = v; return true; } return false; }, selector, { timeout: 15000 }).catch(() => {});
-  const shot = async () => { const b = await el.boundingBox(); if (!b) throw new Error(`${selector} is not visible on ${url}`); const [x, y, w, h] = p ?? [0, 0, b.width, b.height]; return (await page.screenshot({ clip: { x: b.x + x, y: b.y + y, width: w, height: h }, scale: 'device' })).toString('base64'); };
+  const shot = async () => { const b = opt.page ? await page.evaluate(() => ({ x: -scrollX, y: -scrollY, width: innerWidth, height: innerHeight })) : await el.boundingBox(); if (!b) throw new Error(`${selector} is not visible on ${url}`); const [x, y, w, h] = p ?? [0, 0, b.width, b.height]; return (await page.screenshot({ clip: { x: b.x + x, y: b.y + y, width: w, height: h }, scale: 'device' })).toString('base64'); };
   for (const t of times) {
     const ok = await page.evaluate(async (t) => { const v = window.__film; if (!v?.isConnected) return false; v.pause(); if (Math.abs(v.currentTime - t) > 0.001) await new Promise((r) => { v.addEventListener('seeked', r, { once: true }); v.currentTime = t; setTimeout(r, 3000); }); await new Promise((r) => setTimeout(r, 250)); return Math.abs(v.currentTime - t) < 0.05; }, t);
     if (!ok) missed.push(t); shots.push(await shot());
