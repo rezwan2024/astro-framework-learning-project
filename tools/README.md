@@ -52,6 +52,8 @@ node $L https://example.com ".hero video" http://localhost:4321 ".film video" --
 node $L https://example.com ".hero" http://localhost:4321 ".hero" --still --out clone-notes/checks/hero/still
 ```
 
+Always give `--part` with a small piece. Recording a whole large section for many seconds fills the memory and the script stops.
+
 It writes two reports. `film` reads a `<video>` frame by frame. `screen` records what the page shows, with opening pictures and fades, and also works for canvas and CSS animation.
 
 - `film.txt` and `screen.txt`: for every moment, where the bottom, left and right edge of the piece are (parts of a pixel) and how much the piece changed since the moment before.
