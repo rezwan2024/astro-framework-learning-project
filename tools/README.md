@@ -1,6 +1,6 @@
 # The measuring tool
 
-Four scripts. `clone.mjs` has seven commands. `live.mjs` watches animations and pictures on both sites at once, and `flat.mjs` compares corners, colors and photos. `shade.mjs` finds soft shadows. See below. The first five look at one site, the last two compare the reference with the build.
+Four scripts. `clone.mjs` has seven commands. `live.mjs` watches animations and pictures on both sites at once, and `flat.mjs` compares corners, colors and photos. `shade.mjs` finds soft shadows. See below. Of the seven commands of `clone.mjs`, the first five look at one site and the last two compare the reference with the build.
 
 First time on a computer: `cd ~/Projects/clone-design-skill/tools && npm install`. It uses the installed Google Chrome in a clean window.
 

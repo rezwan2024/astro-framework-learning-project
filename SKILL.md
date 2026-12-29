@@ -81,13 +81,13 @@ Show the user the short list of sections. Order of work: colors, type and spacin
 
 ### 4. Check, fix, and check again
 
-Save what the checks produce in `clone-notes/checks/<section>/`.
+Run every check below at each of the user's window sizes and on the phone (list in `rules/my-rules.md`, "How to check"). Save what the checks produce in `clone-notes/checks/<section>/`.
 
 1. **Numbers.** Run the tool's `diff` command on desktop and again with `--phone`. It lists every text, icon and box whose place, size, text style or color differs. Deal with every line: fix it, or write in the clone notes why it stays.
-2. **Enlarged pairs.** List every visible element of the section, down to each icon, label, gap and gradient, also inside pictures. With Playwright MCP, capture each one about 4 times enlarged on both sites and look at each pair: shape, color, background, gap, text. The `diff` command cannot judge photos, drawings or motion and can pair up the wrong elements, so a short diff list does not replace this.
+2. **Enlarged pairs.** List every visible element of the section, down to each icon, label, gap and gradient, also inside pictures. With Playwright MCP, capture each one enlarged on both sites, 4 times for layout and text and to single pixels for pictures and 3D objects, and look at each pair: shape, color, background, gap, text. The `diff` command cannot judge photos, drawings or motion and can pair up the wrong elements, so a short diff list does not replace this.
 3. **States.** Each hover, tab, slide, open and closed state, keyboard focus, and the phone layout.
 4. **Corners, colors and photos.** For every picture, screen and tile run `tools/flat.mjs` on both live pages, and open `pair.png` and `corners.png`. Then look at the same place zoomed out at the user's window size. Then run `tools/shade.mjs` on every place where a soft shadow or glow meets the background (floor, cards, buttons, headers), and open its pictures. A shadow that looks right at normal contrast is not checked yet.
-5. **Motion and pictures.** Always run `tools/live.mjs` on both live pages, at desktop and phone size, once for each part of an animation, and with `--still` for each picture. It compares every frame while the animation really plays. Open its map: red on a part that should be calm is a mistake (`tools/README.md`). Screenshots alone do not count as a motion check.
+5. **Motion and pictures.** Always run `tools/live.mjs` on both live pages, once for each part of an animation, and with `--still` for each picture. It compares every frame while the animation really plays. Open its map: red on a part that should be calm is a mistake (`tools/README.md`). Screenshots alone do not count as a motion check.
 6. **Fix, then compare again,** including the parts next to each fix. Repeat until every row passes. A row that cannot pass is named in the report.
 7. **Build.** Run the project's build and type check after the last change.
 
@@ -97,7 +97,7 @@ A pair you did not open and look at does not count as checked. Neither does a qu
 
 Use `templates/report.md` and update the section's status in the clone notes. Say what still differs before the user finds it. Then stop for the user's review, unless they asked for several sections in a row. When they approve, start the next section with step 3.
 
-**The user's own check is a step of every section.** They look at the local page and send corrections one at a time. For each one: open both live pages in the isolated Playwright browser, find the cause enlarged and by number, fix it, reload, compare again, and show the live pair. The section stays "waiting for review" in the clone notes until the user approves it.
+**The user's own check is a step of every section.** They look at the local page and send corrections one at a time. For each one: open both live pages in the isolated Playwright browser, see the reported problem yourself at the user's window size, list all other places with the same kind of problem, find the cause enlarged and by number, fix it, reload, compare again, and show the live pair. The section stays "waiting for review" in the clone notes until the user approves it.
 
 ### 6. Close the browser when the day's work is done
 

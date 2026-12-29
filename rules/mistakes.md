@@ -10,11 +10,35 @@ Newest at the top. Copy the first block to add one. "Rule" is the rule in `quali
 - Rule:
 -->
 
+## Floor shadows were too weak
+- What happened: the shadow under each device was 2 to 3 times too light and too short. The user found it after seven earlier corrections.
+- Why: it was drawn as one soft spot by eye, and only checked at normal contrast, where a few steps of gray do not show.
+- Do this instead: run `tools/shade.mjs` at every size and moment, measure the depth, and build two layers from the numbers. Then enlarge every foot, also with the shadow made stronger: small gaps at the corners only show there.
+- Rule: L3, L4, L5
+
+## Displays had wrong corners and dull photos
+- What happened: display corners were not smooth like the reference, and the photos looked dark beside it. Earlier checks had passed both.
+- Why: the displays were compared while tilted, and photos were chosen because they fit the subject.
+- Do this instead: straighten the display before comparing. Rate photos by number, then choose by feeling on the device.
+- Rule: C1, C3, P11
+
+## The device shook, and the fix was reported too early
+- What happened: the base shook when the turn started. It was reported as fixed, and the user still saw it. Later the displays shook after the film ended, only on the MacBook.
+- Why: single screenshots cannot show a jump, and the checks ran at another window size. The causes were the change from opening picture to film, a camera that carried the still base along, and an end picture that faded in over the film.
+- Do this instead: see the user's problem in real playback at the user's window size first. Then fix it, and watch until some seconds after the end on all sizes.
+- Rule: A9, A10, A11, V9
+
+## The light sat in one spot
+- What happened: after the light was made brighter, it lay in one fixed area instead of running around the whole side.
+- Why: one lamp and one formula for all devices, set by eye from the user's screenshots.
+- Do this instead: measure the light all around each object on the live page and build it from that table.
+- Rule: L1, L2
+
 ## The light on 3D objects was judged too quickly
 - What happened: the devices had the right shape and position, but their edges were flat grey where the reference glows almost white. The user saw it at once.
 - Why: the check looked at shape and place. Brightness was measured at a few points only, and partly on saved pictures.
-- Do this instead: on both live pages, enlarge each object and measure brightness across it: the outer edge, the middle, the shaded side and every rim. Differences above about 8 of 255 are visible on smooth surfaces.
-- Rule: V1, V4, P3, `my-rules.md` (live pages, same light)
+- Do this instead: on both live pages, enlarge each object and measure brightness across it: the outer edge, the middle, the shaded side and every rim.
+- Rule: L1, V1, V4
 
 ## The user could not see the page for a long time
 - What happened: the 3D devices and the film were made first, and the page was created only near the end. The user had to ask for the local link.
@@ -117,8 +141,3 @@ Newest at the top. Copy the first block to add one. "Rule" is the rule in `quali
 - Why: the saved file was used without looking at it.
 - Do this instead: render in small tiles and look at the saved file before using it.
 - Rule: P10
-
-## Floor shadows were too weak
-- What happened: the shadow under each device was 2 to 3 times too light and too short. The user found it after seven earlier corrections.
-- Why: it was drawn as one soft spot by eye, and only checked at normal contrast, where a few steps of gray do not show.
-- Do this instead: run `tools/shade.mjs` at every size and moment, measure the depth, and build two layers from the numbers. Then enlarge every foot, also with the shadow made stronger: small gaps at the corners only show there.

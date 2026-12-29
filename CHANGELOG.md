@@ -2,6 +2,8 @@
 
 Newest at the top. One line each: date, what changed, why.
 
+- 2026-12-29: Full review after eight corrections of one section, asked for by the user. `my-rules.md` is sorted by topic and rules that said the same are merged. New topics C (corners) and L (light and shadow) and rules M6, M7, P11, A9 to A11, V9, V10 in `quality-rules.md`. Three missing mistakes added (shake, light in one spot, corners and photos). One daily note became M7. Every check now runs at all of the user's window sizes.
+- 2026-12-29: New scripts from the corrections: `live.mjs` (real playback on both sites), `flat.mjs` (corners, colors, photos), `shade.mjs` (soft shadows).
 - 2026-12-29: New rule from the user: take time on every live check, enlarge every part and measure its brightness.
 - 2026-12-29: New rules from the user: always check from both live pages in the isolated browser, the user's own check after each section with one correction at a time, and the same light on 3D objects.
 - 2026-12-29: Lessons from the first run on a new site: a guide for films of 3D objects, careful photo searches, two measuring traps, one new mistake, and where a slim menu bar belongs.

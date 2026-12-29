@@ -34,7 +34,7 @@ Add one line under "New notes" in `rules/daily-notes.md`:
 
 ## Change a rule
 
-1. Look in `my-rules.md` and `quality-rules.md` for a rule that already covers it. Make that rule clearer instead of adding a second one.
+1. Look in `my-rules.md` and `quality-rules.md` for a rule that already covers it. Make that rule clearer instead of adding a second one. In `my-rules.md`, put a new wish under its topic and merge it with a rule that says the same, keeping its meaning, its date and its reason.
 2. Write the reason with the rule. A rule with a reason is followed better.
 3. In `quality-rules.md`, add a new rule at the end of its topic and never change existing numbers, because `mistakes.md` points to them.
 4. Never delete or weaken a rule of the user without their word. If two rules disagree, show both and ask.

@@ -33,7 +33,7 @@ This worked well for a product film of 3 to 4 seconds:
 1. Save the reference film's frames at fixed times, to measure only. Open a blank page on the same address and move the film's time there.
 2. Read the outline of one clear part in each frame, for example the black glass. Fit position, turn and tilt to it by calculation, and store them as keyframes. A side view may need a longer lens than the rest.
 3. Measure the brightness around every edge and across every round surface, and fit a small smooth table per object to it (rows around the object, columns across). This matches better than lamps set up by eye or one formula for all, which leaves a bright spot in one place. Measure a second table when the object is first seen from the side.
-   Corners: fit the curve too. Modern devices use an even curve (superellipse, exponent about 2.3 to 2.5), not a quarter circle. A miss of 0.2 px is visible.
+   Corners: fit the curve too (rule C1), with an exponent of about 2.3 to 2.7. A miss of 0.2 px is visible.
 4. Render own stills and film from the same scene, so the last frame and the still are equal.
 5. Compare frame by frame: reference and own film at the same times, side by side. Look for blur too, and add none if the reference has none.
 6. Texts on a tilted screen: compare their places too, not only the outline of the device.
@@ -62,5 +62,5 @@ Send one request at a time and wait between them. Several at once made two photo
 
 - Overlay in two colors: reference red, own picture green. Yellow means they agree.
 - Look at each object enlarged to single pixels on both live pages: every corner, fine edge lines, holes, foot, floor shadow, and the pictures on its screens.
-- A floor shadow has at least two layers: a short dark one where the object touches the floor, and a long faint one to the sides. Measure both with `tools/shade.mjs` and fit a formula per object. Its darkest line lies exactly at the foot, never a few pixels below it.
+- Floor shadow (rules L3 to L5): measure its depth on the reference and fit a formula with two layers per object, left and right side on their own. The darkest line lies exactly at the foot, never a few pixels below it, and runs around its corners without a light gap. If the object turns, fit a second set for the start and change from one to the other.
 - Compare the first frame, the middle, the end and the idle state.
